@@ -42,9 +42,14 @@ class SettingSeeder extends Seeder
             'contact_email' => 'harrisonharuna7@gmail.com',
             'contact_phone' => '+255 628 256 724',
             'contact_address' => 'Sansibar, Tansania',
+            'business_hours' => 'Mo–So 08:00–19:00 Uhr',
             'social_instagram' => 'https://instagram.com/harryzanzibar',
             'social_facebook' => 'https://facebook.com/harryzanzibar',
             'social_tripadvisor' => 'https://www.tripadvisor.com/',
+            'social_tiktok' => '',
+            'social_youtube' => '',
+            'social_linkedin' => '',
+            'google_review_url' => '',
 
             // ── Homepage hero fallback images (real hero_slides table takes
             // priority; these are only shown if no active hero slide exists) ──
