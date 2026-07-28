@@ -57,7 +57,7 @@
         </div>
     </div>
 
-    <x-torn-divider color="var(--zanzibar-bg)" class="absolute inset-x-0 bottom-0" />
+    <x-brush-divider color="var(--zanzibar-bg)" class="absolute inset-x-0 bottom-0" />
 </section>
 
 {{-- ============ TRUST BADGES — floating card overlapping hero/tours boundary ============ --}}
