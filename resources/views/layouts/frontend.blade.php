@@ -108,7 +108,12 @@
         .zw-floating-slow { animation: zw-float-slow 8s ease-in-out infinite; }
         .zw-floating-delay { animation-delay: 1.2s; }
         .zw-floating-delay-2 { animation-delay: 2.4s; }
-        @media (prefers-reduced-motion: reduce) { .zw-floating, .zw-floating-slow { animation: none; } }
+
+        /* Hero scroll-cue bounce */
+        @keyframes zw-bounce { 0%, 100% { transform: translateY(0); opacity: .6; } 50% { transform: translateY(8px); opacity: 1; } }
+        .zw-bounce { animation: zw-bounce 2s ease-in-out infinite; }
+
+        @media (prefers-reduced-motion: reduce) { .zw-floating, .zw-floating-slow, .zw-bounce { animation: none; } }
 
         /* Shared premium card hover: lift + deepen shadow */
         .zw-card-lift { transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease; }
@@ -194,7 +199,6 @@
             </div>
 
             <a href="{{ route('safaris.redirect') }}" class="zw-nav-link inline-flex h-9 items-center px-4 text-sm font-medium text-white/90 transition-colors hover:text-white">Tansania Safaris</a>
-            <a href="{{ route('blog.index') }}" class="zw-nav-link inline-flex h-9 items-center px-4 text-sm font-medium text-white/90 transition-colors hover:text-white">Blog</a>
             <a href="{{ route('contact') }}" class="zw-nav-link inline-flex h-9 items-center px-4 text-sm font-medium text-white/90 transition-colors hover:text-white">Kontakt</a>
         </nav>
 
@@ -227,7 +231,6 @@
         <a href="{{ route('tours.dayTrips') }}" class="ml-3 rounded-lg px-3 py-2 text-sm text-[#0F172A]/70 hover:bg-black/5">Tagesausflüge</a>
         <a href="{{ route('tours.multiDay') }}" class="ml-3 rounded-lg px-3 py-2 text-sm text-[#0F172A]/70 hover:bg-black/5">Mehrtagestouren</a>
         <a href="{{ route('safaris.redirect') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Tansania Safaris</a>
-        <a href="{{ route('blog.index') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Blog</a>
         <a href="{{ route('wishlist.index') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Wunschliste</a>
         <a href="{{ route('contact') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Kontakt</a>
         <a href="{{ route('tours.index') }}" class="mt-4 rounded-full px-6 py-3 text-center text-sm font-semibold text-white" style="background-color:var(--zanzibar-primary);">Touren entdecken</a>

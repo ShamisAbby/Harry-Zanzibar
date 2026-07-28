@@ -8,60 +8,67 @@
 @section('content')
 
 {{-- ============ HERO ============ --}}
-<section class="relative flex min-h-screen items-center overflow-hidden">
-    <div class="absolute inset-0">
+<section class="relative flex items-center justify-center overflow-hidden" style="height:100vh; height:100dvh;">
+    <div class="absolute inset-0" data-parallax="0.06">
         @if ($heroSlides->isNotEmpty())
-            <img src="{{ $heroSlides->first()->image_url }}" alt="Harry mit Gästen am Strand von Sansibar" class="size-full object-cover">
+            <img src="{{ $heroSlides->first()->image_url }}" alt="Harry mit Gästen am Strand von Sansibar" class="size-full scale-110 object-cover">
         @else
             <picture>
                 <source srcset="{{ asset('images/hero-harry-guests.webp') }}" type="image/webp">
-                <img src="{{ asset('images/hero-harry-guests.png') }}" alt="Harry mit Gästen am Strand von Sansibar" class="size-full object-cover">
+                <img src="{{ asset('images/hero-harry-guests.png') }}" alt="Harry mit Gästen am Strand von Sansibar" class="size-full scale-110 object-cover">
             </picture>
         @endif
     </div>
-    <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/40"></div>
+    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/45"></div>
+    <div class="absolute inset-0" style="background: radial-gradient(ellipse at center, transparent 40%, rgba(0,0,0,.35) 100%);"></div>
 
     {{-- Floating decorative tropical accents --}}
     <span class="zw-floating-slow zw-floating-delay pointer-events-none absolute right-[8%] top-[18%] hidden text-2xl opacity-70 drop-shadow sm:block lg:text-3xl" aria-hidden="true">🐚</span>
     <span class="zw-floating zw-floating-delay-2 pointer-events-none absolute left-[10%] bottom-[28%] hidden text-2xl opacity-60 drop-shadow md:block" aria-hidden="true">⛵</span>
     <span class="zw-floating-slow pointer-events-none absolute right-[6%] bottom-[24%] hidden text-2xl opacity-60 drop-shadow md:block" aria-hidden="true">🐠</span>
 
-    <div class="relative mx-auto max-w-5xl px-4 pt-24 text-center sm:px-6 lg:px-8">
-        <p data-reveal class="mb-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-1.5 text-sm font-medium text-white backdrop-blur-sm">
+    <div class="relative mx-auto max-w-5xl px-4 pt-16 text-center sm:px-6 sm:pt-20 lg:px-8">
+        <p data-reveal class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-medium text-white backdrop-blur-sm sm:mb-5">
             <span aria-hidden="true">⭐</span>
             Deutschsprachiger Reiseleiter auf Sansibar
         </p>
 
-        <h1 data-reveal class="text-balance font-heading text-4xl font-semibold leading-[1.1] text-white sm:text-6xl lg:text-7xl" style="transition-delay:.08s;">
+        <h1 data-reveal class="text-balance font-heading text-4xl font-semibold leading-[1.1] text-white drop-shadow-sm sm:text-6xl lg:text-7xl" style="transition-delay:.08s;">
             Sansibar. Auf Deutsch.<br>
             <span class="font-script text-5xl font-normal sm:text-7xl lg:text-8xl" style="color:var(--zanzibar-secondary);">Persönlich erlebt.</span>
         </h1>
 
-        <p data-reveal class="mx-auto mt-6 max-w-2xl text-balance text-lg text-white/85" style="transition-delay:.16s;">
+        <p data-reveal class="mx-auto mt-4 max-w-2xl text-balance text-base text-white/85 sm:mt-6 sm:text-lg" style="transition-delay:.16s;">
             {{ \App\Models\Setting::get('home_intro_text', 'Harry ist Ihr deutschsprachiger Ansprechpartner auf Sansibar – von Schnorcheltouren an traumhaften Riffen bis zu individuell geplanten Mehrtagesreisen entlang der schönsten Strände der Insel.') }}
         </p>
 
-        <div data-reveal class="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row" style="transition-delay:.24s;">
-            <a href="{{ route('tours.index') }}" class="inline-flex h-12 items-center justify-center rounded-full px-8 text-base font-semibold text-white shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl" style="background-color:var(--zanzibar-primary);">
+        <div data-reveal class="mt-7 flex flex-col items-center justify-center gap-4 sm:mt-9 sm:flex-row lg:mt-10" style="transition-delay:.24s;">
+            <a href="{{ route('tours.index') }}" class="zw-btn inline-flex h-12 items-center justify-center rounded-full px-8 text-base font-semibold text-white shadow-lg" style="background-color:var(--zanzibar-primary);">
                 Touren entdecken
             </a>
-            <a href="{{ route('contact') }}" class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-8 text-base font-semibold shadow-lg transition hover:-translate-y-0.5 hover:shadow-xl" style="color:var(--zanzibar-accent);">
+            <a href="{{ route('contact') }}" class="zw-btn inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-8 text-base font-semibold shadow-lg" style="color:var(--zanzibar-accent);">
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>
                 Direkt anfragen
             </a>
         </div>
 
-        <div data-reveal class="mt-10 flex items-center justify-center gap-2 text-white/80" style="transition-delay:.32s;">
+        <div data-reveal class="mt-6 flex items-center justify-center gap-2 text-white/80 sm:mt-8 lg:mt-10" style="transition-delay:.32s;">
             <x-star-rating rating="4.9" />
             <span class="text-sm">4,9/5 aus über 500 Bewertungen</span>
         </div>
     </div>
 
+    {{-- Scroll cue --}}
+    <a href="#tours-anchor" aria-label="Nach unten scrollen" class="zw-bounce pointer-events-auto absolute bottom-20 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1.5 text-white/70 transition-colors hover:text-white sm:flex">
+        <span class="text-[10px] font-semibold uppercase tracking-widest">Entdecken</span>
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+    </a>
+
     <x-brush-divider color="var(--zanzibar-bg)" class="absolute inset-x-0 bottom-0" />
 </section>
 
 {{-- ============ TRUST BADGES — floating card overlapping hero/tours boundary ============ --}}
-<section class="relative z-10" style="background-color:var(--zanzibar-bg);">
+<section id="tours-anchor" class="relative z-10" style="background-color:var(--zanzibar-bg);">
     <div class="mx-auto -mt-16 max-w-6xl px-4 sm:-mt-20 sm:px-6 lg:px-8">
         <div data-reveal="zoom" class="rounded-[28px] bg-white p-6 shadow-2xl shadow-black/10 sm:p-8">
             <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
