@@ -1,0 +1,321 @@
+@extends('layouts.frontend')
+
+@php
+    $title = $tour->meta_title ?: $tour->title;
+    $description = $tour->meta_description ?: $tour->excerpt;
+    $ogImage = $tour->featured_image_url;
+    $dayLabels = ['mon' => 'Mo', 'tue' => 'Di', 'wed' => 'Mi', 'thu' => 'Do', 'fri' => 'Fr', 'sat' => 'Sa', 'sun' => 'So'];
+    $availableDays = $tour->available_days ?? [];
+@endphp
+
+@push('schema')
+<script type="application/ld+json">
+{!! json_encode(array_filter([
+    '@context' => 'https://schema.org',
+    '@type' => 'TouristTrip',
+    'name' => $tour->title,
+    'description' => $tour->excerpt,
+    'touristType' => 'Leisure',
+    'offers' => $tour->price_hidden ? null : [
+        '@type' => 'Offer',
+        'price' => (string) $tour->price_from,
+        'priceCurrency' => $tour->currency,
+    ],
+    'aggregateRating' => $tour->review_count_cache > 0 ? [
+        '@type' => 'AggregateRating',
+        'ratingValue' => (string) $tour->rating_cache,
+        'reviewCount' => $tour->review_count_cache,
+    ] : null,
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'BreadcrumbList',
+    'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Sansibar Touren', 'item' => route('tours.index')],
+        ['@type' => 'ListItem', 'position' => 3, 'name' => $tour->title, 'item' => route('tours.show', $tour->slug)],
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@if (!empty($tour->faqs))
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'FAQPage',
+    'mainEntity' => collect($tour->faqs)->map(fn ($faq) => [
+        '@type' => 'Question',
+        'name' => $faq['question'] ?? '',
+        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['answer'] ?? ''],
+    ])->all(),
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@endif
+@endpush
+
+@section('content')
+<div class="pb-24 pt-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <nav class="py-4 text-sm text-[#0B3D4C]/60">
+            <a href="{{ route('tours.index') }}" class="hover:text-[color:var(--zanzibar-primary)]">Sansibar Touren</a>
+            <span class="mx-2">/</span>
+            <span class="text-[#0B3D4C]">{{ $tour->title }}</span>
+        </nav>
+
+        {{-- Gallery --}}
+        <div class="grid grid-cols-1 gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2">
+            @php $galleryImages = $tour->gallery->take(5); @endphp
+            @if ($galleryImages->isNotEmpty())
+                @foreach ($galleryImages as $i => $item)
+                    <div class="relative aspect-[4/3] {{ $i === 0 ? 'sm:col-span-2 sm:row-span-2 sm:aspect-auto' : '' }}">
+                        <img src="{{ $item->image_url }}" alt="{{ $tour->title }}" class="size-full object-cover">
+                    </div>
+                @endforeach
+            @else
+                <img src="{{ $tour->featured_image_url }}" alt="{{ $tour->title }}" class="aspect-[16/9] size-full object-cover sm:col-span-4 sm:row-span-2 sm:aspect-auto">
+            @endif
+        </div>
+    </div>
+
+    <div class="mx-auto mt-10 grid max-w-7xl grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-3 lg:px-8">
+        {{-- Main content --}}
+        <div class="lg:col-span-2">
+            <div class="flex flex-wrap items-center gap-3">
+                <span class="rounded-full px-3 py-1 text-xs font-semibold text-white" style="background-color:var(--zanzibar-primary);">
+                    {{ optional($tour->category)->type === 'multi-day' ? 'Mehrtagestour' : 'Tagesausflug' }}
+                </span>
+                @if ($tour->review_count_cache > 0)
+                    <x-star-rating :rating="$tour->rating_cache" :count="$tour->review_count_cache" />
+                @endif
+            </div>
+
+            <h1 class="mt-4 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">{{ $tour->title }}</h1>
+            <p class="mt-3 text-lg text-[#0B3D4C]/70">{{ $tour->excerpt }}</p>
+
+            <div class="mt-6 flex flex-wrap gap-6 border-y border-black/10 py-5 text-sm">
+                <span class="flex items-center gap-2">
+                    <svg class="size-4" style="color:var(--zanzibar-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    {{ $tour->duration_label }}
+                </span>
+                @if ($tour->location_name)
+                    <span class="flex items-center gap-2">
+                        <svg class="size-4" style="color:var(--zanzibar-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                        {{ $tour->location_name }}
+                    </span>
+                @endif
+            </div>
+
+            @if (!empty($tour->highlights))
+                <div class="mt-8">
+                    <h2 class="font-heading text-xl font-semibold" style="color:var(--zanzibar-accent);">Highlights</h2>
+                    <ul class="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        @foreach ($tour->highlights as $highlight)
+                            <li class="flex items-start gap-2 text-sm">
+                                <svg class="mt-0.5 size-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 13 4 4L19 7"/></svg>
+                                {{ $highlight }}
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            <div class="mt-8">
+                <h2 class="font-heading text-xl font-semibold" style="color:var(--zanzibar-accent);">Über diese Tour</h2>
+                <div class="prose mt-4 max-w-none text-sm leading-relaxed">
+                    {!! $tour->description !!}
+                </div>
+            </div>
+
+            @if (!empty($tour->included) || !empty($tour->excluded))
+                <div class="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2">
+                    @if (!empty($tour->included))
+                        <div>
+                            <h3 class="font-heading font-semibold" style="color:var(--zanzibar-accent);">Inklusive</h3>
+                            <ul class="mt-3 space-y-2 text-sm">
+                                @foreach ($tour->included as $item)
+                                    <li class="flex items-start gap-2">
+                                        <svg class="mt-0.5 size-4 shrink-0 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m5 13 4 4L19 7"/></svg>
+                                        {{ $item }}
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                    @if (!empty($tour->excluded))
+                        <div>
+                            <h3 class="font-heading font-semibold" style="color:var(--zanzibar-accent);">Exklusive</h3>
+                            <ul class="mt-3 space-y-2 text-sm text-[#0B3D4C]/60">
+                                @foreach ($tour->excluded as $item)
+                                    <li class="flex items-start gap-2">
+                                        <svg class="mt-0.5 size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                                        {{ $item }}
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                </div>
+            @endif
+
+            @if (!empty($availableDays))
+                <div class="mt-8">
+                    <h3 class="font-heading font-semibold" style="color:var(--zanzibar-accent);">Verfügbarkeit</h3>
+                    <div class="mt-3 flex gap-2">
+                        @foreach ($dayLabels as $key => $label)
+                            <span class="flex size-9 items-center justify-center rounded-full text-xs font-medium {{ in_array($key, $availableDays) ? 'text-white' : 'bg-black/5 text-[#0B3D4C]/30' }}"
+                                  @if(in_array($key, $availableDays)) style="background-color:var(--zanzibar-primary);" @endif>
+                                {{ $label }}
+                            </span>
+                        @endforeach
+                    </div>
+                    @if ($tour->availability_note)
+                        <p class="mt-3 text-sm text-[#0B3D4C]/60">{{ $tour->availability_note }}</p>
+                    @endif
+                </div>
+            @endif
+
+            @if ($tour->latitude && $tour->longitude)
+                @php
+                    $delta = 0.06;
+                    $bbox = ($tour->longitude - $delta).','.($tour->latitude - $delta).','.($tour->longitude + $delta).','.($tour->latitude + $delta);
+                    $mapSrc = "https://www.openstreetmap.org/export/embed.html?bbox={$bbox}&marker={$tour->latitude},{$tour->longitude}&layer=mapnik";
+                @endphp
+                <div class="mt-8">
+                    <h2 class="font-heading text-xl font-semibold" style="color:var(--zanzibar-accent);">Lage</h2>
+                    <div class="mt-4 overflow-hidden rounded-2xl border border-black/10">
+                        @if ($tour->location_name)
+                            <div class="flex items-center gap-2 border-b border-black/10 bg-white px-4 py-3 text-sm font-medium">
+                                <svg class="size-4" style="color:var(--zanzibar-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                                {{ $tour->location_name }}
+                            </div>
+                        @endif
+                        <iframe title="Karte: {{ $tour->location_name ?? 'Tourstandort' }}" src="{{ $mapSrc }}" class="h-72 w-full" loading="lazy"></iframe>
+                    </div>
+                </div>
+            @endif
+
+            @if (!empty($tour->faqs))
+                <div class="mt-8">
+                    <h2 class="font-heading text-xl font-semibold" style="color:var(--zanzibar-accent);">Häufige Fragen</h2>
+                    <x-faq-accordion :faqs="$tour->faqs" />
+                </div>
+            @endif
+
+            {{-- Reviews --}}
+            <div class="mt-8">
+                <h2 class="font-heading text-xl font-semibold" style="color:var(--zanzibar-accent);">Bewertungen</h2>
+
+                @if ($tour->approvedReviews->isNotEmpty())
+                    <div class="mt-4 space-y-4">
+                        @foreach ($tour->approvedReviews as $review)
+                            <div class="rounded-xl border border-black/10 p-5">
+                                <x-star-rating :rating="$review->rating" size="size-3.5" />
+                                <p class="mt-2 text-sm">&bdquo;{{ $review->comment }}&ldquo;</p>
+                                <p class="mt-3 text-xs font-medium text-[#0B3D4C]/60">
+                                    {{ $review->author_name }}
+                                    @if ($review->author_origin) &middot; {{ $review->author_origin }} @endif
+                                </p>
+                            </div>
+                        @endforeach
+                    </div>
+                @else
+                    <p class="mt-4 text-sm text-[#0B3D4C]/60">Seien Sie der Erste, der diese Tour bewertet.</p>
+                @endif
+
+                @if (session('review_success'))
+                    <div class="mt-6 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-700">{{ session('review_success') }}</div>
+                @endif
+
+                <details class="mt-6 rounded-xl border border-black/10 p-5">
+                    <summary class="cursor-pointer font-heading font-semibold" style="color:var(--zanzibar-accent);">Eigene Bewertung abgeben</summary>
+                    <form action="{{ route('reviews.store', $tour->id) }}" method="POST" class="mt-4 space-y-4">
+                        @csrf
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <div>
+                                <label class="text-sm font-medium">Name</label>
+                                <input type="text" name="author_name" required class="mt-1.5 w-full rounded-lg border border-black/10 px-3 py-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="text-sm font-medium">Herkunft (optional)</label>
+                                <input type="text" name="author_origin" class="mt-1.5 w-full rounded-lg border border-black/10 px-3 py-2 text-sm">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium">Bewertung</label>
+                            <select name="rating" required class="mt-1.5 w-full rounded-lg border border-black/10 px-3 py-2 text-sm">
+                                <option value="5">5 - Ausgezeichnet</option>
+                                <option value="4">4 - Sehr gut</option>
+                                <option value="3">3 - Gut</option>
+                                <option value="2">2 - Ausreichend</option>
+                                <option value="1">1 - Mangelhaft</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-sm font-medium">Ihr Erfahrungsbericht</label>
+                            <textarea name="comment" rows="4" required class="mt-1.5 w-full rounded-lg border border-black/10 px-3 py-2 text-sm"></textarea>
+                        </div>
+                        <button type="submit" class="rounded-full px-6 py-2.5 text-sm font-semibold text-white" style="background-color:var(--zanzibar-primary);">Bewertung senden</button>
+                    </form>
+                </details>
+            </div>
+        </div>
+
+        {{-- Sidebar --}}
+        <div class="lg:col-span-1">
+            <div class="sticky top-28 space-y-6">
+                <div class="rounded-2xl border border-black/10 bg-white p-6">
+                    @if ($tour->price_hidden)
+                        <p class="text-sm text-[#0B3D4C]/60">Individuelles Angebot</p>
+                        <p class="mt-1 font-heading text-2xl font-semibold" style="color:var(--zanzibar-primary);">Preis auf Anfrage</p>
+                    @else
+                        <p class="text-sm text-[#0B3D4C]/60">Preis pro Person ab</p>
+                        <p class="mt-1 font-heading text-3xl font-semibold" style="color:var(--zanzibar-primary);">{{ number_format((float) $tour->price_from, 0, ',', '.') }} {{ $tour->currency }}</p>
+                    @endif
+                </div>
+
+                <div class="rounded-2xl border border-black/10 bg-white p-6">
+                    <h3 class="font-heading text-lg font-semibold" style="color:var(--zanzibar-accent);">
+                        {{ $tour->price_hidden ? 'Individuelle Anfrage stellen' : 'Jetzt anfragen' }}
+                    </h3>
+                    <p class="mt-1 text-sm text-[#0B3D4C]/60">
+                        Unverbindliche Anfrage für &bdquo;{{ $tour->title }}&ldquo; – Harry antwortet persönlich.
+                    </p>
+                    <a href="{{ $tour->price_hidden ? route('enquiry.create', $tour->slug) : route('booking.create', $tour->slug) }}"
+                       class="mt-5 flex w-full items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+                       style="background-color:var(--zanzibar-primary);">
+                        {{ $tour->price_hidden ? 'Anfrage senden' : 'Jetzt buchen' }}
+                    </a>
+
+                    <form method="POST" action="{{ route('wishlist.toggle', $tour->id) }}" class="mt-3" id="zw-wishlist-form">
+                        @csrf
+                        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-2.5 text-sm font-semibold text-[#0B3D4C] hover:bg-black/5">
+                            <svg class="size-4" viewBox="0 0 24 24" fill="{{ in_array($tour->id, session('wishlist', [])) ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.6Z"/></svg>
+                            {{ in_array($tour->id, session('wishlist', [])) ? 'Auf Wunschliste' : 'Zur Wunschliste' }}
+                        </button>
+                    </form>
+
+                    <div class="mt-4 flex items-center gap-2 border-t border-black/10 pt-4 text-sm text-[#0B3D4C]/60">
+                        <span>Lieber direkt schreiben?</span>
+                        <a href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}?text={{ rawurlencode('Hallo Harry! Ich interessiere mich für "'.$tour->title.'".') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-[#25D366]">
+                            <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>
+                            WhatsApp
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if ($relatedTours->isNotEmpty())
+        <div class="mx-auto mt-20 max-w-7xl px-4 sm:px-6 lg:px-8">
+            <h2 class="font-heading text-2xl font-semibold" style="color:var(--zanzibar-accent);">Das könnte Ihnen auch gefallen</h2>
+            <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3">
+                @foreach ($relatedTours as $related)
+                    <x-tour-card :tour="$related" />
+                @endforeach
+            </div>
+        </div>
+    @endif
+</div>
+@endsection

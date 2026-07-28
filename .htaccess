@@ -1,27 +1,20 @@
-# Lets the project be served as http://localhost/harry-zanzibar directly
-# from XAMPP's htdocs, without a virtual host. Laravel's real document root
-# is backend/public.
-#
-# Two tiers:
-# 1. Static assets that physically exist under backend/public (build/,
-#    storage/, favicon.ico, robots.txt, ...) are rewritten straight there -
-#    safe, since plain file serving doesn't involve Laravel's router.
-# 2. Everything else goes through the root index.php "trampoline" (NOT
-#    directly to backend/public/index.php) - Apache then sets SCRIPT_NAME to
-#    /harry-zanzibar/index.php, which lets Symfony's request base-path
-#    detection correctly strip the /harry-zanzibar prefix. Rewriting
-#    straight to backend/public/index.php instead breaks this: SCRIPT_NAME
-#    would reflect the deeper path while REQUEST_URI keeps the
-#    /harry-zanzibar prefix, so Laravel's router (routes defined without
-#    that prefix) 404s on every request.
+<FilesMatch "\.(php|phtml)$">
+    SetHandler application/x-lsphp84
+</FilesMatch>
+
 <IfModule mod_rewrite.c>
+    Options -Indexes
     RewriteEngine On
 
-    RewriteCond %{REQUEST_URI} ^/harry-zanzibar/(.*)$
-    RewriteCond %1 !\.php$
-    RewriteCond %{DOCUMENT_ROOT}/harry-zanzibar/backend/public/%1 -f
-    RewriteRule ^ backend/public/%1 [L]
+    RewriteRule (^|/)\.(?!well-known/) - [F,L]
+    RewriteRule ^storage/(.*)$ public/storage/$1 [L]
+    RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor)(/|$) - [F,L]
+    RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.(js|ts)|README\.md)$ - [F,L]
 
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteRule ^ index.php [L]
+    RewriteRule ^$ public/index.php [L]
+    RewriteRule ^public/ - [L]
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+    RewriteRule ^(.*)$ public/$1 [L,QSA]
 </IfModule>

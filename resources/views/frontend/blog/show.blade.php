@@ -1,0 +1,104 @@
+@extends('layouts.frontend')
+
+@php
+    $title = $post->meta_title ?: $post->title;
+    $description = $post->meta_description ?: $post->excerpt;
+    $ogImage = $post->featured_image_url;
+    $ogType = 'article';
+@endphp
+
+@push('schema')
+<script type="application/ld+json">
+{!! json_encode(array_filter([
+    '@context' => 'https://schema.org',
+    '@type' => 'BlogPosting',
+    'headline' => $post->title,
+    'description' => $post->excerpt,
+    'datePublished' => optional($post->published_at)->toAtomString(),
+    'image' => $post->featured_image_url,
+    'publisher' => [
+        '@type' => 'Organization',
+        'name' => \App\Models\Setting::get('site_name', 'Harry Deutscher Reiseleiter Zanzibar'),
+    ],
+]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'BreadcrumbList',
+    'itemListElement' => [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => route('home')],
+        ['@type' => 'ListItem', 'position' => 2, 'name' => 'Blog', 'item' => route('blog.index')],
+        ['@type' => 'ListItem', 'position' => 3, 'name' => $post->title, 'item' => route('blog.show', $post->slug)],
+    ],
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@if (!empty($post->faqs))
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'FAQPage',
+    'mainEntity' => collect($post->faqs)->map(fn ($faq) => [
+        '@type' => 'Question',
+        'name' => $faq['question'] ?? '',
+        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $faq['answer'] ?? ''],
+    ])->all(),
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@endif
+@endpush
+
+@section('content')
+<article class="pb-24 pt-24">
+    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <nav class="py-4 text-sm text-[#0B3D4C]/60">
+            <a href="{{ route('blog.index') }}" class="hover:text-[color:var(--zanzibar-primary)]">Blog</a>
+            <span class="mx-2">/</span>
+            <span class="text-[#0B3D4C]">{{ $post->title }}</span>
+        </nav>
+
+        @if ($post->category)
+            <span class="text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">{{ $post->category->name }}</span>
+        @endif
+        <h1 class="mt-3 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">{{ $post->title }}</h1>
+        <div class="mt-4 flex items-center gap-2 text-sm text-[#0B3D4C]/60">
+            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            {{ $post->reading_minutes }} Min. Lesezeit
+            <span>&middot;</span>
+            {{ optional($post->published_at)->translatedFormat('d. F Y') }}
+        </div>
+
+        <div class="relative mt-8 aspect-[16/9] overflow-hidden rounded-2xl">
+            <img src="{{ $post->featured_image_url }}" alt="{{ $post->title }}" class="size-full object-cover">
+        </div>
+
+        <div class="prose mt-10 max-w-none text-base leading-relaxed">
+            {!! $post->content !!}
+        </div>
+
+        @if (!empty($post->faqs))
+            <div class="mt-12">
+                <h2 class="font-heading text-xl font-semibold" style="color:var(--zanzibar-accent);">Häufige Fragen</h2>
+                <x-faq-accordion :faqs="$post->faqs" />
+            </div>
+        @endif
+
+        <div class="mt-12 rounded-2xl p-8 text-center" style="background-color:color-mix(in srgb, var(--zanzibar-primary) 10%, white);">
+            <h2 class="font-heading text-xl font-semibold" style="color:var(--zanzibar-accent);">Bereit für Ihre eigene Sansibar-Reise?</h2>
+            <p class="mt-2 text-sm text-[#0B3D4C]/70">Lassen Sie sich von Harry persönlich beraten und finden Sie die perfekte Tour.</p>
+            <a href="{{ route('tours.index') }}" class="mt-5 inline-flex items-center justify-center rounded-full px-8 py-3 text-sm font-semibold text-white" style="background-color:var(--zanzibar-primary);">Touren entdecken</a>
+        </div>
+    </div>
+
+    @if ($relatedPosts->isNotEmpty())
+        <div class="mx-auto mt-16 max-w-7xl px-4 sm:px-6 lg:px-8">
+            <h2 class="font-heading text-2xl font-semibold" style="color:var(--zanzibar-accent);">Weitere Artikel</h2>
+            <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3">
+                @foreach ($relatedPosts as $related)
+                    <x-blog-card :post="$related" />
+                @endforeach
+            </div>
+        </div>
+    @endif
+</article>
+@endsection

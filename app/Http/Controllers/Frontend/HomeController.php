@@ -1,0 +1,144 @@
+<?php
+
+namespace App\Http\Controllers\Frontend;
+
+use App\Http\Controllers\Controller;
+use App\Models\BlogPost;
+use App\Models\HeroSlide;
+use App\Models\Setting;
+use App\Models\Tour;
+use App\Models\TourGallery;
+use Illuminate\Http\Response;
+
+class HomeController extends Controller
+{
+    public function index()
+    {
+        $featuredTours = Tour::active()
+            ->featured()
+            ->with('category')
+            ->orderBy('order')
+            ->take(6)
+            ->get();
+
+        if ($featuredTours->isEmpty()) {
+            $featuredTours = Tour::active()->with('category')->orderBy('order')->take(6)->get();
+        }
+
+        $latestPosts = BlogPost::published()->latest('published_at')->take(3)->get();
+
+        $heroSlides = HeroSlide::active()->get();
+
+        if ($heroSlides->isEmpty()) {
+            // Fallback: build pseudo-slides from the three hero_image_* Settings so the
+            // hero section always has something to show even before any HeroSlide rows exist.
+            $heroSlides = collect([1, 2, 3])->map(function (int $i) {
+                $path = Setting::get("hero_image_{$i}");
+
+                if (! $path) {
+                    return null;
+                }
+
+                return (object) [
+                    'title' => null,
+                    'subtitle' => null,
+                    'image_url' => asset('storage/'.$path),
+                    'cta_label' => null,
+                    'cta_url' => null,
+                ];
+            })->filter()->values();
+        }
+
+        return view('frontend.home', compact('featuredTours', 'latestPosts', 'heroSlides'));
+    }
+
+    public function about()
+    {
+        return view('frontend.about');
+    }
+
+    public function gallery()
+    {
+        // Improvement over the old Next.js placeholder-tile gallery: pull real
+        // uploaded images from TourGallery across all active tours, newest first.
+        $images = TourGallery::whereHas('tour', fn ($q) => $q->where('is_active', true))
+            ->with('tour:id,title,slug')
+            ->latest('id')
+            ->take(48)
+            ->get();
+
+        return view('frontend.galerie.index', compact('images'));
+    }
+
+    public function impressum()
+    {
+        return view('frontend.legal.impressum');
+    }
+
+    public function datenschutz()
+    {
+        return view('frontend.legal.datenschutz');
+    }
+
+    public function cookiePolicy()
+    {
+        return view('frontend.legal.cookies');
+    }
+
+    public function agb()
+    {
+        return view('frontend.legal.agb');
+    }
+
+    public function sitemap(): Response
+    {
+        $urls = collect([
+            ['loc' => route('home'), 'priority' => '1.0'],
+            ['loc' => route('about'), 'priority' => '0.8'],
+            ['loc' => route('tours.index'), 'priority' => '0.9'],
+            ['loc' => route('tours.dayTrips'), 'priority' => '0.8'],
+            ['loc' => route('tours.multiDay'), 'priority' => '0.8'],
+            ['loc' => route('blog.index'), 'priority' => '0.7'],
+            ['loc' => route('reviews.index'), 'priority' => '0.6'],
+            ['loc' => route('gallery'), 'priority' => '0.6'],
+            ['loc' => route('contact'), 'priority' => '0.6'],
+            ['loc' => route('legal.impressum'), 'priority' => '0.3'],
+            ['loc' => route('legal.datenschutz'), 'priority' => '0.3'],
+            ['loc' => route('legal.cookies'), 'priority' => '0.3'],
+            ['loc' => route('legal.agb'), 'priority' => '0.3'],
+        ]);
+
+        Tour::active()->get(['slug', 'updated_at'])->each(function (Tour $tour) use ($urls) {
+            $urls->push([
+                'loc' => route('tours.show', $tour->slug),
+                'lastmod' => $tour->updated_at?->toAtomString(),
+                'priority' => '0.8',
+            ]);
+        });
+
+        BlogPost::published()->get(['slug', 'updated_at'])->each(function (BlogPost $post) use ($urls) {
+            $urls->push([
+                'loc' => route('blog.show', $post->slug),
+                'lastmod' => $post->updated_at?->toAtomString(),
+                'priority' => '0.6',
+            ]);
+        });
+
+        $xml = '<?xml version="1.0" encoding="UTF-8"?>'."\n";
+        $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'."\n";
+
+        foreach ($urls as $url) {
+            $xml .= "  <url>\n";
+            $xml .= '    <loc>'.e($url['loc'])."</loc>\n";
+            if (! empty($url['lastmod'])) {
+                $xml .= '    <lastmod>'.e($url['lastmod'])."</lastmod>\n";
+            }
+            $xml .= '    <priority>'.e($url['priority'])."</priority>\n";
+            $xml .= "  </url>\n";
+        }
+
+        $xml .= '</urlset>';
+
+        return response($xml, 200)->header('Content-Type', 'application/xml');
+    }
+}

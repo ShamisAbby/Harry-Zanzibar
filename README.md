@@ -1,24 +1,23 @@
 # Harry – Deutscher Reiseleiter Zanzibar
 
-Premium, German-language luxury tourism website and custom CMS for **Harry Deutscher Reiseleiter Zanzibar** — a German-speaking tour guide offering premium Zanzibar tours, day trips, and multi-day experiences.
+Premium, German-language beach & island tourism website and custom CMS for **Harry Deutscher Reiseleiter Zanzibar** — a German-speaking tour guide offering Zanzibar beach excursions, snorkeling/day trips, and multi-day island experiences.
 
 ## Architecture
 
-This is a monorepo containing two independently deployable applications:
+A single Laravel 12 (PHP 8.2+) application — Blade views, no separate frontend framework, no API layer. One codebase owns both the public beach-tourism website and the admin CMS:
 
 ```
-harry-zanzibar/
-├── backend/    Laravel 12 (PHP 8.2+) — REST API + custom CMS + admin dashboard
-├── frontend/   Next.js 15 (React 19, TypeScript) — public-facing website
+app/Http/Controllers/Admin/       Admin CMS controllers (tours, bookings, blog, reviews, media, settings...)
+app/Http/Controllers/Frontend/    Public site controllers (home, tours, blog, booking, contact...)
+resources/views/admin/            Admin CMS Blade views
+resources/views/frontend/         Public site Blade views (German copy, beach/ocean theme)
 ```
 
-The **Laravel backend** is API-only (Sanctum-authenticated) and owns the custom CMS: tours, bookings, blog, media, SEO settings, users/roles, analytics config, etc. The **Next.js frontend** consumes that API (SSR/ISR) to render the public site with server-side rendering for SEO.
+Authentication/authorization for the admin CMS uses Spatie `laravel-permission` roles behind a custom `admin` middleware — no Filament, no Sanctum, no decoupled API.
 
 ## Tech Stack
 
-**Frontend:** Next.js 15, React 19, TypeScript, Tailwind CSS v4, shadcn/ui, GSAP, Framer Motion, Three.js, Swiper, Lenis, Lottie, React Hook Form + Zod
-
-**Backend:** Laravel 12, PHP 8.2+, Sanctum, Spatie Permission, Spatie Media Library, Spatie Sluggable, Spatie Sitemap, Spatie Activitylog, Spatie Backup
+Laravel 12, PHP 8.2+, Blade, Tailwind CSS v4 + Vite, Spatie Permission, barryvdh/laravel-dompdf (booking PDF receipts).
 
 **Database:** MySQL (`harry_zanzibar`)
 
@@ -27,135 +26,62 @@ The **Laravel backend** is API-only (Sanctum-authenticated) and owns the custom 
 - XAMPP (Apache + MySQL/MariaDB) running
 - PHP 8.2+ and Composer
 - Node.js 20+ and npm
-- Git
 
 ## Local Setup
 
-### macOS
-
 ```bash
-# 1. Clone (if not already in place)
-git clone https://github.com/ShamisAbby/Harry-Zanzibar.git harry-zanzibar
-cd harry-zanzibar
-
-# 2. Start XAMPP Apache + MySQL (via XAMPP Control Panel or)
-sudo /Applications/XAMPP/xamppfiles/xampp start
-
-# 3. Create the database
+# 1. Create the database
 /Applications/XAMPP/xamppfiles/bin/mysql -u root -e "CREATE DATABASE IF NOT EXISTS harry_zanzibar CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
 
-# 4. Backend (Laravel)
-cd backend
+# 2. Install dependencies
 composer install
+npm install
 cp .env.example .env
 php artisan key:generate
+
+# 3. Migrate + seed (tours, categories, blog posts, roles, an admin user)
 php artisan migrate
-# Generates Filament Shield's permissions/policies. Must run before
-# seeding: RoleSeeder grants super_admin every permission that exists
-# at seed time, so if you skip this step super_admin ends up with zero
-# permissions and can't access the CMS (its "super admin" bypass is a
-# real permission grant in the DB, not a code-level gate - see
-# database/seeders/RoleSeeder.php).
-php artisan shield:generate --all --panel=admin --no-interaction
 php artisan db:seed
-php artisan storage:link
-cd ..
 
-# 5. Frontend (Next.js)
-cd frontend
-npm install
-cp .env.local.example .env.local
-cd ..
+# 4. Build assets and run
+npm run build   # or `npm run dev` while working
+composer run dev  # serves + queue listener + vite, all at once
 ```
 
-### Windows
+Visit `http://localhost:8000`. Admin CMS is at `http://localhost:8000/admin` (seeded login: `admin@harry-zanzibar.test` / `password` — change this before going live).
 
-```bat
-:: 1. Clone (if not already in place)
-git clone https://github.com/ShamisAbby/Harry-Zanzibar.git harry-zanzibar
-cd harry-zanzibar
+### Optional: serve via XAMPP Apache instead of `php artisan serve`
 
-:: 2. Start XAMPP Apache + MySQL via XAMPP Control Panel
+Add a virtual host pointing its `DocumentRoot` at this project's `public/` folder:
 
-:: 3. Create the database (XAMPP MySQL bin, adjust path as needed)
-"C:\xampp\mysql\bin\mysql.exe" -u root -e "CREATE DATABASE IF NOT EXISTS harry_zanzibar CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-
-:: 4. Backend (Laravel)
-cd backend
-composer install
-copy .env.example .env
-php artisan key:generate
-php artisan migrate
-:: Must run before seeding - see the macOS steps above for why.
-php artisan shield:generate --all --panel=admin --no-interaction
-php artisan db:seed
-php artisan storage:link
-cd ..
-
-:: 5. Frontend (Next.js)
-cd frontend
-npm install
-copy .env.local.example .env.local
-cd ..
+```apacheconf
+<VirtualHost *:80>
+    ServerName harry-zanzibar.test
+    DocumentRoot "/Applications/XAMPP/xamppfiles/htdocs/harry-zanzibar/public"
+    <Directory "/Applications/XAMPP/xamppfiles/htdocs/harry-zanzibar/public">
+        AllowOverride All
+        Require all granted
+    </Directory>
+</VirtualHost>
 ```
 
-## Running in Development
+Add `127.0.0.1 harry-zanzibar.test` to `/etc/hosts`, restart Apache, visit `http://harry-zanzibar.test`.
 
-Two dev servers run side by side:
+## Deployment notes
 
-```bash
-# Terminal 1 — Laravel API (http://localhost:8000)
-cd backend && php artisan serve
+- Booking/contact/newsletter emails are queued — run a queue worker (`php artisan queue:work`, or Supervisor with `deploy/supervisor-queue-worker.conf` in production) or nothing gets emailed.
+- `MAIL_MAILER=log` by default — set real SMTP credentials before launch.
+- Analytics/tracking IDs (GA4, GTM, Meta Pixel, etc.), the WhatsApp number, and maintenance mode are managed from the CMS at `/admin/settings`, not `.env`.
+- Change or delete the seeded `admin@harry-zanzibar.test` account before going live.
+- Upload real tour/blog photography via the admin Media Library — seeded images are placeholders.
+- Set `APP_DEBUG=false` in production.
 
-# Terminal 2 — Queue worker (bookings, emails, notifications)
-cd backend && php artisan queue:listen
+## Business functionality
 
-# Terminal 3 — Next.js frontend (http://localhost:3000)
-cd frontend && npm run dev
-```
-
-> The backend can alternatively be served through XAMPP's Apache by pointing a virtual host's document root at `backend/public` (recommended for testing production-like Apache behavior). See `docs/apache-vhost.md` for the vhost snippet and `/etc/hosts` entry — this is optional; `php artisan serve` is sufficient for day-to-day development.
-
-## Building for Production
-
-```bash
-# Backend
-cd backend
-composer install --optimize-autoloader --no-dev
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-php artisan migrate --force
-
-# Frontend
-cd frontend
-npm run build
-npm run start
-```
-
-See **[docs/deployment.md](docs/deployment.md)** for the full production
-guide: required environment variables, the queue worker and scheduler
-(Supervisor/cron configs are provided), reverse proxy examples, backups,
-and a pre-launch checklist.
-
-## Project Status
-
-This project is being built in sequential phases. See open issues / project board for current phase status:
-
-1. Architecture & Project Setup
-2. Authentication & CMS
-3. Homepage
-4. Tour Management
-5. Booking System
-6. Blog
-7. SEO
-8. Animations
-9. Performance
-10. Security
-11. Analytics
-12. Testing
-13. Deployment
-
-## License
-
-Proprietary — all rights reserved.
+- **Beach tours catalog** — day trips and multi-day island packages, categorized, searchable/sortable, each with a gallery, highlights, inclusions/exclusions, itinerary, FAQs, availability, and location.
+- **Bookings** — public booking request form generates a reference code, emails the customer and admin, and is managed through a status lifecycle (pending → confirmed/cancelled/completed) in the admin CMS; a PDF receipt is generated via dompdf.
+- **Reviews** — customer reviews with an admin approval queue; approved reviews recompute the tour's cached rating.
+- **Blog** — categorized articles with a publishing workflow and SEO fields.
+- **Contact & newsletter** — public contact form (admin inbox) and newsletter signup (admin list + CSV export).
+- **Site content CMS** — homepage/about copy blocks, hero slider, site images, and brand colors editable from the admin, all beach/ocean themed for Zanzibar.
+- **Visitor analytics** — a lightweight homegrown page-visit tracker feeding an admin analytics dashboard.
