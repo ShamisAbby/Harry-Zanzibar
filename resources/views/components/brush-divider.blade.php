@@ -6,7 +6,7 @@
      and small paint-fleck specks near the ends. $color is the fill of the
      section that comes AFTER the divider. --}}
 <div {{ $attributes->merge(['class' => 'pointer-events-none w-full overflow-hidden leading-none']) }} aria-hidden="true" style="{{ $flip ? 'transform: scaleY(-1);' : '' }}">
-    <svg viewBox="0 0 1200 100" preserveAspectRatio="none" class="h-14 w-full sm:h-20" xmlns="http://www.w3.org/2000/svg" fill="{{ $color }}">
+    <svg viewBox="0 0 1200 100" preserveAspectRatio="none" class="block h-14 w-full sm:h-20" style="fill:{{ $color }};" xmlns="http://www.w3.org/2000/svg">
         {{-- bristle streaks trailing up from the stroke --}}
         <path d="M126,52 C122,38 130,24 124,10 C132,22 138,34 132,50 Z"/>
         <path d="M392,46 C387,30 396,18 389,6 C398,16 404,30 398,44 Z"/>
