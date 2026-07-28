@@ -198,15 +198,6 @@
     @yield('content')
 </main>
 
-<!-- ============ FOOTER DIVIDER ============ -->
-<div class="w-full overflow-hidden leading-none" style="background-color:var(--zanzibar-accent);" aria-hidden="true">
-    <picture>
-        <source srcset="{{ asset('images/footer-divider.webp') }}" type="image/webp">
-        <img src="{{ asset('images/footer-divider.png') }}" alt=""
-             class="h-28 w-full object-cover object-bottom sm:h-40 lg:h-52" loading="lazy">
-    </picture>
-</div>
-
 <!-- ============ FOOTER ============ -->
 <footer class="text-white/80" style="background-color:var(--zanzibar-accent);">
     <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
