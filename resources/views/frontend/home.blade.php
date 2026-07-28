@@ -48,6 +48,8 @@
     <span class="zw-floating-slow pointer-events-none absolute right-[6%] bottom-[24%] hidden text-2xl opacity-60 drop-shadow md:block" aria-hidden="true">🐠</span>
 
     <div class="relative mx-auto max-w-5xl px-4 pb-16 pt-16 text-center sm:px-6 sm:pb-10 sm:pt-20 lg:px-8">
+        <p data-reveal class="mb-3 text-xs font-semibold uppercase tracking-[0.3em] text-white/60">Sansibar Touren &middot; Ihr Guide seit über 12 Jahren</p>
+
         <p data-reveal class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-medium text-white backdrop-blur-sm sm:mb-5">
             <span aria-hidden="true">⭐</span>
             Deutschsprachiger, ortsansässiger Reiseleiter auf Sansibar
@@ -76,6 +78,35 @@
             <x-star-rating rating="4.9" />
             <span class="text-sm">4,9/5 aus über 500 Bewertungen</span>
         </div>
+
+        {{-- Quick inquiry widget (desktop) — builds a prefilled WhatsApp message, no backend needed --}}
+        <form id="zw-quick-inquiry" data-whatsapp="{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}" data-reveal class="mx-auto mt-8 hidden max-w-2xl items-stretch gap-2 rounded-2xl bg-white/95 p-2 shadow-2xl backdrop-blur-sm lg:flex" style="transition-delay:.4s;">
+            <div class="flex flex-1 items-center justify-between gap-2 rounded-xl px-4 py-2">
+                <span class="text-xs font-medium text-[#0F172A]/60">Erwachsene</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" data-qty-btn="-" data-target="qty_adults" class="flex size-6 items-center justify-center rounded-full border border-black/10 text-sm font-semibold text-[#0F172A]/70" aria-label="Erwachsene verringern">&minus;</button>
+                    <input type="hidden" id="qty_adults" value="2">
+                    <span id="qty_adults_label" class="w-4 text-center text-sm font-semibold" style="color:var(--zanzibar-accent);">2</span>
+                    <button type="button" data-qty-btn="+" data-target="qty_adults" class="flex size-6 items-center justify-center rounded-full border border-black/10 text-sm font-semibold text-[#0F172A]/70" aria-label="Erwachsene erhöhen">+</button>
+                </div>
+            </div>
+            <div class="w-px shrink-0 bg-black/10"></div>
+            <div class="flex flex-1 items-center justify-between gap-2 rounded-xl px-4 py-2">
+                <span class="text-xs font-medium text-[#0F172A]/60">Kinder</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" data-qty-btn="-" data-target="qty_children" class="flex size-6 items-center justify-center rounded-full border border-black/10 text-sm font-semibold text-[#0F172A]/70" aria-label="Kinder verringern">&minus;</button>
+                    <input type="hidden" id="qty_children" value="0">
+                    <span id="qty_children_label" class="w-4 text-center text-sm font-semibold" style="color:var(--zanzibar-accent);">0</span>
+                    <button type="button" data-qty-btn="+" data-target="qty_children" class="flex size-6 items-center justify-center rounded-full border border-black/10 text-sm font-semibold text-[#0F172A]/70" aria-label="Kinder erhöhen">+</button>
+                </div>
+            </div>
+            <div class="w-px shrink-0 bg-black/10"></div>
+            <div class="flex flex-1 items-center gap-2 rounded-xl px-4 py-2">
+                <span class="shrink-0 text-xs font-medium text-[#0F172A]/60">Reisedatum</span>
+                <input type="date" id="qty_date" class="w-full bg-transparent text-sm font-semibold focus:outline-none" style="color:var(--zanzibar-accent);">
+            </div>
+            <button type="submit" class="zw-btn shrink-0 rounded-xl px-6 text-sm font-semibold text-white" style="background-color:var(--zanzibar-primary);">Anfragen</button>
+        </form>
     </div>
 
     {{-- Scroll cue --}}
@@ -91,14 +122,16 @@
 <section id="tours-anchor" class="relative z-10" style="background-color:var(--zanzibar-bg);">
     <div class="mx-auto -mt-16 max-w-6xl px-4 sm:-mt-20 sm:px-6 lg:px-8">
         <div data-reveal="zoom" class="rounded-[28px] bg-white p-6 shadow-2xl shadow-black/10 sm:p-8">
-            <div class="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:grid-cols-5">
+            <div class="grid grid-cols-2 gap-8 sm:grid-cols-4">
+                <div class="flex flex-col items-center gap-2 text-center">
+                    <x-star-rating rating="4.9" size="size-4" />
+                    <p class="text-xs font-medium leading-tight text-[#0F172A]/80 sm:text-sm">4,9/5 &middot; TripAdvisor &amp; Google<br>500+ Bewertungen</p>
+                </div>
                 @php
                     $trustBadges = [
-                        ['text' => 'Deutschsprachiger Reiseleiter', 'icon' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5Z'],
-                        ['text' => 'Individuelle Privattouren', 'icon' => 'M8 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM4 20c0-3 2-5 4-5s4 2 4 5m0 0c0-3 2-5 4-5s4 2 4 5'],
-                        ['text' => 'Lokales Wissen & Insider-Tipps', 'icon' => 'M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z'],
-                        ['text' => 'Sicher & Zuverlässig', 'icon' => 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.5 12.5L7 11l1.4-1.4 2.1 2.1 4.6-4.6L16.5 8.5l-6 6Z'],
-                        ['text' => 'Faire Preise & Transparenz', 'icon' => 'M20.6 12.4 12.4 20.6a2 2 0 0 1-2.8 0l-6.2-6.2a2 2 0 0 1 0-2.8L11.6 3.4A2 2 0 0 1 13 3H19a2 2 0 0 1 2 2v6a2 2 0 0 1-.4 1.4ZM16 8h.01'],
+                        ['text' => 'Lizenziert & Versichert', 'icon' => 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.5 12.5L7 11l1.4-1.4 2.1 2.1 4.6-4.6L16.5 8.5l-6 6Z'],
+                        ['text' => '100% Deutschsprachig', 'icon' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5Z'],
+                        ['text' => 'Nachhaltig & Fair', 'icon' => 'M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z'],
                     ];
                 @endphp
                 @foreach ($trustBadges as $badge)
@@ -226,6 +259,39 @@
                 Alle Touren ansehen
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
+        </div>
+    </div>
+</section>
+
+{{-- ============ WARUM WIR — photo feature grid ============ --}}
+<section class="py-20 sm:py-28" style="background-color:var(--zanzibar-bg);">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+            <span class="zw-eyebrow mx-auto inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Warum wir</span>
+            <h2 class="mt-4 text-balance font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Der Unterschied, den Sie spüren werden</h2>
+            <p class="mt-4 text-[#0F172A]/70">Wir sind kein Massentourismusbüro. Jede Sansibar Tour, die wir planen, ist einzigartig &ndash; abgestimmt auf Ihre Wünsche, Ihr Budget und Ihre Vorstellung vom perfekten Inselurlaub.</p>
+        </div>
+
+        <div class="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            @php
+                $whyUs = [
+                    ['label' => 'Deutschsprachig', 'text' => 'Persönliche Betreuung auf Deutsch – von der ersten Anfrage bis zur sicheren Heimkehr.', 'image' => \App\Models\Setting::get('hero_image_1', 'tours/safari-blue.jpg')],
+                    ['label' => 'Maßgeschneidert', 'text' => 'Individuelle Sansibar Touren statt Pauschalprogramm – abgestimmt auf Ihre Wünsche.', 'image' => \App\Models\Setting::get('about_image', 'tours/stone-town.jpg')],
+                    ['label' => 'Sicher & Zuverlässig', 'text' => 'Ortsansässig, erfahren und mit über 12 Jahren Praxis auf Sansibar.', 'image' => \App\Models\Setting::get('hero_image_3', 'tours/nord-sansibar.jpg')],
+                    ['label' => 'Nachhaltig', 'text' => 'Wir schützen, was wir zeigen – verantwortungsvoller Tourismus für die Insel von morgen.', 'image' => \App\Models\Setting::get('cta_image', 'tours/jozani.jpg')],
+                ];
+            @endphp
+            @foreach ($whyUs as $i => $item)
+                <div data-reveal style="transition-delay:{{ $i * 0.07 }}s;" class="zw-card-lift overflow-hidden rounded-3xl border border-black/5 bg-white shadow-sm">
+                    <div class="zw-media-zoom aspect-[4/3] overflow-hidden">
+                        <img src="{{ asset('storage/'.$item['image']) }}" alt="{{ $item['label'] }}" loading="lazy" class="size-full object-cover">
+                    </div>
+                    <div class="p-5">
+                        <h3 class="font-heading text-base font-semibold" style="color:var(--zanzibar-accent);">{{ $item['label'] }}</h3>
+                        <p class="mt-2 text-sm leading-relaxed text-[#0F172A]/70">{{ $item['text'] }}</p>
+                    </div>
+                </div>
+            @endforeach
         </div>
     </div>
 </section>
@@ -460,3 +526,41 @@
 @include('frontend.partials.newsletter')
 
 @endsection
+
+@push('scripts')
+<script>
+(function () {
+    var form = document.getElementById('zw-quick-inquiry');
+    if (!form) return;
+
+    form.querySelectorAll('[data-qty-btn]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var targetId = btn.getAttribute('data-target');
+            var input = document.getElementById(targetId);
+            var label = document.getElementById(targetId + '_label');
+            if (!input || !label) return;
+            var min = targetId === 'qty_adults' ? 1 : 0;
+            var val = parseInt(input.value, 10) || min;
+            val = btn.getAttribute('data-qty-btn') === '+' ? val + 1 : Math.max(min, val - 1);
+            input.value = val;
+            label.textContent = val;
+        });
+    });
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        var adults = document.getElementById('qty_adults').value || '2';
+        var children = document.getElementById('qty_children').value || '0';
+        var date = document.getElementById('qty_date').value;
+
+        var lines = ['Hallo! Ich interessiere mich für eine Sansibar Tour.'];
+        lines.push(adults + ' Erwachsene' + (parseInt(children, 10) > 0 ? ', ' + children + ' Kinder' : ''));
+        if (date) lines.push('Reisedatum: ' + date);
+
+        var text = encodeURIComponent(lines.join(' '));
+        var number = form.getAttribute('data-whatsapp');
+        window.open('https://wa.me/' + number + '?text=' + text, '_blank', 'noopener');
+    });
+})();
+</script>
+@endpush
