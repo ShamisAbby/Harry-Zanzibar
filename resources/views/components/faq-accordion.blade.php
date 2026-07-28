@@ -8,7 +8,7 @@
                     <span>{{ $faq['question'] ?? '' }}</span>
                     <svg class="zw-faq-icon size-4 shrink-0 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
-                <div class="zw-faq-panel hidden px-5 pb-4 text-sm text-[#0B3D4C]/70">
+                <div class="zw-faq-panel hidden px-5 pb-4 text-sm text-[#0F172A]/70">
                     {{ $faq['answer'] ?? '' }}
                 </div>
             </div>

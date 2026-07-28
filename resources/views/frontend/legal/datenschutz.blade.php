@@ -50,7 +50,7 @@
         erforderlich ist oder gesetzliche Aufbewahrungspflichten dies vorschreiben.
     </p>
 
-    <p class="mt-8 text-xs text-[#0B3D4C]/50">
+    <p class="mt-8 text-xs text-[#0F172A]/50">
         Hinweis: Diese Vorlage ersetzt keine individuelle Rechtsberatung. Bitte durch eine auf
         DSGVO spezialisierte Rechtsberatung prüfen und an die tatsächlich eingesetzten Dienste
         anpassen lassen.

@@ -12,16 +12,16 @@
             <div>
                 <span class="text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Über Harry</span>
                 <h1 class="mt-3 font-heading text-4xl font-semibold sm:text-5xl" style="color:var(--zanzibar-accent);">Meine Mission: Sansibar wirklich erlebbar machen</h1>
-                <p class="mt-4 text-[#0B3D4C]/70">
+                <p class="mt-4 text-[#0F172A]/70">
                     Hallo und herzlich willkommen. Mein Name ist Harry. Ich bin ein deutschsprachiger und lizenzierter Reiseleiter auf Sansibar
                     und begleite seit vielen Jahren Gäste aus Deutschland, Österreich und der Schweiz.
                 </p>
-                <p class="mt-4 text-[#0B3D4C]/70">
+                <p class="mt-4 text-[#0F172A]/70">
                     Gemeinsam mit meinem Team organisiere ich alles von der Abholung am Flughafen bis zum Abflug zurück – individuell auf Ihre
                     Wünsche zugeschnitten, damit Sie einen unvergesslichen Urlaub auf Sansibar erleben. Mein Ziel ist es, dass sich jeder Gast
                     nicht wie ein Tourist, sondern wie ein Freund fühlt, der die Insel von einem Einheimischen gezeigt bekommt.
                 </p>
-                <p class="mt-4 text-[#0B3D4C]/70">
+                <p class="mt-4 text-[#0F172A]/70">
                     {{ \App\Models\Setting::get('about_intro_text') }}
                 </p>
             </div>
@@ -63,7 +63,7 @@
                             <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="{{ $value['icon'] }}"/></svg>
                         </div>
                         <h3 class="mt-4 font-heading font-semibold" style="color:var(--zanzibar-accent);">{{ $value['title'] }}</h3>
-                        <p class="mt-2 text-sm text-[#0B3D4C]/70">{{ $value['text'] }}</p>
+                        <p class="mt-2 text-sm text-[#0F172A]/70">{{ $value['text'] }}</p>
                     </div>
                 @endforeach
             </div>
@@ -81,7 +81,7 @@
                     <div class="relative">
                         <span class="absolute -left-[41px] flex size-6 items-center justify-center rounded-full text-xs font-bold text-white" style="background-color:var(--zanzibar-primary);">&bull;</span>
                         <p class="font-heading font-semibold" style="color:var(--zanzibar-primary);">{{ $item['year'] }}</p>
-                        <p class="mt-1 text-sm text-[#0B3D4C]/70">{{ $item['text'] }}</p>
+                        <p class="mt-1 text-sm text-[#0F172A]/70">{{ $item['text'] }}</p>
                     </div>
                 @endforeach
             </div>

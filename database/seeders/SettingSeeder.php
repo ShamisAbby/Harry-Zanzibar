@@ -58,10 +58,11 @@ class SettingSeeder extends Seeder
             'home_intro_text' => 'Harry ist Ihr deutschsprachiger Ansprechpartner auf Sansibar – von Schnorcheltouren an traumhaften Riffen bis zu individuell geplanten Mehrtagesreisen entlang der schönsten Strände der Insel.',
             'about_intro_text' => 'Seit vielen Jahren zeigt Harry deutschsprachigen Gästen sein Sansibar: türkisfarbenes Wasser, weiße Sandstrände und die Kultur der Gewürzinsel – persönlich, verlässlich und mit Liebe zum Detail geplant.',
 
-            // ── Brand colors: turquoise / sand / deep ocean navy ────────────
-            'color_primary' => '#0E7C86',
-            'color_secondary' => '#E8B04B',
-            'color_accent' => '#0B3D4C',
+            // ── Brand colors: turquoise / sand-gold / deep navy / warm off-white ──
+            'color_primary' => '#0E7490',
+            'color_secondary' => '#F4B942',
+            'color_accent' => '#0F172A',
+            'color_bg' => '#FAFAF8',
         ];
 
         foreach ($settings as $key => $value) {

@@ -10,9 +10,9 @@
     @vite(['resources/css/app.css'])
     <style>
         :root {
-            --zanzibar-primary: {{ \App\Models\Setting::get('color_primary', '#0E7C86') }};
-            --zanzibar-secondary: {{ \App\Models\Setting::get('color_secondary', '#E8B04B') }};
-            --zanzibar-accent: {{ \App\Models\Setting::get('color_accent', '#0B3D4C') }};
+            --zanzibar-primary: {{ \App\Models\Setting::get('color_primary', '#0E7490') }};
+            --zanzibar-secondary: {{ \App\Models\Setting::get('color_secondary', '#F4B942') }};
+            --zanzibar-accent: {{ \App\Models\Setting::get('color_accent', '#0F172A') }};
         }
     </style>
 </head>

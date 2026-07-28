@@ -87,9 +87,9 @@ class SiteContentController extends Controller
     public function colors()
     {
         $colors = [
-            'color_primary' => Setting::get('color_primary', '#0E7C86'),
-            'color_secondary' => Setting::get('color_secondary', '#E8B04B'),
-            'color_accent' => Setting::get('color_accent', '#0B3D4C'),
+            'color_primary' => Setting::get('color_primary', '#0E7490'),
+            'color_secondary' => Setting::get('color_secondary', '#F4B942'),
+            'color_accent' => Setting::get('color_accent', '#0F172A'),
         ];
 
         return view('admin.content.colors', compact('colors'));

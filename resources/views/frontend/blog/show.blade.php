@@ -51,17 +51,17 @@
 @section('content')
 <article class="pb-24 pt-24">
     <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <nav class="py-4 text-sm text-[#0B3D4C]/60">
+        <nav class="py-4 text-sm text-[#0F172A]/60">
             <a href="{{ route('blog.index') }}" class="hover:text-[color:var(--zanzibar-primary)]">Blog</a>
             <span class="mx-2">/</span>
-            <span class="text-[#0B3D4C]">{{ $post->title }}</span>
+            <span class="text-[#0F172A]">{{ $post->title }}</span>
         </nav>
 
         @if ($post->category)
             <span class="text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">{{ $post->category->name }}</span>
         @endif
         <h1 class="mt-3 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">{{ $post->title }}</h1>
-        <div class="mt-4 flex items-center gap-2 text-sm text-[#0B3D4C]/60">
+        <div class="mt-4 flex items-center gap-2 text-sm text-[#0F172A]/60">
             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
             {{ $post->reading_minutes }} Min. Lesezeit
             <span>&middot;</span>
@@ -85,7 +85,7 @@
 
         <div class="mt-12 rounded-2xl p-8 text-center" style="background-color:color-mix(in srgb, var(--zanzibar-primary) 10%, white);">
             <h2 class="font-heading text-xl font-semibold" style="color:var(--zanzibar-accent);">Bereit für Ihre eigene Sansibar-Reise?</h2>
-            <p class="mt-2 text-sm text-[#0B3D4C]/70">Lassen Sie sich von Harry persönlich beraten und finden Sie die perfekte Tour.</p>
+            <p class="mt-2 text-sm text-[#0F172A]/70">Lassen Sie sich von Harry persönlich beraten und finden Sie die perfekte Tour.</p>
             <a href="{{ route('tours.index') }}" class="mt-5 inline-flex items-center justify-center rounded-full px-8 py-3 text-sm font-semibold text-white" style="background-color:var(--zanzibar-primary);">Touren entdecken</a>
         </div>
     </div>

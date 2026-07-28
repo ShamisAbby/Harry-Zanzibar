@@ -37,7 +37,7 @@
         Verbraucherschlichtungsstelle teilzunehmen.
     </p>
 
-    <p class="mt-8 text-xs text-[#0B3D4C]/50">
+    <p class="mt-8 text-xs text-[#0F172A]/50">
         Hinweis: Diese Seite enthält Platzhalter, die vor Veröffentlichung durch die rechtlich korrekten
         Angaben des Unternehmens ersetzt werden müssen.
     </p>

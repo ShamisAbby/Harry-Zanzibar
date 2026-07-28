@@ -41,7 +41,7 @@
     <h2>6. Anwendbares Recht</h2>
     <p>Es gilt das Recht der Vereinigten Republik Tansania.</p>
 
-    <p class="mt-8 text-xs text-[#0B3D4C]/50">
+    <p class="mt-8 text-xs text-[#0F172A]/50">
         Hinweis: Diese Vorlage ersetzt keine individuelle Rechtsberatung und sollte vor
         Veröffentlichung geprüft und an die tatsächlichen Geschäftsbedingungen angepasst werden.
     </p>

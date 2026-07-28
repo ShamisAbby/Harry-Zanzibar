@@ -5,12 +5,12 @@
     <title>Buchung {{ $booking->reference }}</title>
     <style>
         body { font-family: DejaVu Sans, sans-serif; font-size: 12px; color: #1e293b; }
-        h1 { color: #0B3D4C; font-size: 20px; margin-bottom: 4px; }
+        h1 { color: #0F172A; font-size: 20px; margin-bottom: 4px; }
         .subtitle { color: #64748b; margin-bottom: 24px; }
         table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
         td { padding: 6px 4px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
         td.label { width: 160px; color: #64748b; }
-        .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; background: #0E7C86; color: #fff; font-size: 11px; }
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; background: #0E7490; color: #fff; font-size: 11px; }
         .footer { margin-top: 40px; font-size: 10px; color: #94a3b8; }
     </style>
 </head>

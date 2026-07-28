@@ -11,14 +11,14 @@
         <div class="max-w-2xl">
             <span class="text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Galerie</span>
             <h1 class="mt-3 font-heading text-4xl font-semibold sm:text-5xl" style="color:var(--zanzibar-accent);">Sansibar in Bildern</h1>
-            <p class="mt-4 text-[#0B3D4C]/70">
+            <p class="mt-4 text-[#0F172A]/70">
                 Ein Vorgeschmack auf die Farben, Strände und Momente, die Sie auf Ihrer Sansibar-Reise erwarten
                 &ndash; direkt aus unseren Touren.
             </p>
         </div>
 
         @if ($images->isEmpty())
-            <p class="mt-12 text-[#0B3D4C]/60">Bald finden Sie hier weitere Impressionen unserer Touren.</p>
+            <p class="mt-12 text-[#0F172A]/60">Bald finden Sie hier weitere Impressionen unserer Touren.</p>
         @else
             <div class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
                 @foreach ($images as $image)

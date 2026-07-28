@@ -11,7 +11,7 @@
         <div class="max-w-2xl">
             <span class="text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Kontakt</span>
             <h1 class="mt-3 font-heading text-4xl font-semibold sm:text-5xl" style="color:var(--zanzibar-accent);">Sprechen Sie mit Harry</h1>
-            <p class="mt-4 text-[#0B3D4C]/70">
+            <p class="mt-4 text-[#0F172A]/70">
                 Haben Sie Fragen zu einer Tour, möchten Sie eine individuelle Reise planen oder einfach
                 mehr über Sansibar erfahren? Wir freuen uns auf Ihre Nachricht.
             </p>
@@ -23,7 +23,7 @@
                     <div class="rounded-2xl border border-black/10 bg-white p-8 text-center">
                         <svg class="mx-auto size-10 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
                         <h3 class="mt-4 font-heading text-lg font-semibold" style="color:var(--zanzibar-accent);">Nachricht gesendet!</h3>
-                        <p class="mt-2 text-sm text-[#0B3D4C]/70">{{ session('success') }}</p>
+                        <p class="mt-2 text-sm text-[#0F172A]/70">{{ session('success') }}</p>
                     </div>
                 @else
                     <form action="{{ route('contact.store') }}" method="POST" class="space-y-4">
@@ -82,7 +82,7 @@
                         <svg class="size-4" style="color:var(--zanzibar-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
                         Erreichbarkeit
                     </h2>
-                    <p class="mt-3 text-sm text-[#0B3D4C]/70">
+                    <p class="mt-3 text-sm text-[#0F172A]/70">
                         Täglich von 8:00 &ndash; 20:00 Uhr (Ostafrikanische Zeit).<br>
                         Bei dringenden Anliegen während einer laufenden Tour erreichen Sie uns jederzeit per WhatsApp.
                     </p>

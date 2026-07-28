@@ -8,9 +8,9 @@
     @php
         $siteName = \App\Models\Setting::get('site_name', 'Harry Deutscher Reiseleiter Zanzibar');
         $whatsapp = \App\Models\Setting::get('whatsapp_number', '255628256724');
-        $colorPrimary = \App\Models\Setting::get('color_primary', '#0E7C86');
-        $colorSecondary = \App\Models\Setting::get('color_secondary', '#E8B04B');
-        $colorAccent = \App\Models\Setting::get('color_accent', '#0B3D4C');
+        $colorPrimary = \App\Models\Setting::get('color_primary', '#0E7490');
+        $colorSecondary = \App\Models\Setting::get('color_secondary', '#F4B942');
+        $colorAccent = \App\Models\Setting::get('color_accent', '#0F172A');
         $defaultDescription = 'Individuelle Sansibar Touren, Tagesausflüge und Insel-Erlebnisse mit einem deutschsprachigen Reiseleiter vor Ort.';
         $pageTitle = trim(($title ?? null) ? $title.' | '.$siteName : $siteName);
         $pageDescription = $description ?? $defaultDescription;
@@ -77,6 +77,7 @@
             --zanzibar-primary: {{ $colorPrimary }};
             --zanzibar-secondary: {{ $colorSecondary }};
             --zanzibar-accent: {{ $colorAccent }};
+            --zanzibar-bg: {{ \App\Models\Setting::get('color_bg', '#FAFAF8') }};
         }
 
         html { scroll-behavior: smooth; }
@@ -84,13 +85,34 @@
         .font-heading { font-family: 'Playfair Display', serif; }
         .font-script { font-family: 'Playball', cursive; line-height: 1; }
 
-        [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+        [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); }
         [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
+        [data-reveal="left"] { transform: translateX(-32px); }
+        [data-reveal="left"].is-visible { transform: translateX(0); }
+        [data-reveal="right"] { transform: translateX(32px); }
+        [data-reveal="right"].is-visible { transform: translateX(0); }
+        [data-reveal="zoom"] { transform: scale(.92); }
+        [data-reveal="zoom"].is-visible { transform: scale(1); }
 
-        #zw-header.is-scrolled { background-color: rgba(255,255,255,.95); backdrop-filter: blur(10px); box-shadow: 0 1px 12px rgba(11,61,76,.08); }
+        /* Glassmorphism header: transparent over the hero, frosted-glass once scrolled */
+        #zw-header { background-color: rgba(15,23,42,0); backdrop-filter: blur(0px); }
+        #zw-header.is-scrolled { background-color: rgba(255,255,255,.72); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); box-shadow: 0 1px 24px rgba(15,23,42,.08); border-bottom: 1px solid rgba(255,255,255,.4); }
         #zw-header.is-scrolled .zw-nav-link { color: var(--zanzibar-accent); }
         #zw-header.is-scrolled .zw-brand-text { color: var(--zanzibar-accent); }
         #zw-header.is-scrolled .zw-brand-icon { color: var(--zanzibar-primary); }
+
+        /* Gentle floating motion for decorative hero icons */
+        @keyframes zw-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-14px) rotate(4deg); } }
+        @keyframes zw-float-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .zw-floating { animation: zw-float 6s ease-in-out infinite; }
+        .zw-floating-slow { animation: zw-float-slow 8s ease-in-out infinite; }
+        .zw-floating-delay { animation-delay: 1.2s; }
+        .zw-floating-delay-2 { animation-delay: 2.4s; }
+        @media (prefers-reduced-motion: reduce) { .zw-floating, .zw-floating-slow { animation: none; } }
+
+        /* Shared premium card hover: lift + deepen shadow */
+        .zw-card-lift { transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease; }
+        .zw-card-lift:hover { transform: translateY(-6px); box-shadow: 0 20px 40px -12px rgba(15,23,42,.18); }
 
         .prose h2 { font-family: 'Playfair Display', serif; margin-top: 1.75rem; font-size: 1.25rem; font-weight: 600; }
         .prose p { margin-bottom: 1rem; line-height: 1.75; }
@@ -100,11 +122,11 @@
 
     @stack('head')
 </head>
-<body class="bg-white text-[#0B3D4C] antialiased" style="color:var(--zanzibar-accent);">
+<body class="bg-white text-[#0F172A] antialiased" style="color:var(--zanzibar-accent);">
 
 <!-- ============ HEADER ============ -->
 <header id="zw-header" class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
-    <div class="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+    <div class="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-8">
         <a href="{{ route('home') }}" class="flex items-center gap-2.5 leading-tight">
             <svg class="zw-brand-icon size-9 shrink-0 text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c-2 2-3 4-3 6.5S10 14 12 15c2-1 3-3 3-5.5S14 5 12 3Z"/><path d="M4 15c2.5 1.5 5 1.5 8 0s5.5-1.5 8 0M4 19c2.5 1.5 5 1.5 8 0s5.5-1.5 8 0"/></svg>
             <span class="zw-brand-text text-white transition-colors">
@@ -124,9 +146,9 @@
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
                 <div class="invisible absolute left-0 top-full w-56 rounded-xl border border-black/5 bg-white p-2 opacity-0 shadow-xl transition-all duration-150 group-hover:visible group-hover:opacity-100">
-                    <a href="{{ route('tours.index') }}" class="block rounded-lg px-3 py-2 text-sm text-[#0B3D4C] hover:bg-[#0E7C86]/10">Alle Touren</a>
-                    <a href="{{ route('tours.dayTrips') }}" class="block rounded-lg px-3 py-2 text-sm text-[#0B3D4C] hover:bg-[#0E7C86]/10">Tagesausflüge</a>
-                    <a href="{{ route('tours.multiDay') }}" class="block rounded-lg px-3 py-2 text-sm text-[#0B3D4C] hover:bg-[#0E7C86]/10">Mehrtagestouren</a>
+                    <a href="{{ route('tours.index') }}" class="block rounded-lg px-3 py-2 text-sm text-[#0F172A] hover:bg-[#0E7490]/10">Alle Touren</a>
+                    <a href="{{ route('tours.dayTrips') }}" class="block rounded-lg px-3 py-2 text-sm text-[#0F172A] hover:bg-[#0E7490]/10">Tagesausflüge</a>
+                    <a href="{{ route('tours.multiDay') }}" class="block rounded-lg px-3 py-2 text-sm text-[#0F172A] hover:bg-[#0E7490]/10">Mehrtagestouren</a>
                 </div>
             </div>
 
@@ -135,7 +157,7 @@
             <a href="{{ route('contact') }}" class="zw-nav-link inline-flex h-9 items-center px-4 text-sm font-medium text-white/90 transition-colors hover:text-white">Kontakt</a>
         </nav>
 
-        <div class="hidden items-center gap-3 lg:flex">
+        <div class="hidden items-center justify-self-end gap-3 lg:flex">
             <a href="{{ route('wishlist.index') }}" class="zw-nav-link flex size-9 items-center justify-center rounded-full text-white/90 transition-colors hover:text-white" aria-label="Wunschliste">
                 <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.6Z"/></svg>
             </a>
@@ -161,8 +183,8 @@
         <a href="{{ route('home') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Home</a>
         <a href="{{ route('about') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Über Harry</a>
         <a href="{{ route('tours.index') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Alle Touren</a>
-        <a href="{{ route('tours.dayTrips') }}" class="ml-3 rounded-lg px-3 py-2 text-sm text-[#0B3D4C]/70 hover:bg-black/5">Tagesausflüge</a>
-        <a href="{{ route('tours.multiDay') }}" class="ml-3 rounded-lg px-3 py-2 text-sm text-[#0B3D4C]/70 hover:bg-black/5">Mehrtagestouren</a>
+        <a href="{{ route('tours.dayTrips') }}" class="ml-3 rounded-lg px-3 py-2 text-sm text-[#0F172A]/70 hover:bg-black/5">Tagesausflüge</a>
+        <a href="{{ route('tours.multiDay') }}" class="ml-3 rounded-lg px-3 py-2 text-sm text-[#0F172A]/70 hover:bg-black/5">Mehrtagestouren</a>
         <a href="{{ route('safaris.redirect') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Tansania Safaris</a>
         <a href="{{ route('blog.index') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Blog</a>
         <a href="{{ route('wishlist.index') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Wunschliste</a>
@@ -274,7 +296,7 @@
     <div class="mx-auto flex max-w-7xl flex-col items-start gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div class="flex items-start gap-3">
             <svg class="mt-0.5 size-5 shrink-0" style="color:var(--zanzibar-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="9" cy="10" r="1"/><circle cx="14" cy="8" r="1"/><circle cx="15" cy="14" r="1"/></svg>
-            <p class="text-sm text-[#0B3D4C]/80">
+            <p class="text-sm text-[#0F172A]/80">
                 Wir verwenden Cookies, um unsere Website zu verbessern und die Nutzung zu analysieren. Details finden Sie in unserer
                 <a href="{{ route('legal.cookies') }}" class="underline underline-offset-2 hover:text-[color:var(--zanzibar-primary)]">Cookie-Richtlinie</a>.
             </p>

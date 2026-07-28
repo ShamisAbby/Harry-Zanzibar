@@ -20,13 +20,13 @@
             <button type="submit" class="rounded-lg px-6 py-2.5 text-sm font-semibold text-white" style="background-color:var(--zanzibar-primary);">Suchen</button>
         </form>
 
-        <p class="mt-8 text-sm text-[#0B3D4C]/60">{{ $tours->total() }} Ergebnis(se) @if($term) für &bdquo;{{ $term }}&ldquo; @endif</p>
+        <p class="mt-8 text-sm text-[#0F172A]/60">{{ $tours->total() }} Ergebnis(se) @if($term) für &bdquo;{{ $term }}&ldquo; @endif</p>
 
         <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             @forelse ($tours as $tour)
                 <x-tour-card :tour="$tour" />
             @empty
-                <p class="col-span-full py-12 text-center text-[#0B3D4C]/60">Keine Touren gefunden. Versuchen Sie einen anderen Suchbegriff.</p>
+                <p class="col-span-full py-12 text-center text-[#0F172A]/60">Keine Touren gefunden. Versuchen Sie einen anderen Suchbegriff.</p>
             @endforelse
         </div>
 

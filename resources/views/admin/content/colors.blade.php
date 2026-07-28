@@ -19,7 +19,7 @@
                        onchange="document.getElementById('{{ $key }}_text').value = this.value"
                        class="h-10 w-14 cursor-pointer rounded-lg border border-slate-300">
                 <input type="text" id="{{ $key }}_text" name="{{ $key }}" value="{{ old($key, $colors[$key]) }}"
-                       pattern="^#[0-9A-Fa-f]{6}$" placeholder="#0E7C86" required
+                       pattern="^#[0-9A-Fa-f]{6}$" placeholder="#0E7490" required
                        oninput="this.previousElementSibling.value = this.value"
                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono focus:border-[var(--zanzibar-primary)] focus:outline-none">
             </div>

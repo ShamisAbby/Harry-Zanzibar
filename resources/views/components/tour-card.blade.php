@@ -14,8 +14,8 @@
     }
 @endphp
 
-<a href="{{ route('tours.show', $tour->slug) }}" class="group flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 bg-white transition-shadow hover:shadow-xl hover:shadow-black/10">
-    <div class="relative aspect-[4/3] overflow-hidden bg-[#0E7C86]/10">
+<a href="{{ route('tours.show', $tour->slug) }}" class="zw-card-lift group flex h-full flex-col overflow-hidden rounded-3xl border border-black/5 bg-white shadow-sm">
+    <div class="relative aspect-[4/3] overflow-hidden bg-[#0E7490]/10">
         <img src="{{ $tour->featured_image_url }}" alt="{{ $tour->title }}" loading="lazy" class="size-full object-cover transition-transform duration-500 group-hover:scale-105">
 
         <span class="absolute left-3 top-3 flex size-9 items-center justify-center rounded-full text-white shadow-md" style="background-color:var(--zanzibar-primary);">
@@ -37,10 +37,10 @@
 
     <div class="flex flex-1 flex-col p-5">
         <h3 class="font-heading text-lg font-semibold transition-colors group-hover:opacity-80" style="color:var(--zanzibar-accent);">{{ $tour->title }}</h3>
-        <p class="mt-2 line-clamp-2 flex-1 text-sm text-[#0B3D4C]/70">{{ $tour->excerpt }}</p>
+        <p class="mt-2 line-clamp-2 flex-1 text-sm text-[#0F172A]/70">{{ $tour->excerpt }}</p>
 
         <div class="mt-4 flex items-center justify-between border-t border-black/10 pt-4">
-            <span class="flex items-center gap-1.5 text-xs text-[#0B3D4C]/60">
+            <span class="flex items-center gap-1.5 text-xs text-[#0F172A]/60">
                 <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
                 {{ $tour->duration_label }}
             </span>

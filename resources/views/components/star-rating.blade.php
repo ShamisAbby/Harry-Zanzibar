@@ -9,6 +9,6 @@
         </svg>
     @endfor
     @if (!is_null($count))
-        <span class="ml-1 text-xs text-[#0B3D4C]/60">{{ number_format($rating, 1) }} ({{ $count }})</span>
+        <span class="ml-1 text-xs text-[#0F172A]/60">{{ number_format($rating, 1) }} ({{ $count }})</span>
     @endif
 </div>

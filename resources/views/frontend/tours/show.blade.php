@@ -57,10 +57,10 @@
 @section('content')
 <div class="pb-24 pt-24">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <nav class="py-4 text-sm text-[#0B3D4C]/60">
+        <nav class="py-4 text-sm text-[#0F172A]/60">
             <a href="{{ route('tours.index') }}" class="hover:text-[color:var(--zanzibar-primary)]">Sansibar Touren</a>
             <span class="mx-2">/</span>
-            <span class="text-[#0B3D4C]">{{ $tour->title }}</span>
+            <span class="text-[#0F172A]">{{ $tour->title }}</span>
         </nav>
 
         {{-- Gallery --}}
@@ -91,7 +91,7 @@
             </div>
 
             <h1 class="mt-4 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">{{ $tour->title }}</h1>
-            <p class="mt-3 text-lg text-[#0B3D4C]/70">{{ $tour->excerpt }}</p>
+            <p class="mt-3 text-lg text-[#0F172A]/70">{{ $tour->excerpt }}</p>
 
             <div class="mt-6 flex flex-wrap gap-6 border-y border-black/10 py-5 text-sm">
                 <span class="flex items-center gap-2">
@@ -145,7 +145,7 @@
                     @if (!empty($tour->excluded))
                         <div>
                             <h3 class="font-heading font-semibold" style="color:var(--zanzibar-accent);">Exklusive</h3>
-                            <ul class="mt-3 space-y-2 text-sm text-[#0B3D4C]/60">
+                            <ul class="mt-3 space-y-2 text-sm text-[#0F172A]/60">
                                 @foreach ($tour->excluded as $item)
                                     <li class="flex items-start gap-2">
                                         <svg class="mt-0.5 size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
@@ -163,14 +163,14 @@
                     <h3 class="font-heading font-semibold" style="color:var(--zanzibar-accent);">Verfügbarkeit</h3>
                     <div class="mt-3 flex gap-2">
                         @foreach ($dayLabels as $key => $label)
-                            <span class="flex size-9 items-center justify-center rounded-full text-xs font-medium {{ in_array($key, $availableDays) ? 'text-white' : 'bg-black/5 text-[#0B3D4C]/30' }}"
+                            <span class="flex size-9 items-center justify-center rounded-full text-xs font-medium {{ in_array($key, $availableDays) ? 'text-white' : 'bg-black/5 text-[#0F172A]/30' }}"
                                   @if(in_array($key, $availableDays)) style="background-color:var(--zanzibar-primary);" @endif>
                                 {{ $label }}
                             </span>
                         @endforeach
                     </div>
                     @if ($tour->availability_note)
-                        <p class="mt-3 text-sm text-[#0B3D4C]/60">{{ $tour->availability_note }}</p>
+                        <p class="mt-3 text-sm text-[#0F172A]/60">{{ $tour->availability_note }}</p>
                     @endif
                 </div>
             @endif
@@ -212,7 +212,7 @@
                             <div class="rounded-xl border border-black/10 p-5">
                                 <x-star-rating :rating="$review->rating" size="size-3.5" />
                                 <p class="mt-2 text-sm">&bdquo;{{ $review->comment }}&ldquo;</p>
-                                <p class="mt-3 text-xs font-medium text-[#0B3D4C]/60">
+                                <p class="mt-3 text-xs font-medium text-[#0F172A]/60">
                                     {{ $review->author_name }}
                                     @if ($review->author_origin) &middot; {{ $review->author_origin }} @endif
                                 </p>
@@ -220,7 +220,7 @@
                         @endforeach
                     </div>
                 @else
-                    <p class="mt-4 text-sm text-[#0B3D4C]/60">Seien Sie der Erste, der diese Tour bewertet.</p>
+                    <p class="mt-4 text-sm text-[#0F172A]/60">Seien Sie der Erste, der diese Tour bewertet.</p>
                 @endif
 
                 @if (session('review_success'))
@@ -266,10 +266,10 @@
             <div class="sticky top-28 space-y-6">
                 <div class="rounded-2xl border border-black/10 bg-white p-6">
                     @if ($tour->price_hidden)
-                        <p class="text-sm text-[#0B3D4C]/60">Individuelles Angebot</p>
+                        <p class="text-sm text-[#0F172A]/60">Individuelles Angebot</p>
                         <p class="mt-1 font-heading text-2xl font-semibold" style="color:var(--zanzibar-primary);">Preis auf Anfrage</p>
                     @else
-                        <p class="text-sm text-[#0B3D4C]/60">Preis pro Person ab</p>
+                        <p class="text-sm text-[#0F172A]/60">Preis pro Person ab</p>
                         <p class="mt-1 font-heading text-3xl font-semibold" style="color:var(--zanzibar-primary);">{{ number_format((float) $tour->price_from, 0, ',', '.') }} {{ $tour->currency }}</p>
                     @endif
                 </div>
@@ -278,7 +278,7 @@
                     <h3 class="font-heading text-lg font-semibold" style="color:var(--zanzibar-accent);">
                         {{ $tour->price_hidden ? 'Individuelle Anfrage stellen' : 'Jetzt anfragen' }}
                     </h3>
-                    <p class="mt-1 text-sm text-[#0B3D4C]/60">
+                    <p class="mt-1 text-sm text-[#0F172A]/60">
                         Unverbindliche Anfrage für &bdquo;{{ $tour->title }}&ldquo; – Harry antwortet persönlich.
                     </p>
                     <a href="{{ $tour->price_hidden ? route('enquiry.create', $tour->slug) : route('booking.create', $tour->slug) }}"
@@ -289,13 +289,13 @@
 
                     <form method="POST" action="{{ route('wishlist.toggle', $tour->id) }}" class="mt-3" id="zw-wishlist-form">
                         @csrf
-                        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-2.5 text-sm font-semibold text-[#0B3D4C] hover:bg-black/5">
+                        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-2.5 text-sm font-semibold text-[#0F172A] hover:bg-black/5">
                             <svg class="size-4" viewBox="0 0 24 24" fill="{{ in_array($tour->id, session('wishlist', [])) ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.6Z"/></svg>
                             {{ in_array($tour->id, session('wishlist', [])) ? 'Auf Wunschliste' : 'Zur Wunschliste' }}
                         </button>
                     </form>
 
-                    <div class="mt-4 flex items-center gap-2 border-t border-black/10 pt-4 text-sm text-[#0B3D4C]/60">
+                    <div class="mt-4 flex items-center gap-2 border-t border-black/10 pt-4 text-sm text-[#0F172A]/60">
                         <span>Lieber direkt schreiben?</span>
                         <a href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}?text={{ rawurlencode('Hallo Harry! Ich interessiere mich für "'.$tour->title.'".') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-[#25D366]">
                             <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>
