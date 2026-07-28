@@ -115,6 +115,13 @@
 
         @media (prefers-reduced-motion: reduce) { .zw-floating, .zw-floating-slow, .zw-bounce { animation: none; } }
 
+        /* Hero: hand-written CSS (not Tailwind utilities) so full-viewport
+           sizing and the scroll-cue's bottom offset always work even before
+           a fresh asset build picks up newer utility classes. */
+        .zw-hero { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; height: 100vh; height: 100dvh; }
+        .zw-hero-scroll-cue { position: absolute; left: 50%; bottom: 1.75rem; transform: translateX(-50%); z-index: 20; }
+        @media (min-width: 640px) { .zw-hero-scroll-cue { bottom: 6rem; } }
+
         /* Shared premium card hover: lift + deepen shadow */
         .zw-card-lift { transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease; }
         .zw-card-lift:hover { transform: translateY(-6px); box-shadow: 0 20px 40px -12px rgba(15,23,42,.18); }

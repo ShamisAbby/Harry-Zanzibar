@@ -8,7 +8,7 @@
 @section('content')
 
 {{-- ============ HERO ============ --}}
-<section class="relative flex items-center justify-center overflow-hidden" style="height:100vh; height:100dvh;">
+<section class="zw-hero relative flex items-center justify-center overflow-hidden" style="height:100vh; height:100dvh;">
     <div class="absolute inset-0" data-parallax="0.06">
         @if ($heroSlides->isNotEmpty())
             <img src="{{ $heroSlides->first()->image_url }}" alt="Harry mit Gästen am Strand von Sansibar" class="size-full scale-110 object-cover">
@@ -27,7 +27,7 @@
     <span class="zw-floating zw-floating-delay-2 pointer-events-none absolute left-[10%] bottom-[28%] hidden text-2xl opacity-60 drop-shadow md:block" aria-hidden="true">⛵</span>
     <span class="zw-floating-slow pointer-events-none absolute right-[6%] bottom-[24%] hidden text-2xl opacity-60 drop-shadow md:block" aria-hidden="true">🐠</span>
 
-    <div class="relative mx-auto max-w-5xl px-4 pt-16 text-center sm:px-6 sm:pt-20 lg:px-8">
+    <div class="relative mx-auto max-w-5xl px-4 pb-16 pt-16 text-center sm:px-6 sm:pb-10 sm:pt-20 lg:px-8">
         <p data-reveal class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-medium text-white backdrop-blur-sm sm:mb-5">
             <span aria-hidden="true">⭐</span>
             Deutschsprachiger Reiseleiter auf Sansibar
@@ -59,7 +59,7 @@
     </div>
 
     {{-- Scroll cue --}}
-    <a href="#tours-anchor" aria-label="Nach unten scrollen" class="zw-bounce pointer-events-auto absolute bottom-20 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1.5 text-white/70 transition-colors hover:text-white sm:flex">
+    <a href="#tours-anchor" aria-label="Nach unten scrollen" class="zw-bounce zw-hero-scroll-cue pointer-events-auto hidden flex-col items-center gap-1.5 text-white/70 transition-colors hover:text-white sm:flex">
         <span class="text-[10px] font-semibold uppercase tracking-widest">Entdecken</span>
         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
     </a>
