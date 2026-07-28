@@ -18,10 +18,9 @@ class SettingsController extends Controller
      * dedicated SiteContentController pages instead.
      */
     private const KEYS = [
-        'site_name', 'contact_email', 'contact_phone', 'contact_address', 'business_hours',
+        'site_name', 'contact_email', 'contact_phone', 'contact_address',
         'whatsapp_number', 'maintenance_mode',
         'social_instagram', 'social_facebook', 'social_tripadvisor',
-        'social_tiktok', 'social_youtube', 'social_linkedin', 'google_review_url',
         'ga4_id', 'gtm_id', 'google_ads_id', 'meta_pixel_id', 'ms_clarity_id',
         'bing_webmaster_id', 'tiktok_pixel_id', 'pinterest_tag_id', 'google_site_verification',
     ];
@@ -43,16 +42,11 @@ class SettingsController extends Controller
             'contact_email' => 'required|email|max:255',
             'contact_phone' => 'nullable|string|max:50',
             'contact_address' => 'nullable|string|max:255',
-            'business_hours' => 'nullable|string|max:255',
             'whatsapp_number' => 'nullable|string|max:50',
             'maintenance_mode' => 'nullable|boolean',
             'social_instagram' => 'nullable|url|max:255',
             'social_facebook' => 'nullable|url|max:255',
             'social_tripadvisor' => 'nullable|url|max:255',
-            'social_tiktok' => 'nullable|url|max:255',
-            'social_youtube' => 'nullable|url|max:255',
-            'social_linkedin' => 'nullable|url|max:255',
-            'google_review_url' => 'nullable|url|max:255',
             'ga4_id' => 'nullable|string|max:255',
             'gtm_id' => 'nullable|string|max:255',
             'google_ads_id' => 'nullable|string|max:255',

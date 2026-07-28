@@ -36,11 +36,6 @@
                 <input type="text" name="contact_address" value="{{ old('contact_address', $settings['contact_address']) }}"
                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[var(--zanzibar-primary)] focus:outline-none">
             </div>
-            <div class="sm:col-span-2">
-                <label class="mb-1 block text-sm font-medium text-slate-700">Geschäftszeiten</label>
-                <input type="text" name="business_hours" value="{{ old('business_hours', $settings['business_hours']) }}"
-                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[var(--zanzibar-primary)] focus:outline-none">
-            </div>
         </div>
         <div class="mt-4">
             <label class="inline-flex items-center gap-2 text-sm text-slate-700">
@@ -67,26 +62,6 @@
             <div>
                 <label class="mb-1 block text-sm font-medium text-slate-700">TripAdvisor-URL</label>
                 <input type="url" name="social_tripadvisor" value="{{ old('social_tripadvisor', $settings['social_tripadvisor']) }}"
-                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[var(--zanzibar-primary)] focus:outline-none">
-            </div>
-            <div>
-                <label class="mb-1 block text-sm font-medium text-slate-700">TikTok-URL</label>
-                <input type="url" name="social_tiktok" value="{{ old('social_tiktok', $settings['social_tiktok']) }}"
-                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[var(--zanzibar-primary)] focus:outline-none">
-            </div>
-            <div>
-                <label class="mb-1 block text-sm font-medium text-slate-700">YouTube-URL</label>
-                <input type="url" name="social_youtube" value="{{ old('social_youtube', $settings['social_youtube']) }}"
-                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[var(--zanzibar-primary)] focus:outline-none">
-            </div>
-            <div>
-                <label class="mb-1 block text-sm font-medium text-slate-700">LinkedIn-URL</label>
-                <input type="url" name="social_linkedin" value="{{ old('social_linkedin', $settings['social_linkedin']) }}"
-                       class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[var(--zanzibar-primary)] focus:outline-none">
-            </div>
-            <div>
-                <label class="mb-1 block text-sm font-medium text-slate-700">Google-Bewertungslink</label>
-                <input type="url" name="google_review_url" value="{{ old('google_review_url', $settings['google_review_url']) }}"
                        class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[var(--zanzibar-primary)] focus:outline-none">
             </div>
         </div>
