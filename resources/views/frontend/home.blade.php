@@ -22,7 +22,6 @@
     <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/40"></div>
 
     {{-- Floating decorative tropical accents --}}
-    <span class="zw-floating pointer-events-none absolute left-[6%] top-[22%] hidden text-3xl opacity-70 drop-shadow sm:block lg:text-4xl" aria-hidden="true">🌴</span>
     <span class="zw-floating-slow zw-floating-delay pointer-events-none absolute right-[8%] top-[18%] hidden text-2xl opacity-70 drop-shadow sm:block lg:text-3xl" aria-hidden="true">🐚</span>
     <span class="zw-floating zw-floating-delay-2 pointer-events-none absolute left-[10%] bottom-[28%] hidden text-2xl opacity-60 drop-shadow md:block" aria-hidden="true">⛵</span>
     <span class="zw-floating-slow pointer-events-none absolute right-[6%] bottom-[24%] hidden text-2xl opacity-60 drop-shadow md:block" aria-hidden="true">🐠</span>
@@ -35,7 +34,7 @@
 
         <h1 data-reveal class="text-balance font-heading text-4xl font-semibold leading-[1.1] text-white sm:text-6xl lg:text-7xl" style="transition-delay:.08s;">
             Sansibar. Auf Deutsch.<br>
-            <span class="font-script text-5xl font-normal sm:text-7xl lg:text-8xl" style="color:var(--zanzibar-secondary);">Persönlich erlebt.</span> <span aria-hidden="true">🌴</span>
+            <span class="font-script text-5xl font-normal sm:text-7xl lg:text-8xl" style="color:var(--zanzibar-secondary);">Persönlich erlebt.</span>
         </h1>
 
         <p data-reveal class="mx-auto mt-6 max-w-2xl text-balance text-lg text-white/85" style="transition-delay:.16s;">
@@ -98,7 +97,6 @@
             <h2 class="flex items-center justify-center gap-3 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">
                 <span aria-hidden="true" style="color:var(--zanzibar-primary);">〜</span>
                 Beliebte Touren auf Sansibar
-                <span aria-hidden="true">🌴</span>
             </h2>
             <p class="mt-4 text-[#0F172A]/70">Entdecken Sie die Highlights der Gewürzinsel mit unseren beliebtesten Touren.</p>
         </div>
