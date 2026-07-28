@@ -299,7 +299,7 @@
 @endif
 
 {{-- ============ FAQ ============ --}}
-<section class="bg-white py-24 sm:py-32">
+<section id="faq" class="scroll-mt-24 bg-white py-24 sm:py-32">
     <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <div class="text-center">
             <span class="text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Häufige Fragen</span>

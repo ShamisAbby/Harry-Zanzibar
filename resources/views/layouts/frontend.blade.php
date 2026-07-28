@@ -198,32 +198,123 @@
     @yield('content')
 </main>
 
-<!-- ============ FOOTER DIVIDER ============ -->
-<div class="w-full overflow-hidden leading-none" style="background-color:var(--zanzibar-accent);" aria-hidden="true">
-    <picture>
-        <source srcset="{{ asset('images/footer-divider.webp') }}" type="image/webp">
-        <img src="{{ asset('images/footer-divider.png') }}" alt=""
-             class="h-28 w-full object-cover object-bottom sm:h-40 lg:h-52" loading="lazy">
-    </picture>
+<!-- ============ FOOTER DIVIDER (reef silhouette) ============ -->
+<div class="bg-white">
+    <x-reef-divider />
 </div>
 
 <!-- ============ FOOTER ============ -->
 <footer class="text-white/80" style="background-color:var(--zanzibar-accent);">
+
+    <!-- Info bar: departure point / email / phone -->
+    <div class="border-b border-white/10">
+        <div class="mx-auto grid max-w-7xl grid-cols-1 gap-4 px-4 py-8 sm:grid-cols-3 sm:px-6 lg:px-8">
+            <div class="flex items-center gap-4 rounded-2xl bg-white/5 px-5 py-4">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-full text-[#0F172A]" style="background-color:var(--zanzibar-secondary);">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                </span>
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-white/50">Treffpunkt</p>
+                    <p class="font-heading text-sm font-semibold text-white">{{ \App\Models\Setting::get('contact_address', 'Nungwi, Sansibar, Tansania') }}</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 rounded-2xl bg-white/5 px-5 py-4">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-full text-[#0F172A]" style="background-color:var(--zanzibar-secondary);">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                </span>
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-white/50">E-Mail-Adresse</p>
+                    <a href="mailto:{{ \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com') }}" class="font-heading text-sm font-semibold text-white hover:underline">{{ \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com') }}</a>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 rounded-2xl bg-white/5 px-5 py-4">
+                <span class="flex size-11 shrink-0 items-center justify-center rounded-full text-[#0F172A]" style="background-color:var(--zanzibar-secondary);">
+                    <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.5 2.1L8 9.7a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2Z"/></svg>
+                </span>
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-white/50">Buchungen &amp; WhatsApp</p>
+                    <a href="tel:+{{ $whatsapp }}" class="font-heading text-sm font-semibold text-white hover:underline">{{ \App\Models\Setting::get('contact_phone', '+255 628 256 724') }}</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+        <div class="grid grid-cols-1 gap-12 lg:grid-cols-[1.3fr_1fr_1fr_1.1fr]">
             <div>
                 <a href="{{ route('home') }}" class="flex items-center gap-2 text-white">
                     <svg class="size-8 shrink-0" style="color:var(--zanzibar-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c-2 2-3 4-3 6.5S10 14 12 15c2-1 3-3 3-5.5S14 5 12 3Z"/><path d="M4 15c2.5 1.5 5 1.5 8 0s5.5-1.5 8 0M4 19c2.5 1.5 5 1.5 8 0s5.5-1.5 8 0"/></svg>
                     <span class="font-script text-2xl">Harry Sansibar</span>
                 </a>
                 <p class="mt-4 max-w-xs text-sm leading-relaxed text-white/60">{{ $defaultDescription }}</p>
+
                 <div class="mt-6 flex items-center gap-1" style="color:var(--zanzibar-secondary);">
                     @for ($i = 0; $i < 5; $i++)
                         <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg>
                     @endfor
                     <span class="ml-2 text-sm text-white/60">4.9/5 · 500+ Bewertungen</span>
                 </div>
-                <div class="mt-6 flex gap-3">
+
+                <div class="mt-6 rounded-2xl bg-white/5 p-4">
+                    <p class="text-xs font-semibold uppercase tracking-wider text-white/50">Hauptbüro</p>
+                    <p class="mt-1 text-sm text-white/70">{{ \App\Models\Setting::get('contact_address', 'Nungwi, Sansibar, Tansania') }}</p>
+                    <p class="mt-3 text-xs font-semibold uppercase tracking-wider text-white/50">Mitglied bei</p>
+                    <p class="mt-1 text-sm text-white/70">Zanzibar Association of Tourism Investors (ZATI)</p>
+                </div>
+            </div>
+
+            <div>
+                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-white">Quicklinks</h3>
+                <ul class="mt-4 space-y-3 text-sm">
+                    <li><a href="{{ route('home') }}" class="text-white/60 hover:text-white">Home</a></li>
+                    <li><a href="{{ route('about') }}" class="text-white/60 hover:text-white">Über Harry</a></li>
+                    <li><a href="{{ route('tours.index') }}" class="text-white/60 hover:text-white">Sansibar Touren</a></li>
+                    <li><a href="{{ route('safaris.redirect') }}" class="text-white/60 hover:text-white">Tansania Safaris</a></li>
+                    <li><a href="{{ route('gallery') }}" class="text-white/60 hover:text-white">Galerie</a></li>
+                    <li><a href="{{ route('home') }}#faq" class="text-white/60 hover:text-white">FAQ</a></li>
+                    <li><a href="{{ route('blog.index') }}" class="text-white/60 hover:text-white">Blog</a></li>
+                    <li><a href="{{ route('contact') }}" class="text-white/60 hover:text-white">Kontakt</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-white">Touren</h3>
+                <ul class="mt-4 space-y-3 text-sm">
+                    @php $footerTours = \App\Models\Tour::active()->featured()->orderBy('order')->take(4)->get(['title', 'slug']); @endphp
+                    @forelse ($footerTours as $footerTour)
+                        <li><a href="{{ route('tours.show', $footerTour->slug) }}" class="text-white/60 hover:text-white">{{ $footerTour->title }}</a></li>
+                    @empty
+                        <li><a href="{{ route('tours.index') }}" class="text-white/60 hover:text-white">Alle Touren ansehen</a></li>
+                    @endforelse
+                </ul>
+
+                <h3 class="mt-8 font-heading text-sm font-semibold uppercase tracking-wider text-white">Rechtliches</h3>
+                <ul class="mt-4 space-y-3 text-sm">
+                    <li><a href="{{ route('legal.impressum') }}" class="text-white/60 hover:text-white">Impressum</a></li>
+                    <li><a href="{{ route('legal.datenschutz') }}" class="text-white/60 hover:text-white">Datenschutz</a></li>
+                    <li><a href="{{ route('legal.cookies') }}" class="text-white/60 hover:text-white">Cookie-Richtlinie</a></li>
+                    <li><a href="{{ route('legal.agb') }}" class="text-white/60 hover:text-white">AGB</a></li>
+                </ul>
+            </div>
+
+            <div>
+                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-white">Newsletter</h3>
+                <p class="mt-4 text-sm text-white/60">Reise-Tipps &amp; exklusive Angebote direkt ins Postfach.</p>
+                <form action="{{ route('newsletter.store') }}" method="POST" class="mt-4 flex flex-col gap-2">
+                    @csrf
+                    <div class="flex overflow-hidden rounded-full bg-white/10 focus-within:ring-2" style="--tw-ring-color:var(--zanzibar-secondary);">
+                        <input type="email" name="email" required placeholder="Ihre E-Mail-Adresse"
+                               class="w-full min-w-0 bg-transparent px-4 py-2.5 text-sm text-white placeholder:text-white/40 focus:outline-none">
+                        <button type="submit" aria-label="Newsletter abonnieren"
+                                class="flex shrink-0 items-center justify-center px-4 text-[#0F172A]" style="background-color:var(--zanzibar-secondary);">
+                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </button>
+                    </div>
+                    <p class="text-xs text-white/40">Wir schützen Ihre Daten und versenden keinen Spam.</p>
+                </form>
+
+                <h4 class="mt-8 text-xs font-semibold uppercase tracking-wider text-white/50">Folgen Sie uns</h4>
+                <div class="mt-3 flex gap-3">
                     @if (\App\Models\Setting::get('social_instagram'))
                         <a href="{{ \App\Models\Setting::get('social_instagram') }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="flex size-9 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20">
                             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
@@ -234,50 +325,29 @@
                             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3Z"/></svg>
                         </a>
                     @endif
+                    <a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="flex size-9 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.6A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.3 1.8.6 2.7a2 2 0 0 1-.5 2.1L8 9.7a16 16 0 0 0 6 6l1.2-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.5 2.7.6a2 2 0 0 1 1.7 2Z"/></svg>
+                    </a>
                 </div>
-            </div>
 
-            <div>
-                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-white">Schnellzugriff</h3>
-                <ul class="mt-4 space-y-3 text-sm">
-                    <li><a href="{{ route('home') }}" class="text-white/60 hover:text-white">Home</a></li>
-                    <li><a href="{{ route('about') }}" class="text-white/60 hover:text-white">Über Harry</a></li>
-                    <li><a href="{{ route('tours.index') }}" class="text-white/60 hover:text-white">Sansibar Touren</a></li>
-                    <li><a href="{{ route('safaris.redirect') }}" class="text-white/60 hover:text-white">Tansania Safaris</a></li>
-                    <li><a href="{{ route('blog.index') }}" class="text-white/60 hover:text-white">Blog</a></li>
-                    <li><a href="{{ route('contact') }}" class="text-white/60 hover:text-white">Kontakt</a></li>
-                </ul>
-            </div>
-
-            <div>
-                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-white">Beliebte Touren</h3>
-                <ul class="mt-4 space-y-3 text-sm">
-                    @php $footerTours = \App\Models\Tour::active()->featured()->orderBy('order')->take(5)->get(['title', 'slug']); @endphp
-                    @forelse ($footerTours as $footerTour)
-                        <li><a href="{{ route('tours.show', $footerTour->slug) }}" class="text-white/60 hover:text-white">{{ $footerTour->title }}</a></li>
-                    @empty
-                        <li><a href="{{ route('tours.index') }}" class="text-white/60 hover:text-white">Alle Touren ansehen</a></li>
-                    @endforelse
-                </ul>
-            </div>
-
-            <div>
-                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-white">Kontakt</h3>
-                <ul class="mt-4 space-y-3 text-sm">
-                    <li class="text-white/60">{{ \App\Models\Setting::get('contact_address', 'Nungwi, Sansibar, Tansania') }}</li>
-                    <li><a href="tel:+{{ $whatsapp }}" class="text-white/60 hover:text-white">{{ \App\Models\Setting::get('contact_phone', '+255 628 256 724') }}</a></li>
-                    <li><a href="mailto:{{ \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com') }}" class="text-white/60 hover:text-white">{{ \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com') }}</a></li>
-                </ul>
+                <h4 class="mt-6 text-xs font-semibold uppercase tracking-wider text-white/50">Bewerten Sie uns</h4>
+                <div class="mt-3 flex gap-3">
+                    @if (\App\Models\Setting::get('social_tripadvisor'))
+                        <a href="{{ \App\Models\Setting::get('social_tripadvisor') }}" target="_blank" rel="noopener noreferrer" aria-label="TripAdvisor" class="flex size-9 items-center justify-center rounded-full bg-white/10 text-xs font-bold transition-colors hover:bg-white/20">TA</a>
+                    @endif
+                    <a href="https://search.google.com/local/writereview?placeid={{ \App\Models\Setting::get('google_place_id', '') }}" target="_blank" rel="noopener noreferrer" aria-label="Google Rezension" class="flex size-9 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg>
+                    </a>
+                </div>
             </div>
         </div>
 
-        <div class="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-sm text-white/50 sm:flex-row">
+        <div class="mt-14 flex flex-col items-center justify-between gap-6 border-t border-white/10 pt-8 text-sm text-white/50 sm:flex-row">
             <p>© {{ date('Y') }} {{ $siteName }}. Alle Rechte vorbehalten.</p>
-            <div class="flex items-center gap-4">
-                <a href="{{ route('legal.impressum') }}" class="hover:text-white">Impressum</a>
-                <a href="{{ route('legal.datenschutz') }}" class="hover:text-white">Datenschutz</a>
-                <a href="{{ route('legal.cookies') }}" class="hover:text-white">Cookie-Richtlinie</a>
-                <a href="{{ route('legal.agb') }}" class="hover:text-white">AGB</a>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                @foreach (['M-Pesa', 'Tigo Pesa', 'Airtel Money', 'PayPal', 'Visa', 'Mastercard'] as $pm)
+                    <span class="rounded-md border border-white/15 px-2.5 py-1 text-xs font-medium text-white/60">{{ $pm }}</span>
+                @endforeach
             </div>
         </div>
     </div>
