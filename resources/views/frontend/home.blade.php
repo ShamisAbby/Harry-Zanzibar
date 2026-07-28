@@ -2,8 +2,28 @@
 
 @php
     $title = null;
-    $description = 'Individuelle Sansibar Touren, Tagesausflüge und Insel-Erlebnisse mit einem deutschsprachigen Reiseleiter vor Ort.';
+    $description = 'Individuelle Sansibar Touren, Safari Blue Bootsausflüge und Insel-Erlebnisse mit einem deutschsprachigen, ortsansässigen Reiseleiter. Persönlich geplant, auf Deutsch begleitet.';
+    $keywords = 'Sansibar Touren, Zanzibar Tours, Sansibar Safari, Safari Blue, Zanzibar Safari, deutschsprachiger Reiseleiter Sansibar, lokaler Tourguide Zanzibar, Sansibar Ausflüge, Sansibar Reiseleiter Deutsch, Tansania Safari kombinieren';
 @endphp
+
+@push('schema')
+<script type="application/ld+json">
+{!! json_encode([
+    '@context' => 'https://schema.org',
+    '@type' => 'FAQPage',
+    'mainEntity' => collect([
+        ['q' => 'Sprechen die Reiseleiter wirklich Deutsch?', 'a' => 'Ja. Harry und sein Team führen alle Sansibar Touren persönlich auf Deutsch durch – keine Übersetzung, keine Missverständnisse, sondern echte Kommunikation auf Augenhöhe.'],
+        ['q' => 'Bietet Harry auch Safari-Touren an?', 'a' => 'Auf Sansibar selbst ist die beliebteste "Safari" die Bootstour Safari Blue. Für eine klassische Tansania-Safari auf dem Festland vermitteln wir Sie an unsere vertrauten Partner und verbinden das gerne mit Ihrem Sansibar-Aufenthalt.'],
+        ['q' => 'Wie läuft die Buchung und Bezahlung ab?', 'a' => 'Sie stellen eine Anfrage über das Buchungsformular oder WhatsApp, erhalten eine persönliche Bestätigung mit allen Details und bezahlen bequem vor Ort oder per Überweisung.'],
+        ['q' => 'Sind die Touren auch für Familien mit Kindern geeignet?', 'a' => 'Absolut. Viele unserer Ausflüge, etwa Safari Blue oder Prison Island, sind bei Familien besonders beliebt. Wir passen Tempo und Programm gerne an Kinder an.'],
+    ])->map(fn ($f) => [
+        '@type' => 'Question',
+        'name' => $f['q'],
+        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']],
+    ])->values(),
+], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+</script>
+@endpush
 
 @section('content')
 
@@ -30,7 +50,7 @@
     <div class="relative mx-auto max-w-5xl px-4 pb-16 pt-16 text-center sm:px-6 sm:pb-10 sm:pt-20 lg:px-8">
         <p data-reveal class="mb-4 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-sm font-medium text-white backdrop-blur-sm sm:mb-5">
             <span aria-hidden="true">⭐</span>
-            Deutschsprachiger Reiseleiter auf Sansibar
+            Deutschsprachiger, ortsansässiger Reiseleiter auf Sansibar
         </p>
 
         <h1 data-reveal class="text-balance font-heading text-4xl font-semibold leading-[1.1] text-white drop-shadow-sm sm:text-6xl lg:text-7xl" style="transition-delay:.08s;">
@@ -39,7 +59,7 @@
         </h1>
 
         <p data-reveal class="mx-auto mt-4 max-w-2xl text-balance text-base text-white/85 sm:mt-6 sm:text-lg" style="transition-delay:.16s;">
-            {{ \App\Models\Setting::get('home_intro_text', 'Harry ist Ihr deutschsprachiger Ansprechpartner auf Sansibar – von Schnorcheltouren an traumhaften Riffen bis zu individuell geplanten Mehrtagesreisen entlang der schönsten Strände der Insel.') }}
+            {{ \App\Models\Setting::get('home_intro_text', 'Harry ist Ihr deutschsprachiger, ortsansässiger Reiseleiter auf Sansibar – von Safari Blue und Schnorcheltouren an traumhaften Riffen bis zu individuell geplanten Mehrtagesreisen entlang der schönsten Strände der Insel.') }}
         </p>
 
         <div data-reveal class="mt-7 flex flex-col items-center justify-center gap-4 sm:mt-9 sm:flex-row lg:mt-10" style="transition-delay:.24s;">
@@ -94,49 +114,85 @@
     </div>
 </section>
 
-{{-- ============ DESTINATION HIGHLIGHTS ============ --}}
-<section class="py-20 sm:py-24" style="background-color:var(--zanzibar-bg);">
+{{-- ============ EDITORIAL INTRO — asymmetric split with floating review card ============ --}}
+<section class="py-24 sm:py-32" style="background-color:var(--zanzibar-bg);">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="mx-auto max-w-2xl text-center">
-            <span class="zw-eyebrow mx-auto inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Die Insel entdecken</span>
-            <h2 class="mt-4 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Sansibars schönste Ecken</h2>
-        </div>
+        <div class="grid grid-cols-1 items-center gap-16 lg:grid-cols-2">
+            <div data-reveal="left" class="relative mx-auto w-full max-w-md lg:mx-0">
+                <div class="zw-media-zoom overflow-hidden rounded-[32px] shadow-2xl shadow-black/10">
+                    <img src="{{ asset('storage/'.\App\Models\Setting::get('about_image', 'tours/stone-town.jpg')) }}" alt="Harry führt Gäste durch Sansibar" loading="lazy" class="aspect-[4/5] w-full object-cover">
+                </div>
+                <div class="absolute -bottom-8 -right-4 max-w-[15rem] rounded-2xl bg-white p-5 shadow-xl shadow-black/10 sm:-right-8 sm:p-6">
+                    <x-star-rating rating="5" size="size-3" />
+                    <p class="mt-2 text-sm italic leading-snug text-[#0F172A]/80">&bdquo;Persönlicher &amp; authentischer geht es nicht.&ldquo;</p>
+                    <p class="mt-2 text-xs font-semibold" style="color:var(--zanzibar-primary);">Thomas K., Zürich</p>
+                </div>
+            </div>
 
-        <div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-3">
-            @php
-                $destinations = [
-                    ['label' => 'Strandparadies', 'title' => 'Nungwi', 'text' => 'Weiße Strände · Sonnenuntergänge · Dhau-Boote', 'image' => \App\Models\Setting::get('hero_image_1', 'tours/safari-blue.jpg')],
-                    ['label' => 'Weltkulturerbe', 'title' => 'Stone Town', 'text' => 'Gewürzmärkte · Altstadtgassen · Geschichte', 'image' => \App\Models\Setting::get('about_image', 'tours/stone-town.jpg')],
-                    ['label' => 'Riff & Meer', 'title' => 'Mnemba', 'text' => 'Schnorcheln · Korallenriff · Klares Wasser', 'image' => \App\Models\Setting::get('hero_image_2', 'tours/mnemba.jpg')],
-                ];
-            @endphp
-            @foreach ($destinations as $i => $dest)
-                <a href="{{ route('tours.index') }}" data-reveal style="transition-delay:{{ $i * 0.08 }}s;" class="zw-media-zoom group relative flex aspect-[4/5] items-end overflow-hidden rounded-3xl shadow-xl shadow-black/10">
-                    <img src="{{ asset('storage/'.$dest['image']) }}" alt="{{ $dest['title'] }}" loading="lazy" class="absolute inset-0 size-full object-cover">
-                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
-                    <div class="relative p-6 text-white">
-                        <span class="text-xs font-semibold uppercase tracking-widest opacity-80">{{ $dest['label'] }}</span>
-                        <h3 class="mt-1 font-heading text-2xl font-semibold">{{ $dest['title'] }}</h3>
-                        <p class="mt-1 text-sm text-white/80">{{ $dest['text'] }}</p>
-                        <span class="zw-link-sweep mt-3 inline-flex items-center gap-1 text-sm font-semibold" style="color:var(--zanzibar-secondary);">
-                            Entdecken
-                            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                        </span>
-                    </div>
+            <div data-reveal="right">
+                <span class="zw-eyebrow inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Ihr Sansibar-Partner</span>
+                <h2 class="mt-4 text-balance font-heading text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl" style="color:var(--zanzibar-accent);">
+                    Individuell geplant, persönlich begleitet
+                </h2>
+                <p class="mt-6 max-w-xl text-lg leading-relaxed text-[#0F172A]/70">
+                    Harry kennt Sansibar wie seine Westentasche. Vom Sonnenaufgang am Strand von Nungwi über die Safari-Blue-Bootstour im türkisfarbenen Riff bis zu den Gewürzgärten von Stone Town – jede Sansibar Tour wird persönlich auf Sie zugeschnitten, ohne Pauschalprogramm und ohne Kompromisse.
+                </p>
+
+                <div class="mt-9 grid grid-cols-3 gap-6 border-t border-black/10 pt-8">
+                    @foreach ([['value' => '12+', 'label' => 'Jahre vor Ort'], ['value' => '25+', 'label' => 'Touren im Angebot'], ['value' => '4.9', 'label' => 'Ø Bewertung']] as $mini)
+                        <div>
+                            <div class="font-heading text-2xl font-semibold sm:text-3xl" style="color:var(--zanzibar-primary);">{{ $mini['value'] }}</div>
+                            <p class="mt-1 text-xs text-[#0F172A]/60 sm:text-sm">{{ $mini['label'] }}</p>
+                        </div>
+                    @endforeach
+                </div>
+
+                <a href="{{ route('about') }}" class="zw-link-sweep mt-8 inline-flex items-center gap-2 text-sm font-semibold" style="color:var(--zanzibar-primary);">
+                    Mehr über Harry erfahren
+                    <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </a>
-            @endforeach
+            </div>
         </div>
     </div>
 </section>
 
-{{-- ============ MISSION / INTRO ============ --}}
-<section class="pb-4 pt-4 text-center" style="background-color:var(--zanzibar-bg);">
-    <div data-reveal class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <span class="zw-eyebrow mx-auto inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Ihr Sansibar-Partner</span>
-        <h2 class="mt-4 text-balance font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Individuell geplant, persönlich begleitet – ganz auf Deutsch</h2>
-        <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#0F172A]/70">
-            Harry kennt Sansibar wie seine Westentasche. Vom Sonnenaufgang am Strand von Nungwi bis zu den Gewürzgärten von Stone Town – jede Tour wird persönlich auf Sie zugeschnitten, ohne Pauschalprogramm und ohne Kompromisse.
-        </p>
+{{-- ============ DESTINATION HIGHLIGHTS — horizontal snap-scroll strip ============ --}}
+<section class="py-4 sm:py-6" style="background-color:var(--zanzibar-bg);">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+            <div class="max-w-xl">
+                <span class="zw-eyebrow inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Die Insel entdecken</span>
+                <h2 class="mt-4 text-balance font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Sansibars schönste Ecken &ndash; und mehr</h2>
+            </div>
+            <p class="hidden text-sm text-[#0F172A]/60 sm:block">Zum Scrollen wischen &rarr;</p>
+        </div>
+    </div>
+
+    <div class="zw-scrollbar-hide mt-12 flex snap-x snap-mandatory gap-6 overflow-x-auto px-4 pb-6 sm:px-6 lg:px-8">
+        @php
+            $destinations = [
+                ['label' => 'Strandparadies', 'title' => 'Nungwi', 'text' => 'Weiße Strände · Sonnenuntergänge · Dhau-Boote', 'image' => \App\Models\Setting::get('hero_image_1', 'tours/safari-blue.jpg'), 'href' => route('tours.index')],
+                ['label' => 'Bootsausflug', 'title' => 'Safari Blue', 'text' => 'Schnorcheln · Sandbank-Picknick · Delfine möglich', 'image' => \App\Models\Setting::get('hero_image_2', 'tours/mnemba.jpg'), 'href' => route('tours.index')],
+                ['label' => 'Weltkulturerbe', 'title' => 'Stone Town', 'text' => 'Gewürzmärkte · Altstadtgassen · Geschichte', 'image' => \App\Models\Setting::get('about_image', 'tours/stone-town.jpg'), 'href' => route('tours.index')],
+                ['label' => 'Riff & Meer', 'title' => 'Mnemba', 'text' => 'Schnorcheln · Korallenriff · Klares Wasser', 'image' => \App\Models\Setting::get('hero_image_3', 'tours/nord-sansibar.jpg'), 'href' => route('tours.index')],
+                ['label' => 'Kombireise', 'title' => 'Sansibar & Safari', 'text' => 'Strandurlaub kombiniert mit einer Tansania-Safari', 'image' => \App\Models\Setting::get('cta_image', 'tours/jozani.jpg'), 'href' => route('contact')],
+            ];
+        @endphp
+        @foreach ($destinations as $i => $dest)
+            <a href="{{ $dest['href'] }}" data-reveal style="transition-delay:{{ min($i, 4) * 0.06 }}s;" class="zw-media-zoom group relative flex aspect-[3/4] w-[78vw] shrink-0 snap-start items-end overflow-hidden rounded-3xl shadow-xl shadow-black/10 sm:w-[45vw] lg:w-[23vw]">
+                <img src="{{ asset('storage/'.$dest['image']) }}" alt="{{ $dest['title'] }}" loading="lazy" class="absolute inset-0 size-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
+                <div class="relative p-6 text-white">
+                    <span class="text-xs font-semibold uppercase tracking-widest opacity-80">{{ $dest['label'] }}</span>
+                    <h3 class="mt-1 font-heading text-2xl font-semibold">{{ $dest['title'] }}</h3>
+                    <p class="mt-1 text-sm text-white/80">{{ $dest['text'] }}</p>
+                    <span class="zw-link-sweep mt-3 inline-flex items-center gap-1 text-sm font-semibold" style="color:var(--zanzibar-secondary);">
+                        Entdecken
+                        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </span>
+                </div>
+            </a>
+        @endforeach
     </div>
 </section>
 
@@ -147,11 +203,14 @@
         <span class="pointer-events-none absolute -right-2 top-16 text-3xl opacity-40 sm:text-4xl" aria-hidden="true">⭐</span>
 
         <div class="mx-auto max-w-2xl text-center">
-            <h2 class="flex items-center justify-center gap-3 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">
-                <span aria-hidden="true" style="color:var(--zanzibar-primary);">〜</span>
-                Beliebte Touren auf Sansibar
-            </h2>
-            <p class="mt-4 text-[#0F172A]/70">Entdecken Sie die Highlights der Gewürzinsel mit unseren beliebtesten Touren.</p>
+            <span class="zw-eyebrow mx-auto inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Sansibar Touren</span>
+            <h2 class="mt-4 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Beliebte Touren &amp; Ausflüge</h2>
+            <p class="mt-4 text-[#0F172A]/70">Entdecken Sie die Highlights der Gewürzinsel mit unseren beliebtesten Sansibar Touren – von Tagesausflügen bis zur Safari-Blue-Bootstour.</p>
+        </div>
+
+        <div class="mx-auto mt-8 flex max-w-md items-center justify-center gap-3 text-sm font-semibold">
+            <a href="{{ route('tours.dayTrips') }}" class="rounded-full border border-black/10 bg-white px-5 py-2 transition hover:border-[color:var(--zanzibar-primary)]" style="color:var(--zanzibar-accent);">Tagesausflüge</a>
+            <a href="{{ route('tours.multiDay') }}" class="rounded-full border border-black/10 bg-white px-5 py-2 transition hover:border-[color:var(--zanzibar-primary)]" style="color:var(--zanzibar-accent);">Mehrtagestouren</a>
         </div>
 
         <div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -163,7 +222,7 @@
         </div>
 
         <div class="mt-12 text-center">
-            <a href="{{ route('tours.index') }}" class="inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-semibold text-white shadow-lg transition hover:opacity-90" style="background-color:var(--zanzibar-primary);">
+            <a href="{{ route('tours.index') }}" class="zw-btn inline-flex items-center gap-2 rounded-full px-8 py-3 text-sm font-semibold text-white shadow-lg" style="background-color:var(--zanzibar-primary);">
                 Alle Touren ansehen
                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
@@ -171,25 +230,52 @@
     </div>
 </section>
 
+{{-- ============ STATS / PARALLAX BAND ============ --}}
+<section class="relative overflow-hidden py-24 sm:py-32">
+    <div class="absolute inset-0" data-parallax="0.08">
+        <img src="{{ asset('storage/'.\App\Models\Setting::get('hero_image_2', 'tours/mnemba.jpg')) }}" alt="Türkisfarbenes Meer vor Sansibar" loading="lazy" class="size-full scale-110 object-cover">
+    </div>
+    <div class="absolute inset-0" style="background-color:color-mix(in srgb, var(--zanzibar-accent) 82%, transparent);"></div>
+
+    <div class="relative mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+        <span class="zw-eyebrow mx-auto inline-block text-sm font-semibold uppercase tracking-widest text-white/80">Zahlen, die für sich sprechen</span>
+        <h2 data-reveal class="mx-auto mt-4 max-w-2xl text-balance font-heading text-3xl font-semibold text-white sm:text-4xl">Über ein Jahrzehnt Sansibar &ndash; auf Deutsch erklärt</h2>
+
+        <div data-reveal="zoom" class="mx-auto mt-14 grid max-w-4xl grid-cols-2 gap-8 lg:grid-cols-4">
+            @foreach ([
+                ['value' => '25+', 'label' => 'Touren im Angebot'],
+                ['value' => '4.800+', 'label' => 'Zufriedene Gäste'],
+                ['value' => '12+', 'label' => 'Jahre Erfahrung'],
+                ['value' => '4.9', 'label' => 'Ø Bewertung'],
+            ] as $counter)
+                <div class="text-center">
+                    <div class="font-heading text-4xl font-semibold sm:text-5xl" style="color:var(--zanzibar-secondary);">{{ $counter['value'] }}</div>
+                    <p class="mt-2 text-xs uppercase tracking-widest text-white/70 sm:text-sm">{{ $counter['label'] }}</p>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
 {{-- ============ ÜBER HARRY ============ --}}
 <section class="relative overflow-hidden py-20 text-white sm:py-28" style="background-color:var(--zanzibar-accent);">
-    <x-torn-divider color="var(--zanzibar-bg)" class="absolute inset-x-0 top-0" flip />
-
     <div class="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-14 px-4 pt-8 sm:px-6 lg:grid-cols-2 lg:px-8">
         <div data-reveal="left">
-            <h2 class="flex items-center gap-3 font-heading text-3xl font-semibold sm:text-4xl">
+            <span class="zw-eyebrow inline-block text-sm font-semibold uppercase tracking-widest text-white/70">Ihr lokaler Guide</span>
+            <h2 class="mt-4 flex items-center gap-3 font-heading text-3xl font-semibold sm:text-4xl">
                 Über Harry
                 <span aria-hidden="true" style="color:var(--zanzibar-secondary);">〜</span>
             </h2>
             <p class="mt-5 max-w-lg leading-relaxed text-white/80">
-                Jambo! Ich bin Harry, Ihr deutschsprachiger Reiseleiter auf Sansibar. Mit Leidenschaft zeige ich Ihnen meine Heimat – echt, persönlich und mit vielen Geschichten, die Sie in keinem Reiseführer finden.
+                Jambo! Ich bin Harry, Ihr deutschsprachiger, ortsansässiger Reiseleiter auf Sansibar. Mit Leidenschaft zeige ich Ihnen meine Heimat – echt, persönlich und mit vielen Geschichten, die Sie in keinem Reiseführer finden.
             </p>
 
             <ul class="mt-7 space-y-4">
                 @foreach ([
-                    ['text' => 'Über 10 Jahre Erfahrung', 'icon' => 'M12 8v4l3 2M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z'],
-                    ['text' => 'Persönliche Betreuung', 'icon' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6'],
-                    ['text' => 'Maßgeschneiderte Touren', 'icon' => 'M4 21v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6M8 13V7a4 4 0 1 1 8 0v6'],
+                    ['text' => 'Über 10 Jahre Erfahrung als lokaler Guide', 'icon' => 'M12 8v4l3 2M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z'],
+                    ['text' => 'Persönliche Betreuung auf Deutsch', 'icon' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6'],
+                    ['text' => 'Maßgeschneiderte Sansibar Touren', 'icon' => 'M4 21v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6M8 13V7a4 4 0 1 1 8 0v6'],
+                    ['text' => 'Kombireisen mit Tansania-Safari möglich', 'icon' => 'M4 21 8 7l4 6 3-4 5 12H4Z'],
                 ] as $point)
                     <li class="flex items-center gap-3">
                         <span class="flex size-9 shrink-0 items-center justify-center rounded-full" style="background-color:rgba(255,255,255,.1); color:var(--zanzibar-secondary);">
@@ -201,7 +287,7 @@
             </ul>
 
             <div class="mt-8 flex items-center gap-6">
-                <a href="{{ route('about') }}" class="inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-white shadow-lg transition hover:opacity-90" style="background-color:var(--zanzibar-primary);">
+                <a href="{{ route('about') }}" class="zw-btn inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-semibold text-white shadow-lg" style="background-color:var(--zanzibar-primary);">
                     Mehr über mich
                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </a>
@@ -216,7 +302,30 @@
             </picture>
         </div>
     </div>
+</section>
 
+{{-- ============ PROCESS — so einfach geht's ============ --}}
+<section class="py-20 sm:py-28" style="background-color:var(--zanzibar-bg);">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+            <span class="zw-eyebrow mx-auto inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">So einfach geht&rsquo;s</span>
+            <h2 class="mt-4 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">In drei Schritten zu Ihrer Sansibar-Reise</h2>
+        </div>
+
+        <div class="mt-14 grid grid-cols-1 gap-10 sm:grid-cols-3">
+            @foreach ([
+                ['n' => '01', 'title' => 'Anfrage stellen', 'text' => 'Wählen Sie eine Tour oder schreiben Sie uns direkt Ihre Wünsche &ndash; per Formular oder WhatsApp.'],
+                ['n' => '02', 'title' => 'Persönliche Beratung', 'text' => 'Harry meldet sich persönlich auf Deutsch, bespricht Details und stellt Ihre individuelle Route zusammen.'],
+                ['n' => '03', 'title' => 'Sansibar erleben', 'text' => 'Vom ersten Abholtermin bis zum letzten Sonnenuntergang &ndash; entspannt, sicher und unvergesslich.'],
+            ] as $i => $step)
+                <div data-reveal style="transition-delay:{{ $i * 0.08 }}s;" class="relative text-center sm:text-left">
+                    <span class="font-heading text-5xl font-semibold opacity-15" style="color:var(--zanzibar-primary);">{{ $step['n'] }}</span>
+                    <h3 class="mt-2 font-heading text-xl font-semibold" style="color:var(--zanzibar-accent);">{{ $step['title'] }}</h3>
+                    <p class="mt-3 text-sm leading-relaxed text-[#0F172A]/70">{{ $step['text'] }}</p>
+                </div>
+            @endforeach
+        </div>
+    </div>
 </section>
 
 {{-- ============ GALLERY TEASER ============ --}}
@@ -224,10 +333,10 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
             <div>
-                <span class="text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Impressionen</span>
-                <h2 class="mt-3 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Sansibar in Bildern</h2>
+                <span class="zw-eyebrow inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Impressionen</span>
+                <h2 class="mt-4 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Sansibar in Bildern</h2>
             </div>
-            <a href="{{ route('gallery') }}" class="text-sm font-semibold underline-offset-4 hover:underline" style="color:var(--zanzibar-primary);">Ganze Galerie ansehen &rarr;</a>
+            <a href="{{ route('gallery') }}" class="zw-link-sweep text-sm font-semibold" style="color:var(--zanzibar-primary);">Ganze Galerie ansehen &rarr;</a>
         </div>
 
         <div class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
@@ -241,8 +350,8 @@
                 ];
             @endphp
             @foreach ($teaserImages as $i => $img)
-                <div data-reveal class="group overflow-hidden rounded-2xl {{ $i === 0 ? 'col-span-2 row-span-2' : '' }}">
-                    <img src="{{ asset('storage/'.$img['src']) }}" alt="{{ $img['label'] }}" loading="lazy" class="aspect-square size-full object-cover transition-transform duration-500 group-hover:scale-105">
+                <div data-reveal class="zw-media-zoom overflow-hidden rounded-2xl {{ $i === 0 ? 'col-span-2 row-span-2' : '' }}">
+                    <img src="{{ asset('storage/'.$img['src']) }}" alt="{{ $img['label'] }}" loading="lazy" class="aspect-square size-full object-cover">
                 </div>
             @endforeach
         </div>
@@ -253,22 +362,8 @@
 <section class="py-24 sm:py-32" style="background-color:var(--zanzibar-bg);">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="mx-auto max-w-2xl text-center">
-            <span class="text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Stimmen unserer Gäste</span>
-            <h2 class="mt-3 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Was Reisende über uns sagen</h2>
-        </div>
-
-        <div data-reveal="zoom" class="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-6 rounded-3xl border border-black/5 bg-white p-8 shadow-sm lg:grid-cols-4">
-            @foreach ([
-                ['value' => '25+', 'label' => 'Touren im Angebot'],
-                ['value' => '4.800+', 'label' => 'Zufriedene Gäste'],
-                ['value' => '12+', 'label' => 'Jahre Erfahrung'],
-                ['value' => '4.9', 'label' => 'Ø Bewertung'],
-            ] as $counter)
-                <div class="text-center">
-                    <div class="font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-primary);">{{ $counter['value'] }}</div>
-                    <p class="mt-1 text-xs text-[#0F172A]/60 sm:text-sm">{{ $counter['label'] }}</p>
-                </div>
-            @endforeach
+            <span class="zw-eyebrow mx-auto inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Stimmen unserer Gäste</span>
+            <h2 class="mt-4 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Was Reisende über uns sagen</h2>
         </div>
 
         <div class="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -300,10 +395,10 @@
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div class="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
             <div>
-                <span class="text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Vom Blog</span>
-                <h2 class="mt-3 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Reisetipps & Insider-Wissen</h2>
+                <span class="zw-eyebrow inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Vom Blog</span>
+                <h2 class="mt-4 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Reisetipps &amp; Insider-Wissen</h2>
             </div>
-            <a href="{{ route('blog.index') }}" class="inline-flex items-center gap-1 text-sm font-semibold underline-offset-4 hover:underline" style="color:var(--zanzibar-primary);">Alle Artikel &rarr;</a>
+            <a href="{{ route('blog.index') }}" class="zw-link-sweep inline-flex items-center gap-1 text-sm font-semibold" style="color:var(--zanzibar-primary);">Alle Artikel &rarr;</a>
         </div>
 
         <div class="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
@@ -319,15 +414,15 @@
 <section id="faq" class="scroll-mt-24 bg-white py-24 sm:py-32">
     <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <div class="text-center">
-            <span class="text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Häufige Fragen</span>
-            <h2 class="mt-3 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Gut zu wissen</h2>
+            <span class="zw-eyebrow mx-auto inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Häufige Fragen</span>
+            <h2 class="mt-4 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Gut zu wissen</h2>
         </div>
 
         <x-faq-accordion :faqs="[
-            ['question' => 'Sprechen die Reiseleiter wirklich Deutsch?', 'answer' => 'Ja. Harry und sein Team führen alle Touren persönlich auf Deutsch durch – keine Übersetzung, keine Missverständnisse, sondern echte Kommunikation auf Augenhöhe.'],
+            ['question' => 'Sprechen die Reiseleiter wirklich Deutsch?', 'answer' => 'Ja. Harry und sein Team führen alle Sansibar Touren persönlich auf Deutsch durch – keine Übersetzung, keine Missverständnisse, sondern echte Kommunikation auf Augenhöhe.'],
+            ['question' => 'Bietet Harry auch Safari-Touren an?', 'answer' => 'Auf Sansibar selbst ist die beliebteste "Safari" die Bootstour Safari Blue. Für eine klassische Tansania-Safari auf dem Festland vermitteln wir Sie an unsere vertrauten Partner über unsere Schwesterseite Safari Mit Harry und verbinden das gerne mit Ihrem Sansibar-Aufenthalt.'],
             ['question' => 'Wie läuft die Buchung und Bezahlung ab?', 'answer' => 'Sie stellen eine Anfrage über das Buchungsformular oder WhatsApp, erhalten eine persönliche Bestätigung mit allen Details und bezahlen bequem vor Ort oder per Überweisung.'],
             ['question' => 'Sind die Touren auch für Familien mit Kindern geeignet?', 'answer' => 'Absolut. Viele unserer Ausflüge, etwa Safari Blue oder Prison Island, sind bei Familien besonders beliebt. Wir passen Tempo und Programm gerne an Kinder an.'],
-            ['question' => 'Was ist, wenn ich auch eine Tansania-Safari machen möchte?', 'answer' => 'Unsere Safari-Erlebnisse auf dem Festland organisieren wir über unsere Schwesterseite Safari Mit Harry – wir verlinken Sie dorthin, sobald Sie Interesse haben.'],
         ]" />
     </div>
 </section>

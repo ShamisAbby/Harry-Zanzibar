@@ -19,6 +19,9 @@
 
     <title>{{ $pageTitle }}</title>
     <meta name="description" content="{{ $pageDescription }}">
+    @isset($keywords)
+        <meta name="keywords" content="{{ $keywords }}">
+    @endisset
     <meta name="robots" content="{{ $robots ?? 'index, follow' }}">
     <link rel="canonical" href="{{ url()->current() }}">
 
@@ -114,6 +117,10 @@
         .zw-bounce { animation: zw-bounce 2s ease-in-out infinite; }
 
         @media (prefers-reduced-motion: reduce) { .zw-floating, .zw-floating-slow, .zw-bounce { animation: none; } }
+
+        /* Hide scrollbar on horizontal snap-scroll strips while staying scrollable */
+        .zw-scrollbar-hide { scrollbar-width: none; -ms-overflow-style: none; }
+        .zw-scrollbar-hide::-webkit-scrollbar { display: none; }
 
         /* Hero: hand-written CSS (not Tailwind utilities) so full-viewport
            sizing and the scroll-cue's bottom offset always work even before
