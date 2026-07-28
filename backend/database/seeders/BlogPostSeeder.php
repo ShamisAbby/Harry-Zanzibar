@@ -80,8 +80,25 @@ class BlogPostSeeder extends Seeder
             ],
         ];
 
+        // Only the Stone Town post gets a real photo: it's the same image the
+        // client's own site uses for that exact subject. The other posts have
+        // no on-topic photo among the real site's assets (which are almost
+        // entirely candid guest/tour-group snapshots), so they keep the
+        // gradient placeholder rather than reusing an unrelated guest photo
+        // as generic decoration.
+        $images = [
+            'Stone Town: Der komplette Reiseführer' => 'stone-town.jpg',
+        ];
+
         foreach ($posts as $data) {
-            BlogPost::updateOrCreate(['title' => $data['title']], $data);
+            $post = BlogPost::updateOrCreate(['title' => $data['title']], $data);
+
+            $filename = $images[$data['title']] ?? null;
+            $path = $filename ? base_path("database/seeders/images/blog/{$filename}") : null;
+
+            if ($path && is_file($path) && $post->getMedia('featured')->isEmpty()) {
+                $post->addMedia($path)->preservingOriginal()->toMediaCollection('featured');
+            }
         }
     }
 }

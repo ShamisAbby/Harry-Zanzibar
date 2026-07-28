@@ -165,11 +165,95 @@ class TourSeeder extends Seeder
                 'meta_title' => 'Nord-Sansibar Kombireise – 5 Tage | Harry Sansibar',
                 'meta_description' => 'Fünf Tage Nord-Sansibar: private Strandvillen, Sonnenuntergangsfahrten und individuelle Ausflüge mit Ihrem deutschsprachigen Guide Harry.',
             ],
+            [
+                'tour_category_id' => $dayTrip->id,
+                'title' => 'Mikumi Safari Tagesausflug',
+                'excerpt' => 'Frühmorgens per Flieger zum Festland: ein ganzer Tag Pirschfahrt im Mikumi-Nationalpark, mit Löwen, Elefanten und Giraffen vor der Kulisse der Uluguru-Berge.',
+                'description' => '<p>Abholung um 5:00 Uhr am Hotel, dann geht es per Flug vom internationalen Flughafen Sansibar zum Mikumi-Nationalpark auf dem tansanischen Festland. Nach der Landung gegen 8:00 Uhr startet die erste Pirschfahrt bis zum Mittag, gefolgt von einer Mittagspause und einer weiteren Pirschfahrt am Nachmittag bis 15:30 Uhr. Am Abend bringt Sie der Rückflug gegen 18:00 Uhr zurück zu Ihrem Hotel auf Sansibar.</p><p>Mikumi ist einer der zugänglichsten Parks Tansanias und bekannt für große Löwenrudel, Elefantenherden, Giraffen, Zebras und Büffel vor der Kulisse der Uluguru-Berge.</p>',
+                'duration_label' => 'Ganztägig (Flug + Pirschfahrt)',
+                'duration_days' => 1,
+                'price_from' => 320,
+                'currency' => 'EUR',
+                'highlights' => ['Flug zum Festland inklusive', 'Ganztägige Pirschfahrt', 'Löwen, Elefanten & Giraffen', 'Kulisse der Uluguru-Berge'],
+                'included' => ['Abholung und Rücktransfer vom Hotel', 'Flug Sansibar–Mikumi–Sansibar', 'Pirschfahrt im Safarifahrzeug', 'Verpflegung', 'Eintrittsgebühren', 'Deutschsprachiger Guide'],
+                'excluded' => ['Trinkgelder', 'Persönliche Ausgaben'],
+                'faqs' => [
+                    ['question' => 'Wie früh muss ich aufstehen?', 'answer' => 'Die Abholung erfolgt bereits um 5:00 Uhr morgens, da der Flug zum Festland frühzeitig startet.'],
+                    ['question' => 'Ist der Flug im Preis enthalten?', 'answer' => 'Ja, Hin- und Rückflug zwischen Sansibar und Mikumi sind inklusive.'],
+                ],
+                'available_days' => ['mon', 'wed', 'fri'],
+                'location_name' => 'Mikumi-Nationalpark, Tansania',
+                'latitude' => -7.3833,
+                'longitude' => 37.0000,
+                'is_featured' => false,
+                'order' => 7,
+                'meta_title' => 'Mikumi Safari Tagesausflug ab Sansibar | Harry Sansibar',
+                'meta_description' => 'Ganztägige Safari im Mikumi-Nationalpark mit Flug ab Sansibar – Löwen, Elefanten und Giraffen mit Ihrem deutschsprachigen Guide Harry erleben.',
+            ],
+            [
+                'tour_category_id' => $dayTrip->id,
+                'title' => 'Angeltour Sansibar',
+                'excerpt' => 'Hochseeangeln im Indischen Ozean, ganzjährig möglich: Barracuda, King Fish und Wahoo, von Juli bis November auch Gelbflossenthunfisch.',
+                'description' => '<p>Dank der Nähe zum Äquator und des tropischen Klimas ist eine Angeltour auf Sansibar ein ganzjähriges Erlebnis. In den Gewässern rund um die Insel finden sich Barracudas, King Fish, Wahoo und Königsmakrelen. Von Juli bis November kommen Gelbflossenthunfische hinzu, während von November bis März Blauer und Schwarzer Marlin sowie Streifenmarlin und Goldmakrelen häufiger anzutreffen sind.</p><p>Wir stellen die komplette Ausrüstung, ein erfahrenes Bootsteam und deutschsprachige Begleitung.</p>',
+                'duration_label' => 'Ganztägig (Bootsausflug)',
+                'duration_days' => 1,
+                'price_from' => 150,
+                'currency' => 'EUR',
+                'highlights' => ['Hochseeangeln im Indischen Ozean', 'Barracuda, King Fish & Wahoo', 'Saisonal Gelbflossenthunfisch & Marlin', 'Komplette Ausrüstung inklusive'],
+                'included' => ['Abholung und Rücktransfer vom Hotel', 'Klimatisierter Minivan-Transport', 'Bootsausflug', 'Angelausrüstung', 'Wasser', 'Deutschsprachiger Guide'],
+                'excluded' => ['Trinkgelder', 'Zubereitung des Fangs im Restaurant (auf Anfrage möglich)'],
+                'faqs' => [
+                    ['question' => 'Brauche ich Angelerfahrung?', 'answer' => 'Nein, unser Bootsteam erklärt alles vor Ort – auch Anfänger sind herzlich willkommen.'],
+                    ['question' => 'Welche Fische kann ich fangen?', 'answer' => 'Je nach Saison Barracuda, King Fish, Wahoo, Gelbflossenthunfisch oder Marlin.'],
+                ],
+                'available_days' => ['tue', 'thu', 'sat'],
+                'location_name' => 'Indischer Ozean vor Sansibar',
+                'latitude' => -6.1500,
+                'longitude' => 39.3000,
+                'is_featured' => false,
+                'order' => 8,
+                'meta_title' => 'Angeltour Sansibar – Hochseeangeln | Harry Sansibar',
+                'meta_description' => 'Hochseeangeln vor Sansibar: Barracuda, King Fish, Wahoo und saisonal Gelbflossenthunfisch – mit komplettem Equipment und deutschsprachigem Guide.',
+            ],
+        ];
+
+        $images = [
+            'Safari Blue' => 'safari-blue.jpg',
+            'Mnemba Island Schnorcheltour' => 'mnemba.jpg',
+            'Stone Town Kulturtour' => 'stone-town.jpg',
+            'Prison Island & Riesenschildkröten' => 'prison-island.jpg',
+            'Jozani Forest & Gewürztour' => 'jozani.jpg',
+            'Nord-Sansibar Kombireise' => 'nord-sansibar.jpg',
+            'Mikumi Safari Tagesausflug' => 'mikumi-safari.jpg',
+            'Angeltour Sansibar' => 'angeltour.jpg',
         ];
 
         foreach ($tours as $data) {
             $tour = Tour::updateOrCreate(['title' => $data['title']], $data);
             $this->seedReviews($tour);
+            $this->seedImage($tour, $images[$data['title']] ?? null);
+        }
+
+        // Jozani Forest & Gewürztour covers both the forest walk and the spice
+        // farm; give it a second, distinct real photo of the spice farm itself.
+        $jozani = Tour::where('title', 'Jozani Forest & Gewürztour')->first();
+        if ($jozani && $jozani->getMedia('gallery')->count() < 2) {
+            $jozani->addMedia(base_path('database/seeders/images/tours/gewuerzfarm.jpg'))
+                ->preservingOriginal()
+                ->toMediaCollection('gallery');
+        }
+    }
+
+    private function seedImage(Tour $tour, ?string $filename): void
+    {
+        if (! $filename || $tour->getMedia('gallery')->isNotEmpty()) {
+            return;
+        }
+
+        $path = base_path("database/seeders/images/tours/{$filename}");
+
+        if (is_file($path)) {
+            $tour->addMedia($path)->preservingOriginal()->toMediaCollection('gallery');
         }
     }
 

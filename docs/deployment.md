@@ -128,7 +128,92 @@ Then either:
   pm2 save
   ```
 
-## 4. Reverse proxy (Nginx example)
+## 3b. Hostinger shared/Business hosting (hPanel)
+
+Shared hosting has no root access and no Nginx/Supervisor config - hPanel's
+"Node.js" and "PHP" app managers replace them. Use a subdomain for the API so
+the two apps never fight over the same document root:
+
+- `your-domain.tld` → the Next.js frontend
+- `api.your-domain.tld` → the Laravel backend, document root **set to
+  `backend/public`**, not the repo root
+
+Create both (sub)domains in hPanel first (Domains → Subdomains), each with
+its own document root - hPanel lets you point a subdomain's document root at
+any folder, so keep `backend/` itself (with `.env`, `app/`, `vendor/`)
+**outside** any domain's document root entirely (e.g. upload the repo to
+`~/harry-zanzibar/` and only point `api.your-domain.tld` at
+`~/harry-zanzibar/backend/public`).
+
+### Backend (Laravel)
+
+1. hPanel → Databases → create a MySQL database + user, note the credentials.
+2. SSH in (hPanel → Advanced → SSH Access) and clone the repo:
+   ```bash
+   cd ~
+   git clone https://github.com/ShamisAbby/Harry-Zanzibar.git harry-zanzibar
+   cd harry-zanzibar/backend
+   composer install --optimize-autoloader --no-dev
+   cp .env.example .env
+   # edit .env: APP_URL=https://api.your-domain.tld, DB_* from step 1,
+   # FRONTEND_URL=https://your-domain.tld, SANCTUM_STATEFUL_DOMAINS=your-domain.tld
+   php artisan key:generate --force
+   php artisan migrate --force
+   php artisan shield:generate --all --panel=admin --no-interaction
+   php artisan db:seed --force   # first deploy only
+   php artisan storage:link
+   php artisan config:cache && php artisan route:cache && php artisan view:cache
+   ```
+3. **Queue worker:** shared hosting kills long-running background processes,
+   so a persistent `queue:work` (Supervisor) isn't available. Either set
+   `QUEUE_CONNECTION=sync` in `.env` (mail sends inline, simplest option), or
+   keep queuing and drain it every minute via cron instead of a worker daemon
+   (see below).
+4. **Cron** (hPanel → Advanced → Cron Jobs), one minute interval:
+   ```bash
+   * * * * * cd ~/harry-zanzibar/backend && php artisan schedule:run >> /dev/null 2>&1
+   # only needed if QUEUE_CONNECTION is NOT sync:
+   * * * * * cd ~/harry-zanzibar/backend && php artisan queue:work --stop-when-empty --tries=1 >> /dev/null 2>&1
+   ```
+5. hPanel → SSL → enable free SSL for `api.your-domain.tld`.
+
+### Frontend (Next.js)
+
+`output: "standalone"` is already set in `frontend/next.config.ts` - it
+bundles only the node_modules subset the server needs (~70MB vs a 600MB+
+full `node_modules`), which matters on shared hosting's disk/inode quotas.
+
+1. Build locally (or via SSH on the server if Node is available there):
+   ```bash
+   cd frontend
+   npm ci
+   NEXT_PUBLIC_API_URL=https://api.your-domain.tld/api \
+   NEXT_PUBLIC_SITE_URL=https://your-domain.tld \
+     npm run build
+   ```
+2. Assemble the deployable folder - `.next/standalone` doesn't include the
+   static assets or public files by default:
+   ```bash
+   cp -r public .next/standalone/public
+   cp -r .next/static .next/standalone/.next/static
+   ```
+3. Upload the contents of `.next/standalone/` to the server (SFTP or `git`
+   + rsync), e.g. to `~/harry-zanzibar/frontend-standalone/`.
+4. hPanel → Website → **Setup Node.js App**:
+   - Application root: `harry-zanzibar/frontend-standalone`
+   - Application startup file: `server.js`
+   - Node.js version: 20+
+   - Domain: `your-domain.tld`
+   - Environment variables: `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_SITE_URL`,
+     `PORT` (hPanel usually assigns this automatically - leave as given)
+   - Click **NPM Install** if prompted, then **Restart** the app
+5. hPanel → SSL → enable free SSL for `your-domain.tld`.
+
+Re-deploying after a content/code change: rebuild locally, re-run step 2,
+re-upload the changed files, then hit **Restart** on the Node.js app in
+hPanel (it doesn't hot-reload on file changes like `next dev` does).
+
+## 4. Reverse proxy (Nginx example, VPS only)
 
 ```nginx
 # Next.js frontend

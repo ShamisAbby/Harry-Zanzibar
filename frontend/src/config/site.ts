@@ -4,9 +4,9 @@ export const siteConfig = {
   description:
     "Individuelle Sansibar Touren, Tagesausflüge und Safari-Erlebnisse mit einem deutschsprachigen Reiseleiter vor Ort.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
-  whatsappNumber: "255700000000",
-  phoneDisplay: "+255 700 000 000",
-  email: "info@harry-zanzibar.test",
+  whatsappNumber: "255628256724",
+  phoneDisplay: "+255 628 256 724",
+  email: "harrisonharuna7@gmail.com",
   social: {
     instagram: "https://instagram.com",
     facebook: "https://facebook.com",

@@ -1,0 +1,27 @@
+# Lets the project be served as http://localhost/harry-zanzibar directly
+# from XAMPP's htdocs, without a virtual host. Laravel's real document root
+# is backend/public.
+#
+# Two tiers:
+# 1. Static assets that physically exist under backend/public (build/,
+#    storage/, favicon.ico, robots.txt, ...) are rewritten straight there -
+#    safe, since plain file serving doesn't involve Laravel's router.
+# 2. Everything else goes through the root index.php "trampoline" (NOT
+#    directly to backend/public/index.php) - Apache then sets SCRIPT_NAME to
+#    /harry-zanzibar/index.php, which lets Symfony's request base-path
+#    detection correctly strip the /harry-zanzibar prefix. Rewriting
+#    straight to backend/public/index.php instead breaks this: SCRIPT_NAME
+#    would reflect the deeper path while REQUEST_URI keeps the
+#    /harry-zanzibar prefix, so Laravel's router (routes defined without
+#    that prefix) 404s on every request.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    RewriteCond %{REQUEST_URI} ^/harry-zanzibar/(.*)$
+    RewriteCond %1 !\.php$
+    RewriteCond %{DOCUMENT_ROOT}/harry-zanzibar/backend/public/%1 -f
+    RewriteRule ^ backend/public/%1 [L]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>

@@ -5,9 +5,18 @@ const SAFARI_REDIRECT_URL = "https://safarimitharry.com";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
+  // Shared hosting (e.g. Hostinger's Node.js app manager) has tight disk/inode
+  // quotas - standalone output bundles only the node_modules subset the
+  // server actually needs into .next/standalone, instead of requiring the
+  // full node_modules tree on the server.
+  output: "standalone",
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [
+      // XAMPP Apache (project served at http://localhost/harry-zanzibar)
+      { protocol: "http", hostname: "localhost" },
+      { protocol: "http", hostname: "127.0.0.1" },
+      // `php artisan serve` alternative
       { protocol: "http", hostname: "localhost", port: "8000" },
       { protocol: "http", hostname: "127.0.0.1", port: "8000" },
     ],

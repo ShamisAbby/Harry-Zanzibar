@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import { Languages, Heart, ShieldCheck, Compass } from "lucide-react";
-import { PlaceholderImage } from "@/components/ui/placeholder-image";
 import { AnimatedCounter } from "@/components/ui/animated-counter";
 
 export const metadata: Metadata = {
   title: "Über Harry",
   description:
-    "Lernen Sie Harry kennen: deutschsprachiger Reiseleiter auf Sansibar mit über 12 Jahren Erfahrung, persönlich und authentisch.",
+    "Lernen Sie Harry kennen: deutschsprachiger, lizenzierter Reiseleiter auf Sansibar für Gäste aus Deutschland, Österreich und der Schweiz.",
   alternates: { canonical: "/ueber-harry" },
 };
 
@@ -37,21 +37,27 @@ export default function UeberHarryPage() {
               Meine Mission: Sansibar wirklich erlebbar machen
             </h1>
             <p className="mt-4 text-muted-foreground">
-              Seit über 12 Jahren lebe und arbeite ich auf Sansibar. Was als Leidenschaft für
-              die Insel begann, wurde zu meiner Berufung: deutschsprachigen Reisenden ein
-              authentisches, persönliches und sicheres Sansibar-Erlebnis zu ermöglichen – ganz
-              ohne Sprachbarriere.
+              Hallo und herzlich willkommen. Mein Name ist Harry. Ich bin ein
+              deutschsprachiger und lizenzierter Reiseleiter auf Sansibar und begleite
+              seit vielen Jahren Gäste aus Deutschland, Österreich und der Schweiz.
             </p>
             <p className="mt-4 text-muted-foreground">
-              Mein Ziel ist es, dass sich jeder Gast nicht wie ein Tourist, sondern wie ein
-              Freund fühlt, der die Insel von einem Einheimischen gezeigt bekommt.
+              Gemeinsam mit meinem Team organisiere ich alles von der Abholung am
+              Flughafen bis zum Abflug zurück – individuell auf Ihre Wünsche
+              zugeschnitten, damit Sie einen unvergesslichen Urlaub auf Sansibar erleben.
+              Mein Ziel ist es, dass sich jeder Gast nicht wie ein Tourist, sondern wie
+              ein Freund fühlt, der die Insel von einem Einheimischen gezeigt bekommt.
             </p>
           </div>
-          <PlaceholderImage
-            label="Harry auf Sansibar"
-            tone="sunset"
-            className="aspect-[4/5] rounded-2xl"
-          />
+          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl">
+            <Image
+              src="/images/about/harry-portrait.webp"
+              alt="Harry, deutschsprachiger Reiseleiter auf Sansibar"
+              fill
+              sizes="(min-width: 1024px) 40vw, 90vw"
+              className="object-cover"
+            />
+          </div>
         </div>
 
         <div className="mt-20 grid grid-cols-2 gap-8 rounded-2xl bg-[#083B66] p-10 text-white sm:grid-cols-4">
