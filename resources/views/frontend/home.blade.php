@@ -87,6 +87,52 @@
     </div>
 </section>
 
+{{-- ============ DESTINATION HIGHLIGHTS ============ --}}
+<section class="py-20 sm:py-24" style="background-color:var(--zanzibar-bg);">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div class="mx-auto max-w-2xl text-center">
+            <span class="zw-eyebrow mx-auto inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Die Insel entdecken</span>
+            <h2 class="mt-4 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Sansibars schönste Ecken</h2>
+        </div>
+
+        <div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-3">
+            @php
+                $destinations = [
+                    ['label' => 'Strandparadies', 'title' => 'Nungwi', 'text' => 'Weiße Strände · Sonnenuntergänge · Dhau-Boote', 'image' => \App\Models\Setting::get('hero_image_1', 'tours/safari-blue.jpg')],
+                    ['label' => 'Weltkulturerbe', 'title' => 'Stone Town', 'text' => 'Gewürzmärkte · Altstadtgassen · Geschichte', 'image' => \App\Models\Setting::get('about_image', 'tours/stone-town.jpg')],
+                    ['label' => 'Riff & Meer', 'title' => 'Mnemba', 'text' => 'Schnorcheln · Korallenriff · Klares Wasser', 'image' => \App\Models\Setting::get('hero_image_2', 'tours/mnemba.jpg')],
+                ];
+            @endphp
+            @foreach ($destinations as $i => $dest)
+                <a href="{{ route('tours.index') }}" data-reveal style="transition-delay:{{ $i * 0.08 }}s;" class="zw-media-zoom group relative flex aspect-[4/5] items-end overflow-hidden rounded-3xl shadow-xl shadow-black/10">
+                    <img src="{{ asset('storage/'.$dest['image']) }}" alt="{{ $dest['title'] }}" loading="lazy" class="absolute inset-0 size-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent"></div>
+                    <div class="relative p-6 text-white">
+                        <span class="text-xs font-semibold uppercase tracking-widest opacity-80">{{ $dest['label'] }}</span>
+                        <h3 class="mt-1 font-heading text-2xl font-semibold">{{ $dest['title'] }}</h3>
+                        <p class="mt-1 text-sm text-white/80">{{ $dest['text'] }}</p>
+                        <span class="zw-link-sweep mt-3 inline-flex items-center gap-1 text-sm font-semibold" style="color:var(--zanzibar-secondary);">
+                            Entdecken
+                            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                        </span>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+{{-- ============ MISSION / INTRO ============ --}}
+<section class="pb-4 pt-4 text-center" style="background-color:var(--zanzibar-bg);">
+    <div data-reveal class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+        <span class="zw-eyebrow mx-auto inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Ihr Sansibar-Partner</span>
+        <h2 class="mt-4 text-balance font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Individuell geplant, persönlich begleitet – ganz auf Deutsch</h2>
+        <p class="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-[#0F172A]/70">
+            Harry kennt Sansibar wie seine Westentasche. Vom Sonnenaufgang am Strand von Nungwi bis zu den Gewürzgärten von Stone Town – jede Tour wird persönlich auf Sie zugeschnitten, ohne Pauschalprogramm und ohne Kompromisse.
+        </p>
+    </div>
+</section>
+
 {{-- ============ FEATURED TOURS ============ --}}
 <section class="py-20 sm:py-24" style="background-color:var(--zanzibar-bg);">
     <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -164,54 +210,6 @@
         </div>
     </div>
 
-    {{-- ============ STATS STRIP (nested, still inside navy section) ============ --}}
-    <div class="relative mt-20 border-t border-white/10">
-        <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-2 gap-8 lg:grid-cols-4">
-                @foreach ([
-                    ['label' => '100% individuell', 'sub' => 'Ihre Wünsche stehen im Mittelpunkt', 'icon' => 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8c0-3.3 3.1-6 7-6s7 2.7 7 6'],
-                    ['label' => 'Beste Preise', 'sub' => 'Faire Preise ohne versteckte Kosten', 'icon' => 'M20.6 12.4 12.4 20.6a2 2 0 0 1-2.8 0l-6.2-6.2a2 2 0 0 1 0-2.8L11.6 3.4A2 2 0 0 1 13 3H19a2 2 0 0 1 2 2v6a2 2 0 0 1-.4 1.4ZM16 8h.01'],
-                    ['label' => 'Flexibel & spontan', 'sub' => 'Touren nach Ihrem Zeitplan', 'icon' => 'M12 8v4l3 2M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z'],
-                    ['label' => 'Top Bewertungen', 'sub' => 'Zufriedene Gäste empfehlen mich weiter', 'icon' => 'm12 2 3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2Z'],
-                ] as $stat)
-                    <div class="flex items-center gap-3">
-                        <span class="flex size-10 shrink-0 items-center justify-center rounded-full" style="background-color:rgba(255,255,255,.08); color:var(--zanzibar-secondary);">
-                            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="{{ $stat['icon'] }}"/></svg>
-                        </span>
-                        <div>
-                            <p class="font-heading text-sm font-semibold text-white">{{ $stat['label'] }}</p>
-                            <p class="text-xs text-white/60">{{ $stat['sub'] }}</p>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- ============ CTA BANNER ============ --}}
-<section class="relative overflow-hidden py-20 sm:py-24">
-    <div class="absolute inset-0">
-        <img src="{{ asset('storage/'.\App\Models\Setting::get('cta_image', 'tours/jozani.jpg')) }}" alt="" class="size-full object-cover">
-    </div>
-    <div class="absolute inset-0" style="background-color:rgba(11,61,76,.72);"></div>
-
-    <div class="relative mx-auto flex max-w-5xl flex-col items-center gap-6 px-4 text-center sm:px-6 lg:flex-row lg:justify-between lg:text-left lg:px-8">
-        <div>
-            <h2 class="font-heading text-2xl font-semibold text-white sm:text-3xl">Bereit für Ihr Abenteuer auf Sansibar?</h2>
-            <p class="mt-2 text-white/80">Schreiben Sie mir und ich plane Ihre persönliche Traumtour.</p>
-        </div>
-        <div class="flex shrink-0 flex-col gap-3 sm:flex-row">
-            <a href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}" target="_blank" rel="noopener noreferrer" class="inline-flex h-12 items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold text-white shadow-lg transition hover:opacity-90" style="background-color:var(--zanzibar-primary);">
-                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>
-                WhatsApp schreiben
-            </a>
-            <a href="{{ route('contact') }}" class="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-semibold shadow-lg transition hover:bg-white/90" style="color:var(--zanzibar-accent);">
-                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/></svg>
-                Direkt anfragen
-            </a>
-        </div>
-    </div>
 </section>
 
 {{-- ============ GALLERY TEASER ============ --}}
@@ -250,6 +248,20 @@
         <div class="mx-auto max-w-2xl text-center">
             <span class="text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Stimmen unserer Gäste</span>
             <h2 class="mt-3 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Was Reisende über uns sagen</h2>
+        </div>
+
+        <div data-reveal="zoom" class="mx-auto mt-12 grid max-w-4xl grid-cols-2 gap-6 rounded-3xl border border-black/5 bg-white p-8 shadow-sm lg:grid-cols-4">
+            @foreach ([
+                ['value' => '25+', 'label' => 'Touren im Angebot'],
+                ['value' => '4.800+', 'label' => 'Zufriedene Gäste'],
+                ['value' => '12+', 'label' => 'Jahre Erfahrung'],
+                ['value' => '4.9', 'label' => 'Ø Bewertung'],
+            ] as $counter)
+                <div class="text-center">
+                    <div class="font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-primary);">{{ $counter['value'] }}</div>
+                    <p class="mt-1 text-xs text-[#0F172A]/60 sm:text-sm">{{ $counter['label'] }}</p>
+                </div>
+            @endforeach
         </div>
 
         <div class="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -310,6 +322,35 @@
             ['question' => 'Sind die Touren auch für Familien mit Kindern geeignet?', 'answer' => 'Absolut. Viele unserer Ausflüge, etwa Safari Blue oder Prison Island, sind bei Familien besonders beliebt. Wir passen Tempo und Programm gerne an Kinder an.'],
             ['question' => 'Was ist, wenn ich auch eine Tansania-Safari machen möchte?', 'answer' => 'Unsere Safari-Erlebnisse auf dem Festland organisieren wir über unsere Schwesterseite Safari Mit Harry – wir verlinken Sie dorthin, sobald Sie Interesse haben.'],
         ]" />
+    </div>
+</section>
+
+{{-- ============ CTA: MASSGESCHNEIDERT / DIREKT SPRECHEN ============ --}}
+<section class="py-20 sm:py-24" style="background-color:var(--zanzibar-bg);">
+    <div class="mx-auto grid max-w-6xl grid-cols-1 gap-6 px-4 sm:px-6 lg:grid-cols-2 lg:px-8">
+        <div data-reveal="left" class="zw-card-lift flex flex-col justify-between rounded-3xl p-10 text-white shadow-xl" style="background: linear-gradient(135deg, var(--zanzibar-primary), color-mix(in srgb, var(--zanzibar-primary) 70%, var(--zanzibar-accent)));">
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-widest text-white/70">Maßgeschneidert</span>
+                <h2 class="mt-3 font-heading text-2xl font-semibold sm:text-3xl">Planen Sie Ihre <span class="font-script text-3xl font-normal sm:text-4xl">individuelle Tour</span></h2>
+                <p class="mt-3 text-white/85">Kein Standardprogramm. Wir gestalten Ihre Sansibar-Reise nach Ihren Wünschen &ndash; unverbindlich und kostenlos.</p>
+            </div>
+            <a href="{{ route('contact') }}" class="zw-btn mt-8 inline-flex h-12 w-fit items-center justify-center gap-2 rounded-full bg-white px-7 text-sm font-semibold" style="color:var(--zanzibar-primary);">
+                Kostenlose Anfrage
+                <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </a>
+        </div>
+
+        <div data-reveal="right" class="zw-card-lift flex flex-col justify-between rounded-3xl border border-black/10 bg-white p-10 shadow-xl">
+            <div>
+                <span class="text-xs font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Direkt sprechen</span>
+                <h2 class="mt-3 font-heading text-2xl font-semibold sm:text-3xl" style="color:var(--zanzibar-accent);">Sprechen Sie mit <span class="font-script text-3xl font-normal sm:text-4xl" style="color:var(--zanzibar-primary);">Ihrem Guide</span></h2>
+                <p class="mt-3 text-[#0F172A]/70">Harry und sein Team stehen Ihnen persönlich per WhatsApp, E-Mail oder Telefon zur Verfügung.</p>
+            </div>
+            <a href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}" target="_blank" rel="noopener noreferrer" class="zw-btn mt-8 inline-flex h-12 w-fit items-center justify-center gap-2 rounded-full px-7 text-sm font-semibold text-white" style="background-color:#25D366;">
+                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>
+                WhatsApp schreiben
+            </a>
+        </div>
     </div>
 </section>
 
