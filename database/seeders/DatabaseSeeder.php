@@ -20,14 +20,16 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(RoleSeeder::class);
 
-        // Local-dev-only super admin. Change this password before deploying
-        // anywhere beyond your own machine.
-        $admin = User::firstOrCreate(
-            ['email' => 'admin@harry-zanzibar.test'],
+        // Super admin login. Update via `updateOrCreate` (not `firstOrCreate`)
+        // so re-running this seeder also fixes the password/name if the email
+        // already exists from an earlier seed.
+        $admin = User::updateOrCreate(
+            ['email' => 'shamisaziz52@gmail.com'],
             [
-                'name' => 'Harry Admin',
-                'password' => bcrypt('password'),
+                'name' => 'Shamis Aziz',
+                'password' => bcrypt('@Test123'),
                 'email_verified_at' => now(),
+                'is_active' => true,
             ]
         );
         $admin->assignRole('super_admin');

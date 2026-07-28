@@ -48,7 +48,7 @@ npm run build   # or `npm run dev` while working
 composer run dev  # serves + queue listener + vite, all at once
 ```
 
-Visit `http://localhost:8000`. Admin CMS is at `http://localhost:8000/admin` (seeded login: `admin@harry-zanzibar.test` / `password` — change this before going live).
+Visit `http://localhost:8000`. Admin CMS is at `http://localhost:8000/admin` (seeded login: `shamisaziz52@gmail.com` / `@Test123` — change this before going live).
 
 ### Optional: serve via XAMPP Apache instead of `php artisan serve`
 
@@ -72,7 +72,7 @@ Add `127.0.0.1 harry-zanzibar.test` to `/etc/hosts`, restart Apache, visit `http
 - Booking/contact/newsletter emails are queued — run a queue worker (`php artisan queue:work`, or Supervisor with `deploy/supervisor-queue-worker.conf` in production) or nothing gets emailed.
 - `MAIL_MAILER=log` by default — set real SMTP credentials before launch.
 - Analytics/tracking IDs (GA4, GTM, Meta Pixel, etc.), the WhatsApp number, and maintenance mode are managed from the CMS at `/admin/settings`, not `.env`.
-- Change or delete the seeded `admin@harry-zanzibar.test` account before going live.
+- Change the seeded admin password before going live (or replace the account entirely).
 - Upload real tour/blog photography via the admin Media Library — seeded images are placeholders.
 - Set `APP_DEBUG=false` in production.
 

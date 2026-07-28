@@ -39,7 +39,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Playball&display=swap" rel="stylesheet">
 
     <!-- Organization / TravelAgency JSON-LD -->
     <script type="application/ld+json">
@@ -82,6 +82,7 @@
         html { scroll-behavior: smooth; }
         body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; }
         .font-heading { font-family: 'Playfair Display', serif; }
+        .font-script { font-family: 'Playball', cursive; line-height: 1; }
 
         [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
         [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
@@ -104,9 +105,13 @@
 <!-- ============ HEADER ============ -->
 <header id="zw-header" class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
     <div class="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-        <a href="{{ route('home') }}" class="flex items-center gap-2 font-heading text-xl font-semibold">
-            <svg class="zw-brand-icon size-6 text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c2 2 4 2 6 0s4-2 6 0 4 2 6 0M2 18c2 2 4 2 6 0s4-2 6 0 4 2 6 0M2 6c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/></svg>
-            <span class="zw-brand-text text-white transition-colors">Harry Sansibar</span>
+        <a href="{{ route('home') }}" class="flex items-center gap-2.5 leading-tight">
+            <svg class="zw-brand-icon size-9 shrink-0 text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c-2 2-3 4-3 6.5S10 14 12 15c2-1 3-3 3-5.5S14 5 12 3Z"/><path d="M4 15c2.5 1.5 5 1.5 8 0s5.5-1.5 8 0M4 19c2.5 1.5 5 1.5 8 0s5.5-1.5 8 0"/></svg>
+            <span class="zw-brand-text text-white transition-colors">
+                <span class="font-script block text-2xl">Harry</span>
+                <span class="-mt-1 block text-[9px] font-semibold uppercase tracking-[0.18em] opacity-90">Deutscher Reiseleiter</span>
+                <span class="font-script block -mt-0.5 text-base">Sansibar</span>
+            </span>
         </a>
 
         <nav class="hidden items-center gap-1 lg:flex">
@@ -147,7 +152,7 @@
 <div id="zw-drawer-overlay" class="fixed inset-0 z-[60] hidden bg-black/50"></div>
 <div id="zw-drawer" class="fixed inset-y-0 right-0 z-[70] w-80 max-w-[85vw] translate-x-full bg-white shadow-2xl transition-transform duration-300">
     <div class="flex items-center justify-between border-b border-black/10 px-5 py-4">
-        <span class="font-heading text-lg font-semibold" style="color:var(--zanzibar-accent);">Harry Sansibar</span>
+        <span class="font-script text-2xl" style="color:var(--zanzibar-accent);">Harry Sansibar</span>
         <button id="zw-drawer-close" type="button" class="flex size-9 items-center justify-center rounded-full hover:bg-black/5" aria-label="Menü schließen">
             <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
@@ -171,14 +176,23 @@
     @yield('content')
 </main>
 
+<!-- ============ FOOTER DIVIDER ============ -->
+<div class="w-full overflow-hidden leading-none" style="background-color:var(--zanzibar-accent);" aria-hidden="true">
+    <picture>
+        <source srcset="{{ asset('images/footer-divider.webp') }}" type="image/webp">
+        <img src="{{ asset('images/footer-divider.png') }}" alt=""
+             class="h-28 w-full object-cover object-bottom sm:h-40 lg:h-52" loading="lazy">
+    </picture>
+</div>
+
 <!-- ============ FOOTER ============ -->
 <footer class="text-white/80" style="background-color:var(--zanzibar-accent);">
     <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
-                <a href="{{ route('home') }}" class="flex items-center gap-2 font-heading text-xl font-semibold text-white">
-                    <svg class="size-6" style="color:var(--zanzibar-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c2 2 4 2 6 0s4-2 6 0 4 2 6 0M2 18c2 2 4 2 6 0s4-2 6 0 4 2 6 0M2 6c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/></svg>
-                    Harry Sansibar
+                <a href="{{ route('home') }}" class="flex items-center gap-2 text-white">
+                    <svg class="size-8 shrink-0" style="color:var(--zanzibar-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c-2 2-3 4-3 6.5S10 14 12 15c2-1 3-3 3-5.5S14 5 12 3Z"/><path d="M4 15c2.5 1.5 5 1.5 8 0s5.5-1.5 8 0M4 19c2.5 1.5 5 1.5 8 0s5.5-1.5 8 0"/></svg>
+                    <span class="font-script text-2xl">Harry Sansibar</span>
                 </a>
                 <p class="mt-4 max-w-xs text-sm leading-relaxed text-white/60">{{ $defaultDescription }}</p>
                 <div class="mt-6 flex items-center gap-1" style="color:var(--zanzibar-secondary);">
@@ -202,45 +216,47 @@
             </div>
 
             <div>
-                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-white">Sansibar Touren</h3>
+                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-white">Schnellzugriff</h3>
                 <ul class="mt-4 space-y-3 text-sm">
-                    <li><a href="{{ route('tours.dayTrips') }}" class="text-white/60 hover:text-white">Tagesausflüge</a></li>
-                    <li><a href="{{ route('tours.multiDay') }}" class="text-white/60 hover:text-white">Mehrtagestouren</a></li>
-                    <li><a href="{{ route('tours.index') }}" class="text-white/60 hover:text-white">Alle Touren</a></li>
-                    <li><a href="{{ route('gallery') }}" class="text-white/60 hover:text-white">Galerie</a></li>
-                </ul>
-            </div>
-
-            <div>
-                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-white">Unternehmen</h3>
-                <ul class="mt-4 space-y-3 text-sm">
+                    <li><a href="{{ route('home') }}" class="text-white/60 hover:text-white">Home</a></li>
                     <li><a href="{{ route('about') }}" class="text-white/60 hover:text-white">Über Harry</a></li>
+                    <li><a href="{{ route('tours.index') }}" class="text-white/60 hover:text-white">Sansibar Touren</a></li>
+                    <li><a href="{{ route('safaris.redirect') }}" class="text-white/60 hover:text-white">Tansania Safaris</a></li>
                     <li><a href="{{ route('blog.index') }}" class="text-white/60 hover:text-white">Blog</a></li>
-                    <li><a href="{{ route('reviews.index') }}" class="text-white/60 hover:text-white">Bewertungen</a></li>
                     <li><a href="{{ route('contact') }}" class="text-white/60 hover:text-white">Kontakt</a></li>
                 </ul>
             </div>
 
             <div>
-                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-white">Rechtliches</h3>
+                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-white">Beliebte Touren</h3>
                 <ul class="mt-4 space-y-3 text-sm">
-                    <li><a href="{{ route('legal.impressum') }}" class="text-white/60 hover:text-white">Impressum</a></li>
-                    <li><a href="{{ route('legal.datenschutz') }}" class="text-white/60 hover:text-white">Datenschutz</a></li>
-                    <li><a href="{{ route('legal.cookies') }}" class="text-white/60 hover:text-white">Cookie-Richtlinie</a></li>
-                    <li><a href="{{ route('legal.agb') }}" class="text-white/60 hover:text-white">AGB</a></li>
+                    @php $footerTours = \App\Models\Tour::active()->featured()->orderBy('order')->take(5)->get(['title', 'slug']); @endphp
+                    @forelse ($footerTours as $footerTour)
+                        <li><a href="{{ route('tours.show', $footerTour->slug) }}" class="text-white/60 hover:text-white">{{ $footerTour->title }}</a></li>
+                    @empty
+                        <li><a href="{{ route('tours.index') }}" class="text-white/60 hover:text-white">Alle Touren ansehen</a></li>
+                    @endforelse
                 </ul>
-                <p class="mt-4 text-sm">
-                    <span class="text-white/60">Kontakt</span><br>
-                    <span class="text-white/60">{{ \App\Models\Setting::get('contact_address', 'Nungwi, Sansibar, Tansania') }}</span><br>
-                    <a href="tel:+{{ $whatsapp }}" class="text-white/60 hover:text-white">{{ \App\Models\Setting::get('contact_phone', '+255 628 256 724') }}</a><br>
-                    <a href="mailto:{{ \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com') }}" class="text-white/60 hover:text-white">{{ \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com') }}</a>
-                </p>
+            </div>
+
+            <div>
+                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-white">Kontakt</h3>
+                <ul class="mt-4 space-y-3 text-sm">
+                    <li class="text-white/60">{{ \App\Models\Setting::get('contact_address', 'Nungwi, Sansibar, Tansania') }}</li>
+                    <li><a href="tel:+{{ $whatsapp }}" class="text-white/60 hover:text-white">{{ \App\Models\Setting::get('contact_phone', '+255 628 256 724') }}</a></li>
+                    <li><a href="mailto:{{ \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com') }}" class="text-white/60 hover:text-white">{{ \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com') }}</a></li>
+                </ul>
             </div>
         </div>
 
         <div class="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-sm text-white/50 sm:flex-row">
             <p>© {{ date('Y') }} {{ $siteName }}. Alle Rechte vorbehalten.</p>
-            <p>Handgefertigt für Reisende, die Sansibar wirklich erleben möchten.</p>
+            <div class="flex items-center gap-4">
+                <a href="{{ route('legal.impressum') }}" class="hover:text-white">Impressum</a>
+                <a href="{{ route('legal.datenschutz') }}" class="hover:text-white">Datenschutz</a>
+                <a href="{{ route('legal.cookies') }}" class="hover:text-white">Cookie-Richtlinie</a>
+                <a href="{{ route('legal.agb') }}" class="hover:text-white">AGB</a>
+            </div>
         </div>
     </div>
 </footer>

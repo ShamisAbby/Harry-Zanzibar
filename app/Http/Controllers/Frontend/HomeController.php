@@ -18,11 +18,11 @@ class HomeController extends Controller
             ->featured()
             ->with('category')
             ->orderBy('order')
-            ->take(6)
+            ->take(4)
             ->get();
 
         if ($featuredTours->isEmpty()) {
-            $featuredTours = Tour::active()->with('category')->orderBy('order')->take(6)->get();
+            $featuredTours = Tour::active()->with('category')->orderBy('order')->take(4)->get();
         }
 
         $latestPosts = BlogPost::published()->latest('published_at')->take(3)->get();

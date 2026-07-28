@@ -44,8 +44,14 @@
                 </div>
                 <div>
                     <label class="mb-1 block text-sm font-medium text-slate-700">Passwort</label>
-                    <input type="password" name="password" required
-                           class="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm focus:border-[var(--zanzibar-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--zanzibar-primary)]/20">
+                    <div class="relative">
+                        <input type="password" name="password" required id="password"
+                               class="w-full rounded-lg border border-slate-300 px-3 py-2.5 pr-10 text-sm focus:border-[var(--zanzibar-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--zanzibar-primary)]/20">
+                        <button type="button" id="toggle-password" aria-label="Passwort anzeigen"
+                                class="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-slate-400 hover:text-slate-600">
+                            <i class="fa-solid fa-eye" id="toggle-password-icon"></i>
+                        </button>
+                    </div>
                 </div>
                 <label class="flex items-center gap-2 text-sm text-slate-600">
                     <input type="checkbox" name="remember" class="rounded border-slate-300">
@@ -60,5 +66,19 @@
 
         <p class="mt-6 text-center text-xs text-white/40">&copy; {{ date('Y') }} {{ \App\Models\Setting::get('site_name', 'Harry Zanzibar') }}</p>
     </div>
+
+    <script>
+        const passwordInput = document.getElementById('password');
+        const toggleButton = document.getElementById('toggle-password');
+        const toggleIcon = document.getElementById('toggle-password-icon');
+
+        toggleButton.addEventListener('click', () => {
+            const isHidden = passwordInput.type === 'password';
+            passwordInput.type = isHidden ? 'text' : 'password';
+            toggleIcon.classList.toggle('fa-eye', !isHidden);
+            toggleIcon.classList.toggle('fa-eye-slash', isHidden);
+            toggleButton.setAttribute('aria-label', isHidden ? 'Passwort verbergen' : 'Passwort anzeigen');
+        });
+    </script>
 </body>
 </html>

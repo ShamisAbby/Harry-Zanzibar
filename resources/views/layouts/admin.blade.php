@@ -138,21 +138,29 @@
                 <h1 class="text-lg font-semibold text-slate-800">@yield('page-title', 'Dashboard')</h1>
             </div>
 
-            <div class="relative flex items-center gap-3" id="user-menu-trigger">
-                <div class="hidden text-right sm:block">
-                    <div class="text-sm font-semibold text-slate-800">{{ auth()->user()->name }}</div>
-                    <div class="text-xs text-slate-400">{{ auth()->user()->roles->first()?->name ?? 'Admin' }}</div>
-                </div>
-                <div class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[var(--zanzibar-primary)] font-bold text-white">
-                    {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                </div>
-                <div id="user-dropdown" class="absolute right-0 top-full z-50 mt-2 hidden w-44 rounded-lg border border-slate-200 bg-white p-1.5 shadow-lg">
-                    <form action="{{ route('admin.logout') }}" method="POST">
-                        @csrf
-                        <button type="submit" class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">
-                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Abmelden
-                        </button>
-                    </form>
+            <div class="flex items-center gap-3">
+                <a href="{{ route('home') }}" target="_blank" rel="noopener"
+                   class="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-[var(--zanzibar-primary)] hover:text-[var(--zanzibar-primary)]">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    <span class="hidden sm:inline">Website ansehen</span>
+                </a>
+
+                <div class="relative flex items-center gap-3" id="user-menu-trigger">
+                    <div class="hidden text-right sm:block">
+                        <div class="text-sm font-semibold text-slate-800">{{ auth()->user()->name }}</div>
+                        <div class="text-xs text-slate-400">{{ auth()->user()->roles->first()?->name ?? 'Admin' }}</div>
+                    </div>
+                    <div class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[var(--zanzibar-primary)] font-bold text-white">
+                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                    </div>
+                    <div id="user-dropdown" class="absolute right-0 top-full z-50 mt-2 hidden w-44 rounded-lg border border-slate-200 bg-white p-1.5 shadow-lg">
+                        <form action="{{ route('admin.logout') }}" method="POST">
+                            @csrf
+                            <button type="submit" class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">
+                                <i class="fa-solid fa-arrow-right-from-bracket"></i> Abmelden
+                            </button>
+                        </form>
+                    </div>
                 </div>
             </div>
         </header>
