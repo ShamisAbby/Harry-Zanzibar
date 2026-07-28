@@ -60,7 +60,7 @@
         @if ($post->category)
             <span class="text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">{{ $post->category->name }}</span>
         @endif
-        <h1 class="mt-3 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">{{ $post->title }}</h1>
+        <h1 data-reveal class="mt-3 text-balance font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">{{ $post->title }}</h1>
         <div class="mt-4 flex items-center gap-2 text-sm text-[#0F172A]/60">
             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
             {{ $post->reading_minutes }} Min. Lesezeit
@@ -68,7 +68,7 @@
             {{ optional($post->published_at)->translatedFormat('d. F Y') }}
         </div>
 
-        <div class="relative mt-8 aspect-[16/9] overflow-hidden rounded-2xl">
+        <div data-reveal="zoom" style="transition-delay:.08s;" class="zw-media-zoom relative mt-8 aspect-[16/9] overflow-hidden rounded-3xl shadow-xl shadow-black/5">
             <img src="{{ $post->featured_image_url }}" alt="{{ $post->title }}" class="size-full object-cover">
         </div>
 
@@ -83,19 +83,19 @@
             </div>
         @endif
 
-        <div class="mt-12 rounded-2xl p-8 text-center" style="background-color:color-mix(in srgb, var(--zanzibar-primary) 10%, white);">
+        <div data-reveal class="mt-12 rounded-3xl p-8 text-center shadow-lg" style="background: linear-gradient(135deg, color-mix(in srgb, var(--zanzibar-primary) 12%, white), color-mix(in srgb, var(--zanzibar-secondary) 10%, white));">
             <h2 class="font-heading text-xl font-semibold" style="color:var(--zanzibar-accent);">Bereit für Ihre eigene Sansibar-Reise?</h2>
             <p class="mt-2 text-sm text-[#0F172A]/70">Lassen Sie sich von Harry persönlich beraten und finden Sie die perfekte Tour.</p>
-            <a href="{{ route('tours.index') }}" class="mt-5 inline-flex items-center justify-center rounded-full px-8 py-3 text-sm font-semibold text-white" style="background-color:var(--zanzibar-primary);">Touren entdecken</a>
+            <a href="{{ route('tours.index') }}" class="zw-btn mt-5 inline-flex items-center justify-center rounded-full px-8 py-3 text-sm font-semibold text-white" style="background-color:var(--zanzibar-primary);">Touren entdecken</a>
         </div>
     </div>
 
     @if ($relatedPosts->isNotEmpty())
         <div class="mx-auto mt-16 max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 class="font-heading text-2xl font-semibold" style="color:var(--zanzibar-accent);">Weitere Artikel</h2>
+            <h2 data-reveal class="font-heading text-2xl font-semibold" style="color:var(--zanzibar-accent);">Weitere Artikel</h2>
             <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3">
-                @foreach ($relatedPosts as $related)
-                    <x-blog-card :post="$related" />
+                @foreach ($relatedPosts as $i => $related)
+                    <div data-reveal style="transition-delay:{{ $i * 0.08 }}s;"><x-blog-card :post="$related" /></div>
                 @endforeach
             </div>
         </div>

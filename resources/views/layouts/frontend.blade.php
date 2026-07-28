@@ -118,6 +118,47 @@
         .prose p { margin-bottom: 1rem; line-height: 1.75; }
         .prose ul { margin-bottom: 1rem; list-style: disc; padding-left: 1.25rem; }
         .prose li { margin-bottom: .25rem; }
+
+        /* ---- Site-wide luxury motion system ---- */
+
+        /* Whole-page fade transition: fades in on load, fades out just before
+           navigating away so every route change feels like one continuous,
+           considered motion instead of a hard cut. */
+        body { opacity: 0; transition: opacity .38s cubic-bezier(.4,0,.2,1); }
+        body.zw-loaded { opacity: 1; }
+        body.zw-leaving { opacity: 0; }
+        @media (prefers-reduced-motion: reduce) {
+            body { opacity: 1; transition: none; }
+        }
+
+        /* Parallax hero media: a background image/element that drifts slower
+           than scroll for a subtle sense of depth. JS updates --zw-parallax-y. */
+        [data-parallax] { transform: translateY(calc(var(--zw-parallax-y, 0) * 1px)); will-change: transform; }
+        @media (prefers-reduced-motion: reduce) {
+            [data-parallax] { transform: none !important; }
+        }
+
+        /* Refined hover sweep for inline text links */
+        .zw-link-sweep { position: relative; }
+        .zw-link-sweep::after {
+            content: ''; position: absolute; left: 0; right: 100%; bottom: -2px; height: 1px;
+            background: currentColor; transition: right .32s cubic-bezier(.16,1,.3,1);
+        }
+        .zw-link-sweep:hover::after { right: 0; }
+
+        /* Primary CTA hover: gentle lift + soft glow, no bounce */
+        .zw-btn { transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s ease, opacity .3s ease; }
+        .zw-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -10px rgba(15,23,42,.28); }
+        .zw-btn:active { transform: translateY(-1px); }
+
+        /* Image zoom-on-hover for hero/media panels */
+        .zw-media-zoom { overflow: hidden; }
+        .zw-media-zoom img { transition: transform .7s cubic-bezier(.16,1,.3,1); }
+        .zw-media-zoom:hover img { transform: scale(1.06); }
+
+        /* Section eyebrow underline accent, used across page headers */
+        .zw-eyebrow { position: relative; padding-bottom: .5rem; }
+        .zw-eyebrow::after { content: ''; position: absolute; left: 0; bottom: 0; width: 2.5rem; height: 2px; background: var(--zanzibar-secondary); border-radius: 999px; }
     </style>
 
     @stack('head')
@@ -161,7 +202,7 @@
             <a href="{{ route('wishlist.index') }}" class="zw-nav-link flex size-9 items-center justify-center rounded-full text-white/90 transition-colors hover:text-white" aria-label="Wunschliste">
                 <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.6Z"/></svg>
             </a>
-            <a href="{{ route('tours.index') }}" class="rounded-full px-6 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:opacity-90" style="background-color:var(--zanzibar-primary);">Touren entdecken</a>
+            <a href="{{ route('tours.index') }}" class="zw-btn rounded-full px-6 py-2.5 text-sm font-semibold text-white shadow-lg" style="background-color:var(--zanzibar-primary);">Touren entdecken</a>
         </div>
 
         <button id="zw-burger" type="button" class="flex size-10 items-center justify-center rounded-full text-white lg:hidden" aria-label="Menü öffnen">
@@ -303,6 +344,55 @@
 
 <script>
 (function () {
+    // ---- Whole-page fade transition ----
+    var prefersReducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    requestAnimationFrame(function () { document.body.classList.add('zw-loaded'); });
+
+    if (!prefersReducedMotion) {
+        document.addEventListener('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[href]');
+            if (!a) return;
+            var url;
+            try { url = new URL(a.href, window.location.href); } catch (err) { return; }
+
+            var isSameOrigin = url.origin === window.location.origin;
+            var isHashOnly = isSameOrigin && url.pathname === window.location.pathname && url.hash;
+            var opensNewTab = a.target === '_blank' || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+            var isDownload = a.hasAttribute('download');
+            var isSpecialScheme = /^(mailto:|tel:|javascript:)/i.test(a.getAttribute('href') || '');
+
+            if (!isSameOrigin || isHashOnly || opensNewTab || isDownload || isSpecialScheme) return;
+
+            e.preventDefault();
+            document.body.classList.add('zw-leaving');
+            window.setTimeout(function () { window.location.href = a.href; }, 220);
+        });
+    }
+
+    // ---- Parallax hero media ----
+    var parallaxEls = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
+    if (parallaxEls.length && !prefersReducedMotion) {
+        var ticking = false;
+        var updateParallax = function () {
+            var viewportH = window.innerHeight;
+            parallaxEls.forEach(function (el) {
+                var rect = el.getBoundingClientRect();
+                // Only animate while the element is near the viewport.
+                if (rect.bottom < 0 || rect.top > viewportH) return;
+                var speed = parseFloat(el.getAttribute('data-parallax')) || 0.15;
+                var offset = (rect.top - viewportH / 2) * speed;
+                el.style.setProperty('--zw-parallax-y', offset.toFixed(1));
+            });
+            ticking = false;
+        };
+        window.addEventListener('scroll', function () {
+            if (!ticking) { requestAnimationFrame(updateParallax); ticking = true; }
+        }, { passive: true });
+        window.addEventListener('resize', updateParallax);
+        updateParallax();
+    }
+
     // ---- Header scroll state ----
     var header = document.getElementById('zw-header');
     var onScroll = function () {

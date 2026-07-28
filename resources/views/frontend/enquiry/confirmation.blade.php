@@ -37,7 +37,7 @@
 
 @section('content')
 <div class="flex min-h-screen items-center justify-center px-4 pb-16 pt-24">
-    <div class="w-full max-w-lg rounded-2xl border border-black/10 bg-white p-8 text-center">
+    <div data-reveal="zoom" class="w-full max-w-lg rounded-3xl border border-black/10 bg-white p-8 text-center shadow-xl shadow-black/5">
         @if (!$enquiry)
             <svg class="mx-auto size-12 text-[#0F172A]/40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
             <h1 class="mt-4 font-heading text-2xl font-semibold" style="color:var(--zanzibar-accent);">Anfrage nicht gefunden</h1>
@@ -65,8 +65,8 @@
         @endif
 
         <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-            <a href="{{ route('tours.index') }}" class="rounded-full px-6 py-3 text-sm font-semibold text-white" style="background-color:var(--zanzibar-primary);">Weitere Touren entdecken</a>
-            <a href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}" target="_blank" rel="noopener noreferrer" class="rounded-full border border-black/15 px-6 py-3 text-sm font-semibold text-[#0F172A]">WhatsApp Kontakt</a>
+            <a href="{{ route('tours.index') }}" class="zw-btn rounded-full px-6 py-3 text-sm font-semibold text-white" style="background-color:var(--zanzibar-primary);">Weitere Touren entdecken</a>
+            <a href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}" target="_blank" rel="noopener noreferrer" class="zw-btn rounded-full border border-black/15 px-6 py-3 text-sm font-semibold text-[#0F172A]">WhatsApp Kontakt</a>
         </div>
     </div>
 </div>

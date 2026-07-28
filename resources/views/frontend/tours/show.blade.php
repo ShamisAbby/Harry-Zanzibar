@@ -64,23 +64,25 @@
         </nav>
 
         {{-- Gallery --}}
-        <div class="grid grid-cols-1 gap-2 overflow-hidden rounded-2xl sm:grid-cols-4 sm:grid-rows-2">
+        <div data-reveal="zoom" class="grid grid-cols-1 gap-2 overflow-hidden rounded-3xl shadow-xl shadow-black/5 sm:grid-cols-4 sm:grid-rows-2">
             @php $galleryImages = $tour->gallery->take(5); @endphp
             @if ($galleryImages->isNotEmpty())
                 @foreach ($galleryImages as $i => $item)
-                    <div class="relative aspect-[4/3] {{ $i === 0 ? 'sm:col-span-2 sm:row-span-2 sm:aspect-auto' : '' }}">
+                    <div class="zw-media-zoom relative aspect-[4/3] {{ $i === 0 ? 'sm:col-span-2 sm:row-span-2 sm:aspect-auto' : '' }}">
                         <img src="{{ $item->image_url }}" alt="{{ $tour->title }}" class="size-full object-cover">
                     </div>
                 @endforeach
             @else
-                <img src="{{ $tour->featured_image_url }}" alt="{{ $tour->title }}" class="aspect-[16/9] size-full object-cover sm:col-span-4 sm:row-span-2 sm:aspect-auto">
+                <div class="zw-media-zoom sm:col-span-4 sm:row-span-2">
+                    <img src="{{ $tour->featured_image_url }}" alt="{{ $tour->title }}" class="aspect-[16/9] size-full object-cover sm:aspect-auto">
+                </div>
             @endif
         </div>
     </div>
 
     <div class="mx-auto mt-10 grid max-w-7xl grid-cols-1 gap-12 px-4 sm:px-6 lg:grid-cols-3 lg:px-8">
         {{-- Main content --}}
-        <div class="lg:col-span-2">
+        <div data-reveal class="lg:col-span-2">
             <div class="flex flex-wrap items-center gap-3">
                 <span class="rounded-full px-3 py-1 text-xs font-semibold text-white" style="background-color:var(--zanzibar-primary);">
                     {{ optional($tour->category)->type === 'multi-day' ? 'Mehrtagestour' : 'Tagesausflug' }}
@@ -90,8 +92,8 @@
                 @endif
             </div>
 
-            <h1 class="mt-4 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">{{ $tour->title }}</h1>
-            <p class="mt-3 text-lg text-[#0F172A]/70">{{ $tour->excerpt }}</p>
+            <h1 class="mt-4 text-balance font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">{{ $tour->title }}</h1>
+            <p class="mt-3 text-lg leading-relaxed text-[#0F172A]/70">{{ $tour->excerpt }}</p>
 
             <div class="mt-6 flex flex-wrap gap-6 border-y border-black/10 py-5 text-sm">
                 <span class="flex items-center gap-2">
@@ -255,16 +257,16 @@
                             <label class="text-sm font-medium">Ihr Erfahrungsbericht</label>
                             <textarea name="comment" rows="4" required class="mt-1.5 w-full rounded-lg border border-black/10 px-3 py-2 text-sm"></textarea>
                         </div>
-                        <button type="submit" class="rounded-full px-6 py-2.5 text-sm font-semibold text-white" style="background-color:var(--zanzibar-primary);">Bewertung senden</button>
+                        <button type="submit" class="zw-btn rounded-full px-6 py-2.5 text-sm font-semibold text-white" style="background-color:var(--zanzibar-primary);">Bewertung senden</button>
                     </form>
                 </details>
             </div>
         </div>
 
         {{-- Sidebar --}}
-        <div class="lg:col-span-1">
+        <div data-reveal="right" class="lg:col-span-1">
             <div class="sticky top-28 space-y-6">
-                <div class="rounded-2xl border border-black/10 bg-white p-6">
+                <div class="rounded-3xl border border-black/10 bg-white p-6 shadow-sm">
                     @if ($tour->price_hidden)
                         <p class="text-sm text-[#0F172A]/60">Individuelles Angebot</p>
                         <p class="mt-1 font-heading text-2xl font-semibold" style="color:var(--zanzibar-primary);">Preis auf Anfrage</p>
@@ -274,7 +276,7 @@
                     @endif
                 </div>
 
-                <div class="rounded-2xl border border-black/10 bg-white p-6">
+                <div class="rounded-3xl border border-black/10 bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-lg">
                     <h3 class="font-heading text-lg font-semibold" style="color:var(--zanzibar-accent);">
                         {{ $tour->price_hidden ? 'Individuelle Anfrage stellen' : 'Jetzt anfragen' }}
                     </h3>
@@ -282,14 +284,14 @@
                         Unverbindliche Anfrage für &bdquo;{{ $tour->title }}&ldquo; – Harry antwortet persönlich.
                     </p>
                     <a href="{{ $tour->price_hidden ? route('enquiry.create', $tour->slug) : route('booking.create', $tour->slug) }}"
-                       class="mt-5 flex w-full items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-white transition hover:opacity-90"
+                       class="zw-btn mt-5 flex w-full items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-white"
                        style="background-color:var(--zanzibar-primary);">
                         {{ $tour->price_hidden ? 'Anfrage senden' : 'Jetzt buchen' }}
                     </a>
 
                     <form method="POST" action="{{ route('wishlist.toggle', $tour->id) }}" class="mt-3" id="zw-wishlist-form">
                         @csrf
-                        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-2.5 text-sm font-semibold text-[#0F172A] hover:bg-black/5">
+                        <button type="submit" class="flex w-full items-center justify-center gap-2 rounded-full border border-black/10 px-6 py-2.5 text-sm font-semibold text-[#0F172A] transition-colors duration-300 hover:bg-black/5">
                             <svg class="size-4" viewBox="0 0 24 24" fill="{{ in_array($tour->id, session('wishlist', [])) ? 'currentColor' : 'none' }}" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.6Z"/></svg>
                             {{ in_array($tour->id, session('wishlist', [])) ? 'Auf Wunschliste' : 'Zur Wunschliste' }}
                         </button>
@@ -297,7 +299,7 @@
 
                     <div class="mt-4 flex items-center gap-2 border-t border-black/10 pt-4 text-sm text-[#0F172A]/60">
                         <span>Lieber direkt schreiben?</span>
-                        <a href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}?text={{ rawurlencode('Hallo Harry! Ich interessiere mich für "'.$tour->title.'".') }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-[#25D366]">
+                        <a href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}?text={{ rawurlencode('Hallo Harry! Ich interessiere mich für "'.$tour->title.'".') }}" target="_blank" rel="noopener noreferrer" class="zw-link-sweep inline-flex items-center gap-1 font-semibold text-[#25D366]">
                             <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>
                             WhatsApp
                         </a>
@@ -309,10 +311,10 @@
 
     @if ($relatedTours->isNotEmpty())
         <div class="mx-auto mt-20 max-w-7xl px-4 sm:px-6 lg:px-8">
-            <h2 class="font-heading text-2xl font-semibold" style="color:var(--zanzibar-accent);">Das könnte Ihnen auch gefallen</h2>
+            <h2 data-reveal class="font-heading text-2xl font-semibold" style="color:var(--zanzibar-accent);">Das könnte Ihnen auch gefallen</h2>
             <div class="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-3">
-                @foreach ($relatedTours as $related)
-                    <x-tour-card :tour="$related" />
+                @foreach ($relatedTours as $i => $related)
+                    <div data-reveal style="transition-delay:{{ $i * 0.08 }}s;"><x-tour-card :tour="$related" /></div>
                 @endforeach
             </div>
         </div>
