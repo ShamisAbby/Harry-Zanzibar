@@ -27,8 +27,27 @@
 
 @push('head')
 <style>
-    /* Slide-counter (top-left) and vertical scroll-line (bottom-left) —
-       desktop-only decorative chrome mirroring Safari Mit Harry's hero. */
+    /* ───────────────────────────────────────────────────────────────
+       Home page: hand-written responsive CSS.
+       Deliberately not Tailwind utilities — these carry the layout's
+       critical sizing/spacing and must render correctly even before a
+       fresh asset build compiles newly-introduced utility classes.
+       ─────────────────────────────────────────────────────────────── */
+
+    /* Fluid type — scales smoothly between phone and desktop instead of
+       jumping at breakpoints. */
+    .zw-h1  { font-size: clamp(2.25rem, 7.5vw, 4.5rem);  line-height: 1.06; letter-spacing: -.02em; }
+    .zw-h2  { font-size: clamp(1.75rem, 4.2vw, 3rem);    line-height: 1.15; }
+    .zw-h3  { font-size: clamp(1.75rem, 5vw, 2.25rem);   line-height: 1.1; }
+    .zw-lead{ font-size: clamp(.95rem, 1.6vw, 1.125rem); line-height: 1.75; }
+
+    /* Consistent vertical rhythm across every section. */
+    .zw-sec { padding-top: clamp(3.5rem, 8vw, 7.5rem); padding-bottom: clamp(3.5rem, 8vw, 7.5rem); }
+
+    /* HERO — min-height (not fixed height) so it always fills at least one
+       viewport but can grow rather than clip on short/landscape screens. */
+    .zw-hero { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;
+               min-height: 100vh; min-height: 100dvh; }
     .zw-hero-slide-counter { position: absolute; top: 108px; left: 40px; z-index: 20; }
     .zw-hero-scroll-line { position: absolute; left: 40px; bottom: 40px; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 10px; }
     .zw-hero-scroll-line span { writing-mode: vertical-rl; font-size: 9px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,.5); }
@@ -39,13 +58,73 @@
     .zw-hero-slide.is-active { opacity: 1; }
     .zw-hero-slide img { transform: scale(1.08); transition: transform 6s ease-out; }
     .zw-hero-slide.is-active img { transform: scale(1); }
+
+    /* Hero eyebrow: drop the flanking rules on phones so the label doesn't
+       wrap into a broken three-line stack. */
+    .zw-hero-rule { display: none; }
+    @media (min-width: 640px) { .zw-hero-rule { display: block; } }
+
+    /* QUICK-INQUIRY — stacked card on phones, single inline pill on desktop. */
+    .zw-inquiry { display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+                  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.22);
+                  border-radius: 1rem; overflow: hidden; }
+    .zw-inquiry > * { background: rgba(255,255,255,.10); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+    .zw-inquiry-date { grid-column: 1 / -1; }
+    .zw-inquiry-submit { grid-column: 1 / -1; padding: .95rem 1.5rem; }
+    @media (min-width: 1024px) {
+        .zw-inquiry { grid-template-columns: 1fr 1fr 1.2fr auto; border-radius: 1rem; }
+        .zw-inquiry-date, .zw-inquiry-submit { grid-column: auto; }
+        .zw-inquiry-submit { padding: 0 2rem; }
+    }
+
+    /* TRUST BAR — hairline dividers via the 1px-gap trick, so they never
+       orphan at the start of a wrapped row the way border-l does. */
+    .zw-trust { display: grid; grid-template-columns: 1fr; gap: 1px; background: rgba(255,255,255,.09); }
+    .zw-trust > div { background: var(--zanzibar-accent); }
+    @media (min-width: 640px)  { .zw-trust { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .zw-trust { grid-template-columns: repeat(4, 1fr); } }
+
+    /* DESTINATION CARDS — CSS hover (works with :focus-visible for keyboard,
+       and degrades gracefully on touch, unlike inline onmouseover). */
+    .zw-dest { position: relative; display: flex; align-items: flex-end; overflow: hidden;
+               height: clamp(19rem, 46vw, 32.5rem); }
+    .zw-dest img { transition: transform .7s cubic-bezier(.16,1,.3,1); }
+    .zw-dest:hover img, .zw-dest:focus-visible img { transform: scale(1.07); }
+    .zw-dest-tint { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease;
+                    background: linear-gradient(to top, var(--zanzibar-primary), transparent 70%); }
+    .zw-dest:hover .zw-dest-tint, .zw-dest:focus-visible .zw-dest-tint { opacity: .8; }
+    .zw-dest-link { border-bottom: 1px solid rgba(255,255,255,.4); transition: border-color .3s ease, gap .3s ease; }
+    .zw-dest:hover .zw-dest-link { border-color: var(--zanzibar-secondary); }
+
+    /* FEATURE GRID (Warum wir) — hairline gaps, comfortable padding on phones. */
+    .zw-feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px;
+                       background: rgba(255,255,255,.12); border-radius: 1rem; overflow: hidden; }
+    @media (min-width: 1024px) { .zw-feature-grid { grid-template-columns: repeat(4, 1fr); } }
+    .zw-feature { background: rgba(255,255,255,.04); padding: clamp(1.25rem, 3.5vw, 2rem) clamp(1rem, 2.5vw, 1.75rem);
+                  text-align: center; transition: background .3s ease; }
+    .zw-feature:hover { background: rgba(255,255,255,.09); }
+
+    /* COUNTERS — same hairline technique; safe hand-written hover tint. */
+    .zw-counters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: rgba(0,0,0,.07); }
+    @media (min-width: 1024px) { .zw-counters { grid-template-columns: repeat(4, 1fr); } }
+    .zw-counter { background: #fff; padding: clamp(2rem, 5vw, 3rem) 1.25rem; text-align: center; transition: background .3s ease; }
+    .zw-counter:hover { background: color-mix(in srgb, var(--zanzibar-sand) 45%, white); }
+    .zw-counter-value { font-size: clamp(2rem, 5vw, 3rem); line-height: 1; }
+
+    /* CTA SPLIT — taller touch targets and safe padding on small screens. */
+    .zw-cta-block { position: relative; display: flex; flex-direction: column; align-items: center;
+                    justify-content: center; overflow: hidden; text-align: center;
+                    height: clamp(20rem, 42vw, 26.25rem); padding: 2rem 1.5rem; }
+    @media (min-width: 640px) { .zw-cta-block { padding: 3rem 2.5rem; } }
+    .zw-cta-block img { transition: transform .7s cubic-bezier(.16,1,.3,1); }
+    .zw-cta-block:hover img { transform: scale(1.05); }
 </style>
 @endpush
 
 @section('content')
 
 {{-- ============ HERO ============ --}}
-<section class="zw-hero relative flex items-center justify-center overflow-hidden" style="height:100vh; height:100dvh;">
+<section class="zw-hero">
     <div class="absolute inset-0" id="zw-hero-slides">
         @forelse ($heroSlides as $i => $slide)
             <div class="zw-hero-slide {{ $i === 0 ? 'is-active' : '' }}">
@@ -66,24 +145,24 @@
         <div class="mt-1 max-w-[160px] truncate text-[10px] font-semibold uppercase tracking-[0.25em] text-white/45">Sansibar &middot; Nungwi</div>
     </div>
 
-    <div class="relative mx-auto max-w-5xl px-4 pb-16 pt-16 text-center sm:px-6 sm:pb-10 sm:pt-20 lg:px-8">
-        <p data-reveal class="mb-5 inline-flex items-center gap-2.5 text-[11px] font-semibold uppercase tracking-[0.3em]" style="color:var(--zanzibar-secondary);">
-            <span class="h-px w-7 opacity-70" style="background-color:var(--zanzibar-secondary);"></span>
+    <div class="relative mx-auto w-full max-w-5xl px-5 py-24 text-center sm:px-6 sm:py-28 lg:px-8">
+        <p data-reveal class="mb-4 inline-flex items-center gap-2.5 text-[10px] font-semibold uppercase tracking-[0.25em] sm:mb-5 sm:text-[11px] sm:tracking-[0.3em]" style="color:var(--zanzibar-secondary);">
+            <span class="zw-hero-rule h-px w-7 opacity-70" style="background-color:var(--zanzibar-secondary);"></span>
             Ihr deutschsprachiger Guide seit über 12 Jahren
-            <span class="h-px w-7 opacity-70" style="background-color:var(--zanzibar-secondary);"></span>
+            <span class="zw-hero-rule h-px w-7 opacity-70" style="background-color:var(--zanzibar-secondary);"></span>
         </p>
 
-        <h1 data-reveal class="text-balance font-heading text-4xl font-semibold leading-[1.08] text-white drop-shadow-sm sm:text-6xl lg:text-7xl" style="transition-delay:.08s; letter-spacing:-1px;">
+        <h1 data-reveal class="zw-h1 text-balance font-heading font-semibold text-white drop-shadow-sm" style="transition-delay:.08s;">
             Sansibar. Auf Deutsch.<br>
             <em class="font-normal not-italic" style="font-style:italic; color:var(--zanzibar-secondary);">Persönlich erlebt.</em>
         </h1>
 
-        <p data-reveal class="mx-auto mt-5 max-w-2xl text-balance text-base font-light text-white/85 sm:mt-6 sm:text-lg" style="transition-delay:.16s;">
+        <p data-reveal class="zw-lead mx-auto mt-5 max-w-2xl text-balance font-light text-white/85 sm:mt-6" style="transition-delay:.16s;">
             {{ \App\Models\Setting::get('home_intro_text', 'Harry ist Ihr deutschsprachiger, ortsansässiger Reiseleiter auf Sansibar – von Safari Blue und Schnorcheltouren an traumhaften Riffen bis zu individuell geplanten Mehrtagesreisen entlang der schönsten Strände der Insel.') }}
         </p>
 
-        <div data-reveal class="mt-7 flex flex-col items-center justify-center gap-4 sm:mt-9 sm:flex-row lg:mt-10" style="transition-delay:.24s;">
-            <a href="{{ route('tours.index') }}" class="zw-btn inline-flex h-12 items-center justify-center rounded-full px-8 text-xs font-bold uppercase tracking-widest text-white shadow-lg" style="background-color:var(--zanzibar-secondary); color:var(--zanzibar-accent);">
+        <div data-reveal class="mt-7 flex flex-col items-stretch justify-center gap-3 sm:mt-9 sm:flex-row sm:items-center sm:gap-4" style="transition-delay:.24s;">
+            <a href="{{ route('tours.index') }}" class="zw-btn inline-flex h-12 items-center justify-center rounded-full px-8 text-xs font-bold uppercase tracking-widest shadow-lg" style="background-color:var(--zanzibar-secondary); color:var(--zanzibar-accent);">
                 Touren entdecken
             </a>
             <a href="{{ route('contact') }}" class="zw-btn inline-flex h-12 items-center justify-center gap-2 rounded-full border-2 border-white/70 px-8 text-xs font-bold uppercase tracking-widest text-white">
@@ -91,31 +170,32 @@
             </a>
         </div>
 
-        {{-- Quick inquiry widget (desktop) — builds a prefilled WhatsApp message, no backend needed --}}
-        <form id="zw-quick-inquiry" data-whatsapp="{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}" data-reveal class="mx-auto mt-8 hidden max-w-2xl items-stretch gap-0 overflow-hidden rounded-2xl border border-white/20 bg-white/10 backdrop-blur-xl lg:flex" style="transition-delay:.4s;">
-            <div class="flex flex-1 flex-col justify-center border-r border-white/15 px-5 py-3 text-left">
+        {{-- Quick inquiry — stacked card on phones, inline pill on desktop.
+             Builds a prefilled WhatsApp message; no backend needed. --}}
+        <form id="zw-quick-inquiry" data-whatsapp="{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}" data-reveal class="zw-inquiry mx-auto mt-8 max-w-2xl" style="transition-delay:.4s;">
+            <div class="flex flex-col justify-center px-4 py-3 text-left sm:px-5">
                 <span class="text-[9px] font-bold uppercase tracking-[0.2em]" style="color:var(--zanzibar-secondary);">Erwachsene</span>
-                <div class="mt-1 flex items-center gap-3">
-                    <button type="button" data-qty-btn="-" data-target="qty_adults" class="flex size-6 items-center justify-center rounded-full border border-white/40 text-sm font-semibold text-white" aria-label="Erwachsene verringern">&minus;</button>
+                <div class="mt-1.5 flex items-center gap-3">
+                    <button type="button" data-qty-btn="-" data-target="qty_adults" class="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/40 text-sm font-semibold text-white transition-colors hover:bg-white/15" aria-label="Erwachsene verringern">&minus;</button>
                     <input type="hidden" id="qty_adults" value="2">
-                    <span id="qty_adults_label" class="w-4 text-center text-sm font-semibold text-white">2</span>
-                    <button type="button" data-qty-btn="+" data-target="qty_adults" class="flex size-6 items-center justify-center rounded-full border border-white/40 text-sm font-semibold text-white" aria-label="Erwachsene erhöhen">+</button>
+                    <span id="qty_adults_label" class="w-5 text-center text-sm font-semibold text-white">2</span>
+                    <button type="button" data-qty-btn="+" data-target="qty_adults" class="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/40 text-sm font-semibold text-white transition-colors hover:bg-white/15" aria-label="Erwachsene erhöhen">+</button>
                 </div>
             </div>
-            <div class="flex flex-1 flex-col justify-center border-r border-white/15 px-5 py-3 text-left">
+            <div class="flex flex-col justify-center px-4 py-3 text-left sm:px-5">
                 <span class="text-[9px] font-bold uppercase tracking-[0.2em]" style="color:var(--zanzibar-secondary);">Kinder</span>
-                <div class="mt-1 flex items-center gap-3">
-                    <button type="button" data-qty-btn="-" data-target="qty_children" class="flex size-6 items-center justify-center rounded-full border border-white/40 text-sm font-semibold text-white" aria-label="Kinder verringern">&minus;</button>
+                <div class="mt-1.5 flex items-center gap-3">
+                    <button type="button" data-qty-btn="-" data-target="qty_children" class="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/40 text-sm font-semibold text-white transition-colors hover:bg-white/15" aria-label="Kinder verringern">&minus;</button>
                     <input type="hidden" id="qty_children" value="0">
-                    <span id="qty_children_label" class="w-4 text-center text-sm font-semibold text-white">0</span>
-                    <button type="button" data-qty-btn="+" data-target="qty_children" class="flex size-6 items-center justify-center rounded-full border border-white/40 text-sm font-semibold text-white" aria-label="Kinder erhöhen">+</button>
+                    <span id="qty_children_label" class="w-5 text-center text-sm font-semibold text-white">0</span>
+                    <button type="button" data-qty-btn="+" data-target="qty_children" class="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/40 text-sm font-semibold text-white transition-colors hover:bg-white/15" aria-label="Kinder erhöhen">+</button>
                 </div>
             </div>
-            <div class="flex flex-1 flex-col justify-center border-r border-white/15 px-5 py-3 text-left">
-                <span class="text-[9px] font-bold uppercase tracking-[0.2em]" style="color:var(--zanzibar-secondary);">Reisedatum</span>
-                <input type="date" id="qty_date" class="mt-1 w-full bg-transparent text-sm font-semibold text-white focus:outline-none" style="color-scheme:dark;">
+            <div class="zw-inquiry-date flex flex-col justify-center px-4 py-3 text-left sm:px-5">
+                <label for="qty_date" class="text-[9px] font-bold uppercase tracking-[0.2em]" style="color:var(--zanzibar-secondary);">Reisedatum</label>
+                <input type="date" id="qty_date" min="{{ date('Y-m-d') }}" class="mt-1.5 w-full bg-transparent text-sm font-semibold text-white focus:outline-none" style="color-scheme:dark;">
             </div>
-            <button type="submit" class="shrink-0 px-8 text-xs font-bold uppercase tracking-widest text-[color:var(--zanzibar-accent)] transition-colors" style="background-color:var(--zanzibar-secondary);">Anfragen</button>
+            <button type="submit" class="zw-inquiry-submit text-xs font-bold uppercase tracking-widest transition-opacity hover:opacity-90" style="background-color:var(--zanzibar-secondary); color:var(--zanzibar-accent);">Anfragen</button>
         </form>
     </div>
 
@@ -126,18 +206,18 @@
 </section>
 
 {{-- ============ TRUST BAR (dark, full-width) ============ --}}
-<div class="relative z-10 py-5" style="background-color:var(--zanzibar-accent);">
-    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-2 gap-y-4 px-4 sm:px-6 lg:px-8">
-        @php
-            $trustItems = [
-                ['kind' => 'rating', 'score' => '4,9', 'label' => 'TripAdvisor &amp; Google &middot; 500+ Bewertungen'],
-                ['kind' => 'text', 'icon' => 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.5 12.5L7 11l1.4-1.4 2.1 2.1 4.6-4.6L16.5 8.5l-6 6Z', 'title' => 'Lizenziert &amp; Versichert', 'label' => 'Zertifizierter Reiseanbieter'],
-                ['kind' => 'text', 'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.97-4.03 9-9 9-1.5 0-2.9-.37-4.14-1.02L3 21l1.02-3.86A8.96 8.96 0 0 1 3 12c0-4.97 4.03-9 9-9s9 4.03 9 9Z', 'title' => '100% Deutschsprachig', 'label' => 'Von der Anfrage bis zur Heimkehr'],
-                ['kind' => 'text', 'icon' => 'M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'title' => 'Nachhaltig &amp; Fair', 'label' => 'Verantwortungsvoller Tourismus'],
-            ];
-        @endphp
-        @foreach ($trustItems as $i => $item)
-            <div class="flex items-center gap-3 px-6 py-1 {{ $i > 0 ? 'border-l border-white/10' : '' }}">
+<div class="relative z-10" style="background-color:var(--zanzibar-accent);">
+    @php
+        $trustItems = [
+            ['kind' => 'rating', 'score' => '4,9', 'label' => 'TripAdvisor &amp; Google &middot; 500+ Bewertungen'],
+            ['kind' => 'text', 'icon' => 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.5 12.5L7 11l1.4-1.4 2.1 2.1 4.6-4.6L16.5 8.5l-6 6Z', 'title' => 'Lizenziert &amp; Versichert', 'label' => 'Zertifizierter Reiseanbieter'],
+            ['kind' => 'text', 'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.97-4.03 9-9 9-1.5 0-2.9-.37-4.14-1.02L3 21l1.02-3.86A8.96 8.96 0 0 1 3 12c0-4.97 4.03-9 9-9s9 4.03 9 9Z', 'title' => '100% Deutschsprachig', 'label' => 'Von der Anfrage bis zur Heimkehr'],
+            ['kind' => 'text', 'icon' => 'M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'title' => 'Nachhaltig &amp; Fair', 'label' => 'Verantwortungsvoller Tourismus'],
+        ];
+    @endphp
+    <div class="zw-trust mx-auto max-w-7xl">
+        @foreach ($trustItems as $item)
+            <div class="flex items-center justify-center gap-3 px-5 py-4 sm:px-6">
                 @if ($item['kind'] === 'rating')
                     <x-star-rating rating="4.9" size="size-3.5" />
                     <div>
@@ -166,15 +246,15 @@
         ];
     @endphp
     @foreach ($destinations as $dest)
-        <a href="{{ $dest['href'] }}" data-reveal class="group relative flex h-[340px] items-end overflow-hidden lg:h-[520px]">
-            <img src="{{ asset('storage/'.$dest['image']) }}" alt="{{ $dest['title'] }}" loading="lazy" class="absolute inset-0 size-full object-cover transition-transform duration-700" style="transform:scale(1);" onmouseover="this.style.transform='scale(1.07)'" onmouseout="this.style.transform='scale(1)'">
+        <a href="{{ $dest['href'] }}" data-reveal class="zw-dest">
+            <img src="{{ asset('storage/'.$dest['image']) }}" alt="{{ $dest['title'] }}" loading="lazy" class="absolute inset-0 size-full object-cover">
             <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent"></div>
-            <div class="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-80" style="background:linear-gradient(to top, var(--zanzibar-primary), transparent 70%);"></div>
-            <div class="relative p-8 text-white">
+            <div class="zw-dest-tint"></div>
+            <div class="relative p-6 text-white sm:p-8">
                 <span class="text-[10px] font-bold uppercase tracking-[0.25em]" style="color:var(--zanzibar-secondary);">{!! $dest['tag'] !!}</span>
-                <h3 class="font-heading mt-2 text-4xl font-bold leading-none">{{ $dest['title'] }}</h3>
+                <h3 class="zw-h3 font-heading mt-2 font-bold">{{ $dest['title'] }}</h3>
                 <p class="mt-2.5 text-xs text-white/70">{!! $dest['text'] !!}</p>
-                <span class="zw-link-sweep mt-5 inline-flex items-center gap-2 border-b pb-0.5 text-[11px] font-bold uppercase tracking-[0.2em]" style="color:white; border-color:rgba(255,255,255,.4);" onmouseover="this.style.borderColor='var(--zanzibar-secondary)';" onmouseout="this.style.borderColor='rgba(255,255,255,.4)';">
+                <span class="zw-dest-link mt-5 inline-flex items-center gap-2 pb-0.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white">
                     Entdecken
                     <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </span>
@@ -184,45 +264,45 @@
 </div>
 
 {{-- ============ INTRO STATEMENT ============ --}}
-<section class="bg-white py-20 sm:py-28">
-    <div data-reveal class="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
-        <span class="zw-eyebrow mx-auto inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Ihr Sansibar-Partner</span>
-        <h2 class="mt-6 text-balance font-heading text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl" style="color:var(--zanzibar-accent);">
+<section class="zw-sec bg-white">
+    <div data-reveal class="mx-auto max-w-3xl px-5 text-center sm:px-6 lg:px-8">
+        <span class="zw-eyebrow mx-auto inline-block text-xs font-semibold uppercase tracking-widest sm:text-sm" style="color:var(--zanzibar-primary);">Ihr Sansibar-Partner</span>
+        <h2 class="zw-h2 mt-6 text-balance font-heading font-semibold" style="color:var(--zanzibar-accent);">
             Ihr maßgeschneidertes Sansibar-Erlebnis &ndash; <em class="not-italic" style="font-style:italic; color:var(--zanzibar-primary);">persönlich geplant auf Deutsch</em>
         </h2>
-        <p class="mx-auto mt-6 max-w-2xl text-base leading-loose text-[#0F172A]/60">
+        <p class="zw-lead mx-auto mt-6 max-w-2xl text-[#0F172A]/60">
             Harry kennt Sansibar wie seine Westentasche. Vom Sonnenaufgang am Strand von Nungwi über die Safari-Blue-Bootstour im türkisfarbenen Riff bis zu den Gewürzgärten von Stone Town &ndash; jede Tour wird persönlich auf Sie zugeschnitten. Keine Pauschalreisen, keine Kompromisse.
         </p>
     </div>
 </section>
 
 {{-- ============ FEATURED TOURS ============ --}}
-<section class="pb-24 pt-4 sm:pb-32" style="background-color:var(--zanzibar-bg);">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+<section class="zw-sec" style="background-color:var(--zanzibar-bg);">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div class="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end sm:gap-6">
             <div>
-                <span class="zw-eyebrow inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Beliebte Reisen</span>
-                <h2 class="mt-6 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Unsere meistgebuchten <em class="not-italic" style="font-style:italic; color:var(--zanzibar-primary);">Touren</em></h2>
+                <span class="zw-eyebrow inline-block text-xs font-semibold uppercase tracking-widest sm:text-sm" style="color:var(--zanzibar-primary);">Beliebte Reisen</span>
+                <h2 class="zw-h2 mt-6 font-heading font-semibold" style="color:var(--zanzibar-accent);">Unsere meistgebuchten <em class="not-italic" style="font-style:italic; color:var(--zanzibar-primary);">Touren</em></h2>
             </div>
-            <a href="{{ route('tours.index') }}" class="zw-link-sweep hidden items-center gap-2 border-b border-black/20 pb-0.5 text-xs font-bold uppercase tracking-widest sm:inline-flex" style="color:var(--zanzibar-accent);">
+            <a href="{{ route('tours.index') }}" class="zw-link-sweep inline-flex shrink-0 items-center gap-2 border-b border-black/20 pb-0.5 text-xs font-bold uppercase tracking-widest" style="color:var(--zanzibar-accent);">
                 Alle Reisen
                 <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
         </div>
 
-        <div class="mt-12 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="mt-10 grid grid-cols-1 gap-6 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
             @forelse ($featuredTours as $tour)
-                <div data-reveal><x-tour-card :tour="$tour" /></div>
+                <div data-reveal style="transition-delay:{{ min($loop->index, 3) * 0.07 }}s;"><x-tour-card :tour="$tour" /></div>
             @empty
                 <p class="col-span-full text-center text-[#0F172A]/60">Bald finden Sie hier unsere Touren.</p>
             @endforelse
         </div>
 
-        <div class="mt-14 flex flex-wrap items-center justify-center gap-4">
-            <a href="{{ route('tours.index') }}" class="zw-btn inline-flex items-center gap-2 rounded-full px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-white shadow-lg" style="background-color:var(--zanzibar-primary);">
+        <div class="mt-12 flex flex-col items-stretch justify-center gap-3 sm:mt-14 sm:flex-row sm:items-center sm:gap-4">
+            <a href="{{ route('tours.index') }}" class="zw-btn inline-flex items-center justify-center gap-2 rounded-full px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-white shadow-lg" style="background-color:var(--zanzibar-primary);">
                 Alle Sansibar Touren ansehen
             </a>
-            <a href="{{ route('safaris.redirect') }}" class="zw-btn inline-flex items-center gap-2 rounded-full border-2 px-8 py-3.5 text-xs font-bold uppercase tracking-widest" style="border-color:var(--zanzibar-accent); color:var(--zanzibar-accent);">
+            <a href="{{ route('safaris.redirect') }}" class="zw-btn inline-flex items-center justify-center gap-2 rounded-full border-2 px-8 py-3.5 text-xs font-bold uppercase tracking-widest" style="border-color:var(--zanzibar-accent); color:var(--zanzibar-accent);">
                 Tansania Safaris
             </a>
         </div>
@@ -230,15 +310,15 @@
 </section>
 
 {{-- ============ WARUM WIR (bio + 4-icon feature grid) ============ --}}
-<section class="relative overflow-hidden py-20 text-white sm:py-28" style="background-color:var(--zanzibar-primary);">
-    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 items-center gap-14 lg:grid-cols-2">
+<section class="zw-sec relative overflow-hidden text-white" style="background-color:var(--zanzibar-primary);">
+    <div class="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
             <div data-reveal="left">
-                <span class="zw-eyebrow inline-block text-sm font-semibold uppercase tracking-widest text-white/60">Warum wir</span>
-                <h2 class="mt-6 font-heading text-3xl font-semibold leading-tight sm:text-4xl lg:text-5xl">
+                <span class="zw-eyebrow inline-block text-xs font-semibold uppercase tracking-widest text-white/60 sm:text-sm">Warum wir</span>
+                <h2 class="zw-h2 mt-6 font-heading font-semibold">
                     Der Unterschied,<br>den Sie <em class="not-italic" style="font-style:italic; color:var(--zanzibar-secondary);">spüren werden</em>
                 </h2>
-                <p class="mt-5 max-w-lg leading-loose text-white/70">
+                <p class="zw-lead mt-5 max-w-lg text-white/70">
                     Jambo! Ich bin Harry, Ihr deutschsprachiger, ortsansässiger Reiseleiter auf Sansibar. Wir sind kein Massentourismusbüro &ndash; jede Tour, die wir planen, ist einzigartig und abgestimmt auf Ihre Wünsche, Ihr Budget und Ihre Vorstellung vom perfekten Inselurlaub.
                 </p>
                 <div class="mt-8">
@@ -249,26 +329,26 @@
                 </div>
             </div>
 
-            <div data-reveal="right" class="mx-auto max-w-md">
+            <div data-reveal="right" class="mx-auto w-full max-w-md">
                 <picture>
                     <source srcset="{{ asset('images/about-harry-polaroid.webp') }}" type="image/webp">
-                    <img src="{{ asset('images/about-harry-polaroid.png') }}" alt="Harry an einem Strand auf Sansibar" class="h-[340px] w-full rounded-2xl object-cover shadow-2xl">
+                    <img src="{{ asset('images/about-harry-polaroid.png') }}" alt="Harry an einem Strand auf Sansibar" loading="lazy" class="w-full rounded-2xl object-cover shadow-2xl" style="height:clamp(16rem, 40vw, 21.25rem);">
                 </picture>
             </div>
         </div>
 
-        <div data-reveal="zoom" class="mt-16 grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/10 lg:mt-20 lg:grid-cols-4">
+        <div data-reveal="zoom" class="zw-feature-grid mt-14 lg:mt-20">
             @foreach ([
                 ['icon' => 'M5 8h14M5 8a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M9 12h6', 'title' => 'Deutschsprachig', 'text' => 'Persönliche Betreuung auf Deutsch &ndash; von der ersten Anfrage bis zur sicheren Heimkehr.'],
                 ['icon' => 'M4 21v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6M8 13V7a4 4 0 1 1 8 0v6', 'title' => 'Maßgeschneidert', 'text' => 'Individuelle Sansibar Touren statt Pauschalprogramm &ndash; abgestimmt auf Ihre Wünsche.'],
                 ['icon' => 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.5 12.5L7 11l1.4-1.4 2.1 2.1 4.6-4.6L16.5 8.5l-6 6Z', 'title' => 'Sicher &amp; Zuverlässig', 'text' => 'Ortsansässig, erfahren und mit über 12 Jahren Praxis auf Sansibar.'],
                 ['icon' => 'M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'title' => 'Nachhaltig', 'text' => 'Wir schützen, was wir zeigen &ndash; verantwortungsvoller Tourismus für die Insel von morgen.'],
             ] as $f)
-                <div class="p-8 text-center transition-colors hover:bg-white/5" style="background-color:rgba(255,255,255,.04);">
-                    <div class="mx-auto flex size-14 items-center justify-center rounded-2xl" style="background-color:rgba(212,160,23,.15);">
-                        <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--zanzibar-secondary);"><path d="{{ $f['icon'] }}"/></svg>
+                <div class="zw-feature">
+                    <div class="mx-auto flex size-12 items-center justify-center rounded-2xl sm:size-14" style="background-color:rgba(212,160,23,.15);">
+                        <svg class="size-5 sm:size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--zanzibar-secondary);"><path d="{{ $f['icon'] }}"/></svg>
                     </div>
-                    <h4 class="font-heading mt-4 text-lg font-bold text-white">{!! $f['title'] !!}</h4>
+                    <h4 class="font-heading mt-4 text-base font-bold text-white sm:text-lg">{!! $f['title'] !!}</h4>
                     <p class="mt-2 text-xs leading-relaxed text-white/60">{!! $f['text'] !!}</p>
                 </div>
             @endforeach
@@ -277,17 +357,19 @@
 </section>
 
 {{-- ============ GALLERY TEASER ============ --}}
-<section class="bg-white py-24 sm:py-32">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+<section class="zw-sec bg-white">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div class="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end sm:gap-6">
             <div>
-                <span class="zw-eyebrow inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Impressionen</span>
-                <h2 class="mt-6 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Sansibar in Bildern</h2>
+                <span class="zw-eyebrow inline-block text-xs font-semibold uppercase tracking-widest sm:text-sm" style="color:var(--zanzibar-primary);">Impressionen</span>
+                <h2 class="zw-h2 mt-6 font-heading font-semibold" style="color:var(--zanzibar-accent);">Sansibar in Bildern</h2>
             </div>
-            <a href="{{ route('gallery') }}" class="zw-link-sweep text-sm font-semibold" style="color:var(--zanzibar-primary);">Ganze Galerie ansehen &rarr;</a>
+            <a href="{{ route('gallery') }}" class="zw-link-sweep shrink-0 text-sm font-semibold" style="color:var(--zanzibar-primary);">Ganze Galerie ansehen &rarr;</a>
         </div>
 
-        <div class="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        {{-- 2 cols on phones, 4 on desktop; the lead image spans 2x2 so the
+             grid stays perfectly filled at both sizes (no orphan gaps). --}}
+        <div class="mt-10 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-4 lg:grid-cols-4">
             @php
                 $teaserImages = [
                     ['label' => 'Kendwa Sandbank', 'src' => \App\Models\Setting::get('hero_image_1', 'tours/safari-blue.jpg')],
@@ -298,7 +380,7 @@
                 ];
             @endphp
             @foreach ($teaserImages as $i => $img)
-                <div data-reveal class="zw-media-zoom overflow-hidden rounded-2xl {{ $i === 0 ? 'col-span-2 row-span-2' : '' }}">
+                <div data-reveal style="transition-delay:{{ min($i, 4) * 0.06 }}s;" class="zw-media-zoom overflow-hidden rounded-xl sm:rounded-2xl {{ $i === 0 ? 'col-span-2 row-span-2' : '' }}">
                     <img src="{{ asset('storage/'.$img['src']) }}" alt="{{ $img['label'] }}" loading="lazy" class="aspect-square size-full object-cover">
                 </div>
             @endforeach
@@ -307,14 +389,14 @@
 </section>
 
 {{-- ============ TESTIMONIALS ============ --}}
-<section class="py-24 sm:py-32" style="background-color:var(--zanzibar-sand);">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+<section class="zw-sec" style="background-color:var(--zanzibar-sand);">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div class="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end sm:gap-6">
             <div>
-                <span class="zw-eyebrow inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Echte Gäste &middot; Echte Erlebnisse</span>
-                <h2 class="mt-6 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Was unsere Gäste <em class="not-italic" style="font-style:italic; color:var(--zanzibar-primary);">berichten</em></h2>
+                <span class="zw-eyebrow inline-block text-xs font-semibold uppercase tracking-widest sm:text-sm" style="color:var(--zanzibar-primary);">Echte Gäste &middot; Echte Erlebnisse</span>
+                <h2 class="zw-h2 mt-6 font-heading font-semibold" style="color:var(--zanzibar-accent);">Was unsere Gäste <em class="not-italic" style="font-style:italic; color:var(--zanzibar-primary);">berichten</em></h2>
             </div>
-            <div class="text-left sm:text-right">
+            <div class="shrink-0 text-left sm:text-right">
                 <div class="flex items-center gap-2 sm:justify-end">
                     <x-star-rating rating="4.9" size="size-4" />
                     <span class="font-heading text-2xl font-bold" style="color:var(--zanzibar-accent);">4,9/5</span>
@@ -323,7 +405,7 @@
             </div>
         </div>
 
-        <div class="mt-14 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-10 grid grid-cols-1 gap-6 sm:mt-14 sm:grid-cols-2 lg:grid-cols-3">
             @php
                 $testimonials = [
                     ['name' => 'Sabine & Markus', 'origin' => 'Österreich', 'quote' => 'Harry hat uns Sansibar auf Deutsch so nahegebracht, wie es kein Reiseführer könnte. Safari Blue war der Höhepunkt unserer Flitterwochen.', 'rating' => 5, 'tour' => 'Safari Blue & Nord-Sansibar Kombireise'],
@@ -332,18 +414,18 @@
                 ];
             @endphp
             @foreach ($testimonials as $i => $t)
-                <figure data-reveal style="transition-delay:{{ $i * 0.08 }}s;" class="zw-card-lift relative flex h-full flex-col gap-4 rounded-2xl bg-white p-8 shadow-[0_2px_20px_rgba(0,0,0,0.05)]">
+                <figure data-reveal style="transition-delay:{{ $i * 0.08 }}s;" class="zw-card-lift relative flex h-full flex-col gap-4 rounded-2xl bg-white p-6 shadow-[0_2px_20px_rgba(0,0,0,0.05)] sm:p-8">
                     <span class="font-heading pointer-events-none absolute right-6 top-4 text-7xl font-bold leading-none opacity-15" style="color:var(--zanzibar-secondary);">&rdquo;</span>
                     <x-star-rating :rating="$t['rating']" size="size-3.5" />
                     <blockquote class="flex-1 text-balance text-sm italic leading-relaxed text-[#0F172A]/70">&bdquo;{{ $t['quote'] }}&ldquo;</blockquote>
                     <p class="text-[11px] font-semibold uppercase tracking-wide" style="color:var(--zanzibar-primary);">{{ $t['tour'] }}</p>
                     <figcaption class="flex items-center gap-3 border-t border-black/10 pt-4">
                         <span class="flex size-11 shrink-0 items-center justify-center rounded-full font-heading text-lg font-bold text-white" style="background-color:var(--zanzibar-primary);">{{ mb_strtoupper(mb_substr($t['name'], 0, 1)) }}</span>
-                        <span class="flex-1">
-                            <p class="font-heading font-bold leading-none" style="color:var(--zanzibar-accent);">{{ $t['name'] }}</p>
+                        <span class="min-w-0 flex-1">
+                            <p class="font-heading truncate font-bold leading-none" style="color:var(--zanzibar-accent);">{{ $t['name'] }}</p>
                             <p class="mt-1 text-xs text-[#0F172A]/50">{{ $t['origin'] }}</p>
                         </span>
-                        <span class="rounded-full px-2.5 py-1 text-[10px] font-bold" style="background-color:{{ $i % 2 === 0 ? '#f8f9fa' : '#f8f9fa' }}; color:{{ $i % 2 === 0 ? '#4285f4' : '#00a680' }}; border:1px solid #e8e8e8;">{{ $i % 2 === 0 ? 'Google' : 'TripAdvisor' }}</span>
+                        <span class="shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold" style="background-color:#f8f9fa; border-color:#e8e8e8; color:{{ $i % 2 === 0 ? '#4285f4' : '#00a680' }};">{{ $i % 2 === 0 ? 'Google' : 'TripAdvisor' }}</span>
                     </figcaption>
                 </figure>
             @endforeach
@@ -353,20 +435,20 @@
 
 {{-- ============ COUNTERS ============ --}}
 <section class="border-y border-black/[.06] bg-white">
-    <div class="mx-auto grid max-w-7xl grid-cols-2 lg:grid-cols-4">
-        @php
-            $counters = [
-                ['icon' => 'M9 20l-5.447-2.724A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7', 'value' => '25+', 'label' => 'Sansibar Touren'],
-                ['icon' => 'M9 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 2c-3 0-6 1.5-6 4v2h12v-2c0-2.5-3-4-6-4Zm7-6.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm0 1.5c-1 0-2.2.3-3.1.9 1.3.9 2.1 2.2 2.1 3.6v2h5v-2c0-2.2-2-4.5-4-4.5Z', 'value' => '4.800+', 'label' => 'Zufriedene Gäste'],
-                ['icon' => 'M12 8v4l3 2M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z', 'value' => '12+', 'label' => 'Jahre Erfahrung'],
-                ['icon' => 'M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'value' => '20+', 'label' => 'Herkunftsländer'],
-            ];
-        @endphp
+    @php
+        $counters = [
+            ['icon' => 'M9 20l-5.447-2.724A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7', 'value' => '25+', 'label' => 'Sansibar Touren'],
+            ['icon' => 'M9 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 2c-3 0-6 1.5-6 4v2h12v-2c0-2.5-3-4-6-4Zm7-6.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm0 1.5c-1 0-2.2.3-3.1.9 1.3.9 2.1 2.2 2.1 3.6v2h5v-2c0-2.2-2-4.5-4-4.5Z', 'value' => '4.800+', 'label' => 'Zufriedene Gäste'],
+            ['icon' => 'M12 8v4l3 2M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z', 'value' => '12+', 'label' => 'Jahre Erfahrung'],
+            ['icon' => 'M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'value' => '20+', 'label' => 'Herkunftsländer'],
+        ];
+    @endphp
+    <div class="zw-counters mx-auto max-w-7xl">
         @foreach ($counters as $i => $c)
-            <div data-reveal style="transition-delay:{{ $i * 0.06 }}s;" class="border-b border-black/[.06] px-6 py-12 text-center transition-colors hover:bg-[color:var(--zanzibar-sand)]/40 lg:border-b-0 lg:border-r lg:last:border-r-0 {{ $i % 2 === 0 ? 'border-r' : '' }}">
-                <svg class="mx-auto size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--zanzibar-secondary);"><path d="{{ $c['icon'] }}"/></svg>
-                <div class="font-heading mt-3 text-5xl font-bold" style="color:var(--zanzibar-primary);">{{ $c['value'] }}</div>
-                <p class="mt-2 text-xs font-semibold uppercase tracking-widest text-[#0F172A]/45">{{ $c['label'] }}</p>
+            <div data-reveal style="transition-delay:{{ $i * 0.06 }}s;" class="zw-counter">
+                <svg class="mx-auto size-6 sm:size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--zanzibar-secondary);"><path d="{{ $c['icon'] }}"/></svg>
+                <div class="zw-counter-value font-heading mt-3 font-bold" style="color:var(--zanzibar-primary);">{{ $c['value'] }}</div>
+                <p class="mt-2 text-[10px] font-semibold uppercase tracking-widest text-[#0F172A]/45 sm:text-xs">{{ $c['label'] }}</p>
             </div>
         @endforeach
     </div>
@@ -374,19 +456,19 @@
 
 {{-- ============ LATEST BLOG ============ --}}
 @if ($latestPosts->isNotEmpty())
-<section class="py-24 sm:py-32" style="background-color:var(--zanzibar-bg);">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-end">
+<section class="zw-sec" style="background-color:var(--zanzibar-bg);">
+    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
+        <div class="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end sm:gap-6">
             <div>
-                <span class="zw-eyebrow inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Vom Blog</span>
-                <h2 class="mt-6 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Reisetipps &amp; Insider-Wissen</h2>
+                <span class="zw-eyebrow inline-block text-xs font-semibold uppercase tracking-widest sm:text-sm" style="color:var(--zanzibar-primary);">Vom Blog</span>
+                <h2 class="zw-h2 mt-6 font-heading font-semibold" style="color:var(--zanzibar-accent);">Reisetipps &amp; Insider-Wissen</h2>
             </div>
-            <a href="{{ route('blog.index') }}" class="zw-link-sweep inline-flex items-center gap-1 text-sm font-semibold" style="color:var(--zanzibar-primary);">Alle Artikel &rarr;</a>
+            <a href="{{ route('blog.index') }}" class="zw-link-sweep inline-flex shrink-0 items-center gap-1 text-sm font-semibold" style="color:var(--zanzibar-primary);">Alle Artikel &rarr;</a>
         </div>
 
-        <div class="mt-12 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="mt-10 grid grid-cols-1 gap-6 sm:mt-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
             @foreach ($latestPosts as $post)
-                <x-blog-card :post="$post" />
+                <div data-reveal style="transition-delay:{{ min($loop->index, 2) * 0.07 }}s;"><x-blog-card :post="$post" /></div>
             @endforeach
         </div>
     </div>
@@ -394,11 +476,11 @@
 @endif
 
 {{-- ============ FAQ ============ --}}
-<section id="faq" class="scroll-mt-24 bg-white py-24 sm:py-32">
-    <div class="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
+<section id="faq" class="zw-sec scroll-mt-24 bg-white">
+    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8">
         <div class="text-center">
-            <span class="zw-eyebrow mx-auto inline-block text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Häufige Fragen</span>
-            <h2 class="mt-6 font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">Gut zu wissen</h2>
+            <span class="zw-eyebrow mx-auto inline-block text-xs font-semibold uppercase tracking-widest sm:text-sm" style="color:var(--zanzibar-primary);">Häufige Fragen</span>
+            <h2 class="zw-h2 mt-6 font-heading font-semibold" style="color:var(--zanzibar-accent);">Gut zu wissen</h2>
         </div>
 
         <x-faq-accordion :faqs="[
@@ -412,12 +494,12 @@
 
 {{-- ============ CTA DOUBLE BLOCK (flush split images) ============ --}}
 <div class="grid grid-cols-1 lg:grid-cols-2">
-    <div data-reveal="left" class="group relative flex h-[360px] flex-col items-center justify-center overflow-hidden px-10 text-center lg:h-[420px]">
-        <img src="{{ asset('storage/'.\App\Models\Setting::get('cta_image', 'tours/jozani.jpg')) }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105">
+    <div data-reveal="left" class="zw-cta-block group">
+        <img src="{{ asset('storage/'.\App\Models\Setting::get('cta_image', 'tours/jozani.jpg')) }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover">
         <div class="absolute inset-0" style="background:linear-gradient(135deg, color-mix(in srgb, var(--zanzibar-primary) 88%, transparent), rgba(26,26,26,.6));"></div>
         <div class="relative z-10 text-white">
             <span class="text-[10px] font-bold uppercase tracking-[0.3em]" style="color:var(--zanzibar-secondary);">Maßgeschneidert</span>
-            <h2 class="mt-3 font-heading text-3xl font-bold leading-tight sm:text-4xl">Planen Sie Ihre<br><em class="not-italic" style="font-style:italic; color:var(--zanzibar-secondary);">individuelle Tour</em></h2>
+            <h2 class="zw-h3 mt-3 font-heading font-bold">Planen Sie Ihre<br><em class="not-italic" style="font-style:italic; color:var(--zanzibar-secondary);">individuelle Tour</em></h2>
             <p class="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-white/75">Kein Standardprogramm. Wir gestalten Ihre Sansibar-Reise nach Ihren Wünschen &ndash; unverbindlich und kostenlos.</p>
             <a href="{{ route('contact') }}" class="zw-btn mt-7 inline-flex h-11 items-center justify-center gap-2 rounded-full px-7 text-xs font-bold uppercase tracking-widest" style="background-color:var(--zanzibar-secondary); color:var(--zanzibar-accent);">
                 Kostenlose Anfrage
@@ -425,12 +507,12 @@
         </div>
     </div>
 
-    <div data-reveal="right" class="group relative flex h-[360px] flex-col items-center justify-center overflow-hidden px-10 text-center lg:h-[420px]">
-        <img src="{{ asset('storage/'.\App\Models\Setting::get('hero_image_3', 'tours/nord-sansibar.jpg')) }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover transition-transform duration-700 group-hover:scale-105">
+    <div data-reveal="right" class="zw-cta-block group">
+        <img src="{{ asset('storage/'.\App\Models\Setting::get('hero_image_3', 'tours/nord-sansibar.jpg')) }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover">
         <div class="absolute inset-0" style="background:linear-gradient(135deg, rgba(26,26,26,.82), color-mix(in srgb, var(--zanzibar-primary) 55%, transparent));"></div>
         <div class="relative z-10 text-white">
             <span class="text-[10px] font-bold uppercase tracking-[0.3em]" style="color:var(--zanzibar-secondary);">Direkt sprechen</span>
-            <h2 class="mt-3 font-heading text-3xl font-bold leading-tight sm:text-4xl">Sprechen Sie mit<br><em class="not-italic" style="font-style:italic; color:var(--zanzibar-secondary);">Ihrem Guide</em></h2>
+            <h2 class="zw-h3 mt-3 font-heading font-bold">Sprechen Sie mit<br><em class="not-italic" style="font-style:italic; color:var(--zanzibar-secondary);">Ihrem Guide</em></h2>
             <p class="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-white/75">Harry und sein Team stehen Ihnen persönlich per WhatsApp, E-Mail oder Telefon zur Verfügung.</p>
             <a href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}" target="_blank" rel="noopener noreferrer" class="zw-btn mt-7 inline-flex h-11 items-center justify-center gap-2 rounded-full px-7 text-xs font-bold uppercase tracking-widest text-white" style="background-color:#25D366;">
                 <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>
