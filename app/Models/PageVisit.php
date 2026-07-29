@@ -43,7 +43,51 @@ class PageVisit extends Model
         return $query->where('created_at', '>=', now()->subDays($days));
     }
 
+    public function scopeToday(Builder $query): Builder
+    {
+        return $query->whereDate('created_at', today());
+    }
+
+    public function scopeThisWeek(Builder $query): Builder
+    {
+        return $query->where('created_at', '>=', now()->startOfWeek());
+    }
+
+    public function scopeThisMonth(Builder $query): Builder
+    {
+        return $query->where('created_at', '>=', now()->startOfMonth());
+    }
+
+    public function scopeThisYear(Builder $query): Builder
+    {
+        return $query->where('created_at', '>=', now()->startOfYear());
+    }
+
     // ── Static analytics helpers ─────────────────────────────────────────
+
+    /**
+     * Today / week / month / year visit totals (real traffic only) plus
+     * unique-visitor counts for each period, for the dashboard's headline
+     * stat cards. Distinct from stats(), which returns rolling-window
+     * totals used by the Analytics page - kept separate so nothing there
+     * breaks.
+     */
+    public static function periodStats(): array
+    {
+        $base = static::real();
+
+        return [
+            'today' => (clone $base)->today()->count(),
+            'today_unique' => (clone $base)->today()->where('is_unique', true)->count(),
+            'week' => (clone $base)->thisWeek()->count(),
+            'week_unique' => (clone $base)->thisWeek()->where('is_unique', true)->count(),
+            'month' => (clone $base)->thisMonth()->count(),
+            'month_unique' => (clone $base)->thisMonth()->where('is_unique', true)->count(),
+            'year' => (clone $base)->thisYear()->count(),
+            'year_unique' => (clone $base)->thisYear()->where('is_unique', true)->count(),
+            'total' => (clone $base)->count(),
+        ];
+    }
 
     /**
      * Headline totals for the last $days days: overall visits, unique
@@ -62,9 +106,15 @@ class PageVisit extends Model
         ];
     }
 
-    public static function topPages(int $limit = 10): Collection
+    public static function topPages(int $limit = 10, ?int $days = null): Collection
     {
-        return static::real()
+        $query = static::real();
+
+        if ($days !== null) {
+            $query->lastDays($days);
+        }
+
+        return $query
             ->selectRaw('path, url, COUNT(*) as visits, SUM(CASE WHEN is_unique = 1 THEN 1 ELSE 0 END) as unique_visits')
             ->groupBy('path', 'url')
             ->orderByDesc('visits')

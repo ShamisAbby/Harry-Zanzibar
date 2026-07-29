@@ -31,8 +31,9 @@ class DashboardController extends Controller
             'categories' => TourCategory::count(),
         ];
 
-        $visitorStats = PageVisit::stats();
+        $visitorStats = PageVisit::periodStats();
         $visitTrend = PageVisit::dailyTrend(14);
+        $topPagesQuick = PageVisit::topPages(6, 30);
 
         $recentBookings = Booking::with('tour')->latest()->take(8)->get();
         $recentEnquiries = Enquiry::with('tour')->latest()->take(5)->get();
@@ -56,7 +57,7 @@ class DashboardController extends Controller
             ->get();
 
         return view('admin.dashboard', compact(
-            'stats', 'visitorStats', 'visitTrend', 'recentBookings',
+            'stats', 'visitorStats', 'visitTrend', 'topPagesQuick', 'recentBookings',
             'recentEnquiries', 'recentReviews', 'revenueByMonth', 'topTours'
         ));
     }
