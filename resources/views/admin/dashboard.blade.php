@@ -7,17 +7,17 @@
 <div class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
     @php
         $cards = [
-            ['label' => 'Touren aktiv', 'value' => $stats['active_tours'].' / '.$stats['total_tours'], 'icon' => 'fa-umbrella-beach', 'color' => 'text-[var(--zanzibar-primary)]'],
-            ['label' => 'Buchungen gesamt', 'value' => $stats['total_bookings'], 'icon' => 'fa-calendar-check', 'color' => 'text-blue-600'],
-            ['label' => 'Offene Buchungen', 'value' => $stats['pending_bookings'], 'icon' => 'fa-hourglass-half', 'color' => 'text-amber-600'],
-            ['label' => 'Offene Anfragen', 'value' => $stats['pending_enquiries'], 'icon' => 'fa-envelope-open-text', 'color' => 'text-amber-600'],
-            ['label' => 'Ungelesene Nachrichten', 'value' => $stats['unread_messages'], 'icon' => 'fa-envelope', 'color' => 'text-red-600'],
+            ['label' => 'Touren aktiv', 'value' => $stats['active_tours'].' / '.$stats['total_tours'], 'icon' => 'fa-umbrella-beach', 'color' => 'text-[var(--zanzibar-secondary)]', 'border' => 'border-[var(--zanzibar-secondary)]'],
+            ['label' => 'Buchungen gesamt', 'value' => $stats['total_bookings'], 'icon' => 'fa-calendar-check', 'color' => 'text-[var(--zanzibar-primary)]', 'border' => 'border-[var(--zanzibar-primary)]'],
+            ['label' => 'Offene Buchungen', 'value' => $stats['pending_bookings'], 'icon' => 'fa-hourglass-half', 'color' => 'text-blue-500', 'border' => 'border-blue-500'],
+            ['label' => 'Offene Anfragen', 'value' => $stats['pending_enquiries'], 'icon' => 'fa-envelope-open-text', 'color' => 'text-amber-500', 'border' => 'border-amber-500'],
+            ['label' => 'Ungelesene Nachrichten', 'value' => $stats['unread_messages'], 'icon' => 'fa-envelope', 'color' => 'text-red-500', 'border' => 'border-red-500'],
         ];
     @endphp
     @foreach ($cards as $card)
-        <div class="rounded-xl border-l-4 border-[var(--zanzibar-primary)] bg-white p-4 shadow-sm">
+        <div class="rounded-xl border-l-4 {{ $card['border'] }} bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
             <i class="fa-solid {{ $card['icon'] }} {{ $card['color'] }} mb-2 text-xl"></i>
-            <div class="text-2xl font-bold text-slate-800">{{ $card['value'] }}</div>
+            <div class="font-admin-heading text-2xl font-bold text-slate-800">{{ $card['value'] }}</div>
             <div class="text-xs font-medium text-slate-500">{{ $card['label'] }}</div>
         </div>
     @endforeach
@@ -26,15 +26,15 @@
 <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <div class="rounded-xl bg-white p-4 shadow-sm">
         <div class="text-xs font-medium text-slate-500">Besuche (30 Tage)</div>
-        <div class="text-2xl font-bold text-slate-800">{{ number_format($visitorStats['real_visits']) }}</div>
+        <div class="font-admin-heading text-2xl font-bold text-slate-800">{{ number_format($visitorStats['real_visits']) }}</div>
     </div>
     <div class="rounded-xl bg-white p-4 shadow-sm">
         <div class="text-xs font-medium text-slate-500">Eindeutige Besucher</div>
-        <div class="text-2xl font-bold text-slate-800">{{ number_format($visitorStats['real_unique_visits']) }}</div>
+        <div class="font-admin-heading text-2xl font-bold text-slate-800">{{ number_format($visitorStats['real_unique_visits']) }}</div>
     </div>
     <div class="rounded-xl bg-white p-4 shadow-sm">
         <div class="text-xs font-medium text-slate-500">Bot-Zugriffe</div>
-        <div class="text-2xl font-bold text-slate-800">{{ number_format($visitorStats['bot_visits']) }}</div>
+        <div class="font-admin-heading text-2xl font-bold text-slate-800">{{ number_format($visitorStats['bot_visits']) }}</div>
     </div>
     <div class="rounded-xl bg-white p-4 shadow-sm">
         <div class="text-xs font-medium text-slate-500">Umsatz (bestätigt)</div>
@@ -44,7 +44,7 @@
 
 <div class="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
     <div class="rounded-xl bg-white p-5 shadow-sm">
-        <h2 class="mb-3 text-sm font-bold text-slate-700"><i class="fa-solid fa-calendar-check mr-1 text-[var(--zanzibar-primary)]"></i> Neueste Buchungen</h2>
+        <h2 class="mb-3 text-sm font-bold text-slate-700"><i class="fa-solid fa-calendar-check mr-1 text-[var(--zanzibar-secondary)]"></i> Neueste Buchungen</h2>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead>
@@ -69,7 +69,7 @@
     </div>
 
     <div class="rounded-xl bg-white p-5 shadow-sm">
-        <h2 class="mb-3 text-sm font-bold text-slate-700"><i class="fa-solid fa-envelope-open-text mr-1 text-[var(--zanzibar-primary)]"></i> Neueste Anfragen</h2>
+        <h2 class="mb-3 text-sm font-bold text-slate-700"><i class="fa-solid fa-envelope-open-text mr-1 text-[var(--zanzibar-secondary)]"></i> Neueste Anfragen</h2>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead>

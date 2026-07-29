@@ -5,22 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>@yield('title', 'Dashboard') | {{ \App\Models\Setting::get('site_name', 'Harry Zanzibar') }} Admin</title>
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600,700" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     @vite(['resources/css/app.css'])
 
     {{-- Brand colors sourced server-side from the cached Setting store, exposed
          as CSS custom properties the whole admin panel (and, per the frontend
-         engineer's build, the public site) reads from. Defaults match the
-         seeded turquoise / sand-gold / deep-navy beach palette. --}}
+         engineer's build, the public site) reads from. Matched to the sister
+         site "Safari Mit Harry": deep green / gold / near-black. --}}
     <style>
         :root {
-            --zanzibar-primary: {{ \App\Models\Setting::get('color_primary', '#0E7490') }};
-            --zanzibar-secondary: {{ \App\Models\Setting::get('color_secondary', '#F4B942') }};
-            --zanzibar-accent: {{ \App\Models\Setting::get('color_accent', '#0F172A') }};
+            --zanzibar-primary: {{ \App\Models\Setting::get('color_primary', '#1F4D3A') }};
+            --zanzibar-secondary: {{ \App\Models\Setting::get('color_secondary', '#D4A017') }};
+            --zanzibar-accent: {{ \App\Models\Setting::get('color_accent', '#1A1A1A') }};
         }
+
+        body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
+        .font-admin-heading { font-family: 'Poppins', sans-serif; }
 
         @keyframes toast-in { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
         @keyframes toast-out { from { opacity: 1; } to { opacity: 0; transform: translateX(40px); } }
@@ -30,7 +33,7 @@
 
     @stack('head')
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans antialiased">
+<body class="bg-slate-100 text-slate-800 antialiased">
 
 @php
     $pendingBookings = \App\Models\Booking::where('status', 'pending')->count();
@@ -95,11 +98,11 @@
     {{-- Sidebar --}}
     <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full overflow-y-auto bg-[var(--zanzibar-accent)] transition-transform duration-200 lg:translate-x-0">
         <div class="border-b border-white/10 px-5 py-5">
-            <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-2 text-lg font-bold text-white">
+            <a href="{{ route('admin.dashboard') }}" class="font-admin-heading flex items-center gap-2 text-lg font-bold text-white">
                 <i class="fa-solid fa-water text-[var(--zanzibar-secondary)]"></i>
                 Harry <span class="text-[var(--zanzibar-secondary)]">Zanzibar</span>
             </a>
-            <p class="mt-1 text-[11px] uppercase tracking-wider text-white/40">Admin CMS</p>
+            <p class="mt-1 text-[11px] uppercase tracking-wider text-white/40">Content Management System</p>
         </div>
 
         <nav class="px-2 py-4">
@@ -109,8 +112,8 @@
                 @endif
                 @foreach ($section['items'] as $item)
                     <a href="{{ route($item['route']) }}"
-                       class="mb-0.5 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition
-                              {{ request()->routeIs($item['pattern']) ? 'bg-[var(--zanzibar-primary)] text-white' : 'text-white/70 hover:bg-white/10 hover:text-white' }}">
+                       class="mb-0.5 flex items-center gap-3 border-l-[3px] px-3 py-2.5 text-sm font-medium transition
+                              {{ request()->routeIs($item['pattern']) ? 'border-[var(--zanzibar-secondary)] bg-[var(--zanzibar-secondary)]/10 text-[var(--zanzibar-secondary)]' : 'border-transparent text-white/65 hover:bg-white/[.06] hover:text-white' }}">
                         <i class="fa-solid {{ $item['icon'] }} w-4 text-center"></i>
                         <span class="flex-1">{{ $item['text'] }}</span>
                         @if (!empty($item['badge']))
@@ -135,7 +138,7 @@
                 <button id="sidebar-toggle" class="text-slate-500 hover:text-slate-800 lg:hidden">
                     <i class="fa-solid fa-bars text-lg"></i>
                 </button>
-                <h1 class="text-lg font-semibold text-slate-800">@yield('page-title', 'Dashboard')</h1>
+                <h1 class="font-admin-heading text-lg font-semibold text-slate-800">@yield('page-title', 'Dashboard')</h1>
             </div>
 
             <div class="flex items-center gap-3">
