@@ -1,12 +1,12 @@
 @extends('layouts.admin')
 
-@section('title', 'Benutzer')
-@section('page-title', 'Benutzer')
+@section('title', 'Users')
+@section('page-title', 'Users')
 
 @section('content')
 <div class="mb-4 flex justify-end">
     <a href="{{ route('admin.users.create') }}" class="rounded-lg bg-[var(--zanzibar-primary)] px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
-        <i class="fa-solid fa-plus mr-1"></i> Neuer Benutzer
+        <i class="fa-solid fa-plus mr-1"></i> New User
     </a>
 </div>
 
@@ -16,9 +16,9 @@
             <tr class="border-b border-slate-100 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
                 <th class="px-4 py-3">Name</th>
                 <th class="px-4 py-3">E-Mail</th>
-                <th class="px-4 py-3">Rollen</th>
+                <th class="px-4 py-3">Roles</th>
                 <th class="px-4 py-3">Status</th>
-                <th class="px-4 py-3 text-right">Aktionen</th>
+                <th class="px-4 py-3 text-right">Actions</th>
             </tr>
         </thead>
         <tbody>
@@ -40,13 +40,13 @@
                     </td>
                     <td class="px-4 py-2">
                         <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $user->is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-500' }}">
-                            {{ $user->is_active ? 'Aktiv' : 'Inaktiv' }}
+                            {{ $user->is_active ? 'Active' : 'Inactive' }}
                         </span>
                     </td>
                     <td class="px-4 py-2 text-right">
                         <a href="{{ route('admin.users.edit', $user) }}" class="mr-2 text-[var(--zanzibar-primary)] hover:underline"><i class="fa-solid fa-pen"></i></a>
                         @if ($user->id !== auth()->id())
-                            <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="inline" onsubmit="return confirm('Diesen Benutzer wirklich löschen?');">
+                            <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="inline" onsubmit="return confirm('Delete this user?');">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="text-red-500 hover:underline"><i class="fa-solid fa-trash"></i></button>
                             </form>
@@ -54,7 +54,7 @@
                     </td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">Keine Benutzer gefunden.</td></tr>
+                <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">No users found.</td></tr>
             @endforelse
         </tbody>
     </table>

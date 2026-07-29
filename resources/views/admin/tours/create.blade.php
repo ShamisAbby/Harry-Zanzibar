@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Neue Tour')
-@section('page-title', 'Neue Tour erstellen')
+@section('title', 'New Tour')
+@section('page-title', 'New Tour erstellen')
 
 @section('content')
 @include('admin.tours._form')

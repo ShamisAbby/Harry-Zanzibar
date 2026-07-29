@@ -22,40 +22,40 @@
 {{-- ── WELCOME BANNER ─────────────────────────────────────────────────── --}}
 <div style="background:linear-gradient(135deg, var(--zanzibar-primary), color-mix(in srgb, var(--zanzibar-primary) 70%, white)); border-radius:14px; padding:24px 32px; margin-bottom:24px; color:white; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
     <div>
-        <h2 class="font-admin-heading" style="font-size:20px; font-weight:700;">Willkommen zurück, {{ auth()->user()->name }}! 👋</h2>
-        <p style="font-size:13px; opacity:.75; margin-top:3px;">{{ now()->translatedFormat('l, d. F Y') }} &mdash; hier ist Ihr {{ \App\Models\Setting::get('site_name', 'Harry Zanzibar') }} Überblick.</p>
+        <h2 class="font-admin-heading" style="font-size:20px; font-weight:700;">Welcome back, {{ auth()->user()->name }}! 👋</h2>
+        <p style="font-size:13px; opacity:.75; margin-top:3px;">{{ now()->locale('en')->translatedFormat('l, j F Y') }} &mdash; here's your {{ \App\Models\Setting::get('site_name', 'Harry Zanzibar') }} overview.</p>
     </div>
     <div style="display:flex; gap:10px; flex-wrap:wrap;">
         <a href="{{ route('admin.analytics') }}" class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10" style="border-color:rgba(255,255,255,.4);">
-            <i class="fa-solid fa-chart-line"></i> Vollständige Analytics
+            <i class="fa-solid fa-chart-line"></i> Full Analytics
         </a>
         <a href="{{ route('admin.tours.create') }}" class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold" style="background-color:var(--zanzibar-secondary); color:var(--zanzibar-accent);">
-            <i class="fa-solid fa-plus"></i> Tour hinzufügen
+            <i class="fa-solid fa-plus"></i> Add Tour
         </a>
     </div>
 </div>
 
 {{-- ── VISITOR STATS (Today / Week / Month / Year) ───────────────────── --}}
 <div style="margin-bottom:8px; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#94a3b8;">
-    <i class="fa-solid fa-eye" style="margin-right:6px; color:var(--zanzibar-secondary);"></i> Besucherstatistik
+    <i class="fa-solid fa-eye" style="margin-right:6px; color:var(--zanzibar-secondary);"></i> Visitor Statistics
 </div>
 <div class="grid grid-cols-2 gap-4 lg:grid-cols-4" style="margin-bottom:24px;">
     @php
         $periodCards = [
-            ['label' => 'HEUTE', 'value' => $visitorStats['today'], 'unique' => $visitorStats['today_unique'], 'color' => '#D4A017'],
-            ['label' => 'WOCHE', 'value' => $visitorStats['week'], 'unique' => $visitorStats['week_unique'], 'color' => '#3b82f6'],
-            ['label' => 'MONAT', 'value' => $visitorStats['month'], 'unique' => $visitorStats['month_unique'], 'color' => '#10b981'],
-            ['label' => 'JAHR', 'value' => $visitorStats['year'], 'unique' => $visitorStats['year_unique'], 'color' => '#8b5cf6'],
+            ['label' => 'TODAY', 'value' => $visitorStats['today'], 'unique' => $visitorStats['today_unique'], 'color' => '#D4A017'],
+            ['label' => 'WEEK', 'value' => $visitorStats['week'], 'unique' => $visitorStats['week_unique'], 'color' => '#3b82f6'],
+            ['label' => 'MONTH', 'value' => $visitorStats['month'], 'unique' => $visitorStats['month_unique'], 'color' => '#10b981'],
+            ['label' => 'YEAR', 'value' => $visitorStats['year'], 'unique' => $visitorStats['year_unique'], 'color' => '#8b5cf6'],
         ];
     @endphp
     @foreach ($periodCards as $card)
         <div class="zw-surface zw-stat-card" style="border-top:3px solid {{ $card['color'] }};">
             <div class="zw-stat-pill" style="background:{{ $card['color'] }}1a; color:{{ $card['color'] }};">{{ $card['label'] }}</div>
             <div class="zw-stat-value font-admin-heading">{{ number_format($card['value']) }}</div>
-            <div class="zw-stat-label">Gesamtbesuche</div>
+            <div class="zw-stat-label">Total Visits</div>
             <div class="zw-stat-foot">
                 <i class="fa-solid fa-user" style="color:{{ $card['color'] }}; font-size:11px;"></i>
-                <span class="zw-stat-sub">{{ number_format($card['unique']) }} eindeutige Besucher</span>
+                <span class="zw-stat-sub">{{ number_format($card['unique']) }} unique visitors</span>
             </div>
         </div>
     @endforeach
@@ -65,8 +65,8 @@
 <div class="zw-adm-2-1">
     <div class="rounded-xl bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-chart-area" style="color:var(--zanzibar-secondary);"></i> Besucher &mdash; Letzte 14 Tage</h3>
-            <a href="{{ route('admin.analytics') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Vollständiger Bericht</a>
+            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-chart-area" style="color:var(--zanzibar-secondary);"></i> Visitors &mdash; Last 14 Days</h3>
+            <a href="{{ route('admin.analytics') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Full Report</a>
         </div>
         <div class="p-6">
             <canvas id="visitTrendChart" height="100"></canvas>
@@ -80,10 +80,10 @@
         <div>
             @php
                 $kpis = [
-                    ['label' => 'Touren gesamt', 'value' => $stats['total_tours'], 'sub' => $stats['active_tours'].' aktiv', 'icon' => 'fa-route', 'color' => '#D4A017'],
-                    ['label' => 'Buchungen gesamt', 'value' => $stats['total_bookings'], 'sub' => $stats['pending_bookings'].' offen', 'icon' => 'fa-calendar-check', 'color' => 'var(--zanzibar-primary)'],
-                    ['label' => 'Umsatz (bezahlt)', 'value' => '€ '.number_format($stats['total_revenue'], 0), 'sub' => 'aus bestätigten Buchungen', 'icon' => 'fa-euro-sign', 'color' => '#3b82f6'],
-                    ['label' => 'Offene Anfragen', 'value' => $stats['pending_enquiries'], 'sub' => $stats['unread_messages'].' ungelesene Nachrichten', 'icon' => 'fa-envelope-open-text', 'color' => '#ef4444'],
+                    ['label' => 'Total Tours', 'value' => $stats['total_tours'], 'sub' => $stats['active_tours'].' active', 'icon' => 'fa-route', 'color' => '#D4A017'],
+                    ['label' => 'Total Bookings', 'value' => $stats['total_bookings'], 'sub' => $stats['pending_bookings'].' pending', 'icon' => 'fa-calendar-check', 'color' => 'var(--zanzibar-primary)'],
+                    ['label' => 'Revenue (paid)', 'value' => '€ '.number_format($stats['total_revenue'], 0), 'sub' => 'from confirmed bookings', 'icon' => 'fa-euro-sign', 'color' => '#3b82f6'],
+                    ['label' => 'Open Enquiries', 'value' => $stats['pending_enquiries'], 'sub' => $stats['unread_messages'].' unread messages', 'icon' => 'fa-envelope-open-text', 'color' => '#ef4444'],
                 ];
             @endphp
             @foreach ($kpis as $kpi)
@@ -106,8 +106,8 @@
 <div class="zw-adm-1-2">
     <div class="rounded-xl bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-fire" style="color:var(--zanzibar-secondary);"></i> Top-Seiten (30 Tage)</h3>
-            <a href="{{ route('admin.analytics') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Alle</a>
+            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-fire" style="color:var(--zanzibar-secondary);"></i> Top Pages (30 days)</h3>
+            <a href="{{ route('admin.analytics') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">All</a>
         </div>
         @php $maxVisits = $topPagesQuick->max('visits') ?: 1; @endphp
         @forelse ($topPagesQuick as $page)
@@ -122,13 +122,13 @@
                 <div class="mt-1 text-[10px] text-slate-400">{{ number_format($page->unique_visits) }} eindeutig</div>
             </div>
         @empty
-            <div class="px-6 py-8 text-center text-sm text-slate-400">Noch keine Besuche.</div>
+            <div class="px-6 py-8 text-center text-sm text-slate-400">No visits yet.</div>
         @endforelse
     </div>
 
     <div class="rounded-xl bg-white shadow-sm">
         <div class="border-b border-slate-100 px-6 py-4">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-chart-bar" style="color:var(--zanzibar-secondary);"></i> Umsatz (letzte 6 Monate)</h3>
+            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-chart-bar" style="color:var(--zanzibar-secondary);"></i> Revenue (last 6 months)</h3>
         </div>
         <div class="p-6">
             <canvas id="revenueChart" height="100"></canvas>
@@ -140,14 +140,14 @@
 <div class="grid grid-cols-1 gap-5 lg:grid-cols-2" style="margin-bottom:20px;">
     <div class="rounded-xl bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-calendar-check" style="color:var(--zanzibar-secondary);"></i> Neueste Buchungen</h3>
-            <a href="{{ route('admin.bookings.index') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Alle ansehen</a>
+            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-calendar-check" style="color:var(--zanzibar-secondary);"></i> Recent Bookings</h3>
+            <a href="{{ route('admin.bookings.index') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">View all</a>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead>
                     <tr class="border-b border-slate-100 text-left text-[11px] uppercase tracking-wide text-slate-400">
-                        <th class="px-6 py-2.5">Referenz</th><th>Kunde</th><th>Tour</th><th>Status</th>
+                        <th class="px-6 py-2.5">Reference</th><th>Customer</th><th>Tour</th><th>Status</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -159,7 +159,7 @@
                             <td>@include('admin.partials.status-badge', ['status' => $booking->status])</td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="py-8 text-center text-slate-400">Noch keine Buchungen.</td></tr>
+                        <tr><td colspan="4" class="py-8 text-center text-slate-400">No bookings yet.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -168,14 +168,14 @@
 
     <div class="rounded-xl bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-envelope-open-text" style="color:var(--zanzibar-secondary);"></i> Neueste Anfragen</h3>
-            <a href="{{ route('admin.enquiries.index') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Alle ansehen</a>
+            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-envelope-open-text" style="color:var(--zanzibar-secondary);"></i> Recent Enquiries</h3>
+            <a href="{{ route('admin.enquiries.index') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">View all</a>
         </div>
         <div class="overflow-x-auto">
             <table class="w-full text-sm">
                 <thead>
                     <tr class="border-b border-slate-100 text-left text-[11px] uppercase tracking-wide text-slate-400">
-                        <th class="px-6 py-2.5">Referenz</th><th>Kunde</th><th>Tour</th><th>Status</th>
+                        <th class="px-6 py-2.5">Reference</th><th>Customer</th><th>Tour</th><th>Status</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -187,7 +187,7 @@
                             <td>@include('admin.partials.status-badge', ['status' => $enquiry->status])</td>
                         </tr>
                     @empty
-                        <tr><td colspan="4" class="py-8 text-center text-slate-400">Noch keine Anfragen.</td></tr>
+                        <tr><td colspan="4" class="py-8 text-center text-slate-400">No enquiries yet.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -199,8 +199,8 @@
 <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
     <div class="rounded-xl bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-star" style="color:var(--zanzibar-secondary);"></i> Wartende Bewertungen</h3>
-            <a href="{{ route('admin.reviews.index') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Alle ansehen</a>
+            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-star" style="color:var(--zanzibar-secondary);"></i> Pending Reviews</h3>
+            <a href="{{ route('admin.reviews.index') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">View all</a>
         </div>
         @forelse ($recentReviews as $review)
             <div class="border-b border-slate-100 px-6 py-3.5 last:border-b-0">
@@ -212,25 +212,25 @@
                 <div class="flex gap-2">
                     <form action="{{ route('admin.reviews.approve', $review) }}" method="POST" class="inline">
                         @csrf
-                        <button type="submit" class="rounded-md px-3 py-1 text-xs font-semibold text-white" style="background-color:var(--zanzibar-primary);">Genehmigen</button>
+                        <button type="submit" class="rounded-md px-3 py-1 text-xs font-semibold text-white" style="background-color:var(--zanzibar-primary);">Approve</button>
                     </form>
                     <form action="{{ route('admin.reviews.destroy', $review) }}" method="POST" class="inline">
                         @csrf @method('DELETE')
-                        <button type="submit" onclick="return confirm('Wirklich löschen?')" class="rounded-md bg-red-500 px-3 py-1 text-xs font-semibold text-white hover:bg-red-600">Löschen</button>
+                        <button type="submit" onclick="return confirm('Delete this?')" class="rounded-md bg-red-500 px-3 py-1 text-xs font-semibold text-white hover:bg-red-600">Delete</button>
                     </form>
                 </div>
             </div>
         @empty
             <div class="px-6 py-10 text-center text-sm text-slate-400">
                 <i class="fa-solid fa-circle-check mb-2 block text-2xl text-emerald-500"></i>
-                Alle Bewertungen genehmigt!
+                All reviews approved!
             </div>
         @endforelse
     </div>
 
     <div class="rounded-xl bg-white shadow-sm">
         <div class="border-b border-slate-100 px-6 py-4">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-trophy" style="color:var(--zanzibar-secondary);"></i> Top-Touren nach Buchungen</h3>
+            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-trophy" style="color:var(--zanzibar-secondary);"></i> Top Tours by Bookings</h3>
         </div>
         <table class="w-full text-sm">
             <tbody>
@@ -240,7 +240,7 @@
                         <td class="px-6 py-2.5 text-right font-semibold">{{ $tour->bookings_count }}</td>
                     </tr>
                 @empty
-                    <tr><td class="py-8 text-center text-slate-400">Keine Daten.</td></tr>
+                    <tr><td class="py-8 text-center text-slate-400">No data.</td></tr>
                 @endforelse
             </tbody>
         </table>
@@ -266,10 +266,10 @@ const trendLabels = trendData.map(d => {
 const visitChart = new Chart(document.getElementById('visitTrendChart'), {
     type: 'line',
     data: {
-        labels: trendLabels.length ? trendLabels : ['Keine Daten'],
+        labels: trendLabels.length ? trendLabels : ['No data'],
         datasets: [
             {
-                label: 'Gesamtbesuche',
+                label: 'Total Visits',
                 data: trendData.map(d => parseInt(d.visits) || 0),
                 borderColor: '#D4A017',
                 backgroundColor: 'rgba(212,160,23,0.08)',
@@ -281,7 +281,7 @@ const visitChart = new Chart(document.getElementById('visitTrendChart'), {
                 pointBorderWidth: 2,
             },
             {
-                label: 'Eindeutige Besucher',
+                label: 'Unique Visitors',
                 data: trendData.map(d => parseInt(d.unique_visits) || 0),
                 borderColor: '#1F4D3A',
                 backgroundColor: 'rgba(31,77,58,0.05)',
@@ -316,9 +316,9 @@ const rLabels = revenueData.map(d => {
 const revChart = new Chart(document.getElementById('revenueChart'), {
     type: 'bar',
     data: {
-        labels: rLabels.length ? rLabels : ['Keine Daten'],
+        labels: rLabels.length ? rLabels : ['No data'],
         datasets: [{
-            label: 'Umsatz (EUR)',
+            label: 'Revenue (EUR)',
             data: revenueData.map(d => parseFloat(d.revenue) || 0),
             backgroundColor: 'rgba(31,77,58,0.85)',
             borderColor: '#1F4D3A',

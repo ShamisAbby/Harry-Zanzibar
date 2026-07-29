@@ -1,6 +1,6 @@
 @extends('layouts.admin')
-@section('title', 'Blog-Kategorie bearbeiten')
-@section('page-title', 'Blog-Kategorie bearbeiten: '.$category->name)
+@section('title', 'Edit Blog Category')
+@section('page-title', 'Edit Blog Category: '.$category->name)
 @section('content')
 @include('admin.blog-categories._form')
 @endsection

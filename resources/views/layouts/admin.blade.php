@@ -1,5 +1,8 @@
+{{-- The admin panel is English-only; the public site stays German. Carbon
+     dates below use ->locale('en') explicitly rather than switching the
+     global APP_LOCALE, which the frontend still needs set to 'de'. --}}
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -204,45 +207,45 @@
             ],
         ],
         [
-            'label' => 'Touren',
+            'label' => 'Tours',
             'items' => [
-                ['route' => 'admin.tours.index', 'pattern' => 'admin.tours.*', 'icon' => 'fa-umbrella-beach', 'text' => 'Touren'],
-                ['route' => 'admin.categories.index', 'pattern' => 'admin.categories.*', 'icon' => 'fa-tags', 'text' => 'Kategorien'],
+                ['route' => 'admin.tours.index', 'pattern' => 'admin.tours.*', 'icon' => 'fa-umbrella-beach', 'text' => 'Tours'],
+                ['route' => 'admin.categories.index', 'pattern' => 'admin.categories.*', 'icon' => 'fa-tags', 'text' => 'Categories'],
             ],
         ],
         [
-            'label' => 'Buchungen & Kontakt',
+            'label' => 'Bookings & Contact',
             'items' => [
-                ['route' => 'admin.bookings.index', 'pattern' => 'admin.bookings.*', 'icon' => 'fa-calendar-check', 'text' => 'Buchungen', 'badge' => $pendingBookings],
-                ['route' => 'admin.enquiries.index', 'pattern' => 'admin.enquiries.*', 'icon' => 'fa-envelope-open-text', 'text' => 'Anfragen', 'badge' => $pendingEnquiries],
-                ['route' => 'admin.reviews.index', 'pattern' => 'admin.reviews.*', 'icon' => 'fa-star', 'text' => 'Bewertungen', 'badge' => $pendingReviews],
+                ['route' => 'admin.bookings.index', 'pattern' => 'admin.bookings.*', 'icon' => 'fa-calendar-check', 'text' => 'Bookings', 'badge' => $pendingBookings],
+                ['route' => 'admin.enquiries.index', 'pattern' => 'admin.enquiries.*', 'icon' => 'fa-envelope-open-text', 'text' => 'Enquiries', 'badge' => $pendingEnquiries],
+                ['route' => 'admin.reviews.index', 'pattern' => 'admin.reviews.*', 'icon' => 'fa-star', 'text' => 'Reviews', 'badge' => $pendingReviews],
             ],
         ],
         [
             'label' => 'Blog',
             'items' => [
-                ['route' => 'admin.blog.index', 'pattern' => 'admin.blog.*', 'icon' => 'fa-newspaper', 'text' => 'Blogartikel'],
-                ['route' => 'admin.blog-categories.index', 'pattern' => 'admin.blog-categories.*', 'icon' => 'fa-folder-tree', 'text' => 'Blog-Kategorien'],
+                ['route' => 'admin.blog.index', 'pattern' => 'admin.blog.*', 'icon' => 'fa-newspaper', 'text' => 'Blog Posts'],
+                ['route' => 'admin.blog-categories.index', 'pattern' => 'admin.blog-categories.*', 'icon' => 'fa-folder-tree', 'text' => 'Blog Categories'],
             ],
         ],
         [
-            'label' => 'Website-Inhalte',
+            'label' => 'Site Content',
             'items' => [
-                ['route' => 'admin.hero-slides.index', 'pattern' => 'admin.hero-slides.*', 'icon' => 'fa-sliders', 'text' => 'Hero-Slider'],
-                ['route' => 'admin.content.home', 'pattern' => 'admin.content.home*', 'icon' => 'fa-house', 'text' => 'Startseite'],
-                ['route' => 'admin.content.about', 'pattern' => 'admin.content.about*', 'icon' => 'fa-circle-info', 'text' => 'Über uns'],
-                ['route' => 'admin.content.images', 'pattern' => 'admin.content.images*', 'icon' => 'fa-images', 'text' => 'Bilder'],
-                ['route' => 'admin.content.colors', 'pattern' => 'admin.content.colors*', 'icon' => 'fa-palette', 'text' => 'Farben'],
-                ['route' => 'admin.media.index', 'pattern' => 'admin.media.*', 'icon' => 'fa-photo-film', 'text' => 'Mediathek'],
+                ['route' => 'admin.hero-slides.index', 'pattern' => 'admin.hero-slides.*', 'icon' => 'fa-sliders', 'text' => 'Hero Slider'],
+                ['route' => 'admin.content.home', 'pattern' => 'admin.content.home*', 'icon' => 'fa-house', 'text' => 'Home Page'],
+                ['route' => 'admin.content.about', 'pattern' => 'admin.content.about*', 'icon' => 'fa-circle-info', 'text' => 'About Page'],
+                ['route' => 'admin.content.images', 'pattern' => 'admin.content.images*', 'icon' => 'fa-images', 'text' => 'Images'],
+                ['route' => 'admin.content.colors', 'pattern' => 'admin.content.colors*', 'icon' => 'fa-palette', 'text' => 'Colors'],
+                ['route' => 'admin.media.index', 'pattern' => 'admin.media.*', 'icon' => 'fa-photo-film', 'text' => 'Media Library'],
             ],
         ],
         [
-            'label' => 'Verwaltung',
+            'label' => 'Administration',
             'items' => [
                 ['route' => 'admin.newsletter.index', 'pattern' => 'admin.newsletter.*', 'icon' => 'fa-paper-plane', 'text' => 'Newsletter'],
-                ['route' => 'admin.messages.index', 'pattern' => 'admin.messages.*', 'icon' => 'fa-envelope', 'text' => 'Nachrichten', 'badge' => $unreadMessages],
-                ['route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'icon' => 'fa-users', 'text' => 'Benutzer'],
-                ['route' => 'admin.settings.index', 'pattern' => 'admin.settings.*', 'icon' => 'fa-gear', 'text' => 'Einstellungen'],
+                ['route' => 'admin.messages.index', 'pattern' => 'admin.messages.*', 'icon' => 'fa-envelope', 'text' => 'Messages', 'badge' => $unreadMessages],
+                ['route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'icon' => 'fa-users', 'text' => 'Users'],
+                ['route' => 'admin.settings.index', 'pattern' => 'admin.settings.*', 'icon' => 'fa-gear', 'text' => 'Settings'],
             ],
         ],
     ];
@@ -279,7 +282,7 @@
 
             <div class="mt-4 border-t border-white/10 px-3 pt-4">
                 <a href="{{ route('home') }}" target="_blank" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white">
-                    <i class="fa-solid fa-arrow-up-right-from-square w-4 text-center"></i> Website ansehen
+                    <i class="fa-solid fa-arrow-up-right-from-square w-4 text-center"></i> View Website
                 </a>
             </div>
         </nav>
@@ -299,11 +302,11 @@
                 <a href="{{ route('home') }}" target="_blank" rel="noopener"
                    class="hidden items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-[var(--zanzibar-primary)] hover:text-[var(--zanzibar-primary)] sm:flex">
                     <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-                    <span class="hidden sm:inline">Website ansehen</span>
+                    <span class="hidden sm:inline">View Website</span>
                 </a>
 
                 {{-- Theme toggle --}}
-                <button type="button" id="zw-theme-toggle" class="zw-icon-btn" aria-label="Design wechseln" title="Hell / Dunkel umschalten">
+                <button type="button" id="zw-theme-toggle" class="zw-icon-btn" aria-label="Switch theme" title="Toggle light / dark">
                     <i class="fa-solid fa-moon zw-theme-moon"></i>
                     <i class="fa-solid fa-sun zw-theme-sun"></i>
                 </button>
@@ -311,25 +314,25 @@
                 {{-- Notification bell --}}
                 @php
                     $notifItems = array_values(array_filter([
-                        $pendingBookings ? ['label' => 'Offene Buchungen', 'sub' => 'Warten auf Bestätigung', 'count' => $pendingBookings, 'icon' => 'fa-calendar-check', 'color' => '#3b82f6', 'route' => route('admin.bookings.index')] : null,
-                        $pendingEnquiries ? ['label' => 'Offene Anfragen', 'sub' => 'Noch nicht bearbeitet', 'count' => $pendingEnquiries, 'icon' => 'fa-envelope-open-text', 'color' => '#D4A017', 'route' => route('admin.enquiries.index')] : null,
-                        $unreadMessages ? ['label' => 'Ungelesene Nachrichten', 'sub' => 'Aus dem Kontaktformular', 'count' => $unreadMessages, 'icon' => 'fa-envelope', 'color' => '#ef4444', 'route' => route('admin.messages.index')] : null,
-                        $pendingReviews ? ['label' => 'Wartende Bewertungen', 'sub' => 'Freigabe erforderlich', 'count' => $pendingReviews, 'icon' => 'fa-star', 'color' => '#10b981', 'route' => route('admin.reviews.index')] : null,
+                        $pendingBookings ? ['label' => 'Pending Bookings', 'sub' => 'Awaiting confirmation', 'count' => $pendingBookings, 'icon' => 'fa-calendar-check', 'color' => '#3b82f6', 'route' => route('admin.bookings.index')] : null,
+                        $pendingEnquiries ? ['label' => 'Open Enquiries', 'sub' => 'Not yet handled', 'count' => $pendingEnquiries, 'icon' => 'fa-envelope-open-text', 'color' => '#D4A017', 'route' => route('admin.enquiries.index')] : null,
+                        $unreadMessages ? ['label' => 'Unread Messages', 'sub' => 'From the contact form', 'count' => $unreadMessages, 'icon' => 'fa-envelope', 'color' => '#ef4444', 'route' => route('admin.messages.index')] : null,
+                        $pendingReviews ? ['label' => 'Pending Reviews', 'sub' => 'Awaiting approval', 'count' => $pendingReviews, 'icon' => 'fa-star', 'color' => '#10b981', 'route' => route('admin.reviews.index')] : null,
                     ]));
                     $notifTotal = $pendingBookings + $pendingEnquiries + $unreadMessages + $pendingReviews;
                 @endphp
                 <div class="relative" id="zw-notif">
                     <button type="button" id="zw-notif-trigger"
                             class="zw-icon-btn {{ $notifTotal > 0 ? 'zw-bell-has-new' : '' }}"
-                            aria-label="Benachrichtigungen ({{ $notifTotal }})" aria-expanded="false" aria-haspopup="true">
+                            aria-label="Notifications ({{ $notifTotal }})" aria-expanded="false" aria-haspopup="true">
                         <i class="fa-solid fa-bell"></i>
                         <span class="zw-bell-badge {{ $notifTotal === 0 ? 'is-empty' : '' }}">{{ $notifTotal > 99 ? '99+' : $notifTotal }}</span>
                     </button>
 
-                    <div id="zw-notif-dropdown" class="zw-dropdown" hidden role="menu" aria-label="Benachrichtigungen">
+                    <div id="zw-notif-dropdown" class="zw-dropdown" hidden role="menu" aria-label="Notifications">
                         <div class="zw-dd-head">
-                            <span>Benachrichtigungen</span>
-                            <span class="text-xs font-normal text-slate-400">{{ $notifTotal }} offen</span>
+                            <span>Notifications</span>
+                            <span class="text-xs font-normal text-slate-400">{{ $notifTotal }} pending</span>
                         </div>
                         @forelse ($notifItems as $n)
                             <a href="{{ $n['route'] }}" class="zw-dd-item" role="menuitem">
@@ -345,7 +348,7 @@
                         @empty
                             <div class="zw-dd-empty">
                                 <i class="fa-solid fa-circle-check mb-2 block text-xl text-emerald-500"></i>
-                                Alles erledigt &mdash; nichts zu tun.
+                                All caught up &mdash; nothing to do.
                             </div>
                         @endforelse
                     </div>
@@ -363,7 +366,7 @@
                         <form action="{{ route('admin.logout') }}" method="POST">
                             @csrf
                             <button type="submit" class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">
-                                <i class="fa-solid fa-arrow-right-from-bracket"></i> Abmelden
+                                <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
                             </button>
                         </form>
                     </div>

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Hero-Slide bearbeiten')
-@section('page-title', 'Hero-Slide bearbeiten')
+@section('title', 'Edit Hero Slide')
+@section('page-title', 'Edit Hero Slide')
 
 @section('content')
 @include('admin.hero-slides._form')

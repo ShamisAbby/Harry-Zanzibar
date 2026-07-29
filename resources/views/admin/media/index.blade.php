@@ -1,19 +1,19 @@
 @extends('layouts.admin')
 
-@section('title', 'Mediathek')
-@section('page-title', 'Mediathek')
+@section('title', 'Media Library')
+@section('page-title', 'Media Library')
 
 @section('content')
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
     <form method="GET" class="flex flex-wrap gap-2">
-        <input type="text" name="search" value="{{ request('search') }}" placeholder="Datei suchen…"
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Search files…"
                class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[var(--zanzibar-primary)] focus:outline-none">
-        <button type="submit" class="rounded-lg bg-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-300">Suchen</button>
+        <button type="submit" class="rounded-lg bg-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-300">Search</button>
     </form>
 
     <button type="button" onclick="document.getElementById('upload-modal').classList.remove('hidden')"
             class="rounded-lg bg-[var(--zanzibar-primary)] px-4 py-2 text-sm font-semibold text-white hover:opacity-90">
-        <i class="fa-solid fa-upload mr-1"></i> Dateien hochladen
+        <i class="fa-solid fa-upload mr-1"></i> Upload files
     </button>
 </div>
 
@@ -35,7 +35,7 @@
                 <a href="{{ $file->url }}" target="_blank" class="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-slate-700 hover:bg-white">
                     <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
                 </a>
-                <form method="POST" action="{{ route('admin.media.destroy', $file) }}" onsubmit="return confirm('Diese Datei wirklich löschen?');">
+                <form method="POST" action="{{ route('admin.media.destroy', $file) }}" onsubmit="return confirm('Delete this file?');">
                     @csrf @method('DELETE')
                     <button type="submit" class="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-red-500 hover:bg-white">
                         <i class="fa-solid fa-trash text-xs"></i>
@@ -44,7 +44,7 @@
             </div>
         </div>
     @empty
-        <div class="col-span-full rounded-xl bg-white p-8 text-center text-slate-400 shadow-sm">Keine Dateien gefunden.</div>
+        <div class="col-span-full rounded-xl bg-white p-8 text-center text-slate-400 shadow-sm">No files found.</div>
     @endforelse
 </div>
 
@@ -54,7 +54,7 @@
 <div id="upload-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 p-4">
     <div class="w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
         <div class="mb-3 flex items-center justify-between">
-            <h2 class="text-sm font-bold text-slate-700">Dateien hochladen</h2>
+            <h2 class="text-sm font-bold text-slate-700">Upload files</h2>
             <button type="button" onclick="document.getElementById('upload-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
                 <i class="fa-solid fa-xmark"></i>
             </button>
@@ -63,8 +63,8 @@
             @csrf
             <input type="file" name="files[]" multiple required
                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-            <p class="text-xs text-slate-400">Bilder (jpg, png, webp, gif, svg) oder PDF, max. 10 MB pro Datei.</p>
-            <button type="submit" class="w-full rounded-lg bg-[var(--zanzibar-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">Hochladen</button>
+            <p class="text-xs text-slate-400">Images (jpg, png, webp, gif, svg) or PDF, max 10 MB per file.</p>
+            <button type="submit" class="w-full rounded-lg bg-[var(--zanzibar-primary)] px-4 py-2.5 text-sm font-semibold text-white hover:opacity-90">Upload</button>
         </form>
     </div>
 </div>

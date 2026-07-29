@@ -9,13 +9,13 @@
         'closed' => 'bg-slate-200 text-slate-600',
     ];
     $labels = [
-        'pending' => 'Offen',
-        'confirmed' => 'Bestätigt',
-        'completed' => 'Abgeschlossen',
-        'cancelled' => 'Storniert',
-        'contacted' => 'Kontaktiert',
-        'converted' => 'Konvertiert',
-        'closed' => 'Geschlossen',
+        'pending' => 'Pending',
+        'confirmed' => 'Confirmed',
+        'completed' => 'Completed',
+        'cancelled' => 'Cancelled',
+        'contacted' => 'Contacted',
+        'converted' => 'Converted',
+        'closed' => 'Closed',
     ];
 @endphp
 <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $colors[$status] ?? 'bg-slate-100 text-slate-600' }}">

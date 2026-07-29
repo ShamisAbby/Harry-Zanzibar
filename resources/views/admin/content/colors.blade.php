@@ -1,16 +1,16 @@
 @extends('layouts.admin')
 
-@section('title', 'Farben')
-@section('page-title', 'Website-Inhalte · Farben')
+@section('title', 'Colors')
+@section('page-title', 'Site Content · Colors')
 
 @section('content')
 <form method="POST" action="{{ route('admin.content.colors') }}" class="max-w-xl space-y-5 rounded-xl bg-white p-5 shadow-sm">
     @csrf
 
     @foreach ([
-        'color_primary' => 'Primärfarbe (Türkis)',
-        'color_secondary' => 'Sekundärfarbe (Sandgold)',
-        'color_accent' => 'Akzentfarbe (Tiefblau)',
+        'color_primary' => 'Primary colour',
+        'color_secondary' => 'Secondary colour',
+        'color_accent' => 'Accent colour',
     ] as $key => $label)
         <div>
             <label class="mb-1 block text-sm font-medium text-slate-700">{{ $label }}</label>
@@ -26,10 +26,10 @@
         </div>
     @endforeach
 
-    <p class="text-xs text-slate-400">Diese Farben steuern die CSS-Variablen der öffentlichen Website (Türkis / Sandgold / Tiefblau Strandthema).</p>
+    <p class="text-xs text-slate-400">These colours drive the CSS variables used across the public website.</p>
 
     <div class="flex justify-end gap-3 pt-2">
-        <button type="submit" class="rounded-lg bg-[var(--zanzibar-primary)] px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90">Speichern</button>
+        <button type="submit" class="rounded-lg bg-[var(--zanzibar-primary)] px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90">Save</button>
     </div>
 </form>
 @endsection

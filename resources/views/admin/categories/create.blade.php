@@ -1,6 +1,6 @@
 @extends('layouts.admin')
-@section('title', 'Neue Kategorie')
-@section('page-title', 'Neue Tour-Kategorie')
+@section('title', 'New Category')
+@section('page-title', 'New Tour-Category')
 @section('content')
 @include('admin.categories._form')
 @endsection

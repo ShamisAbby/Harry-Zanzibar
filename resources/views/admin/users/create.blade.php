@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
-@section('title', 'Neuer Benutzer')
-@section('page-title', 'Neuer Benutzer')
+@section('title', 'New User')
+@section('page-title', 'New User')
 
 @section('content')
 @include('admin.users._form')
