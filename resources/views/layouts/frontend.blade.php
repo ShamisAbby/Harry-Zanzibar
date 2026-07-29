@@ -139,6 +139,62 @@
         .zw-card-lift { transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease; }
         .zw-card-lift:hover { transform: translateY(-6px); box-shadow: 0 20px 40px -12px rgba(15,23,42,.18); }
 
+        /* ── TOUR CARD ────────────────────────────────────────────────
+           Hand-written so the card renders identically on every page
+           that uses the tour-card component, independent of the
+           Tailwind build. */
+        .zw-tc { display: flex; flex-direction: column; height: 100%; overflow: hidden;
+                 background: #fff; border-radius: 1rem; box-shadow: 0 2px 20px rgba(0,0,0,.08);
+                 transition: transform .4s cubic-bezier(.25,.46,.45,.94), box-shadow .4s ease; }
+        .zw-tc:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,.14); }
+
+        .zw-tc-media { position: relative; height: 15rem; flex: none; overflow: hidden;
+                       background: color-mix(in srgb, var(--zanzibar-primary) 8%, #fff); }
+        .zw-tc-media img { width: 100%; height: 100%; object-fit: cover; display: block;
+                           transition: transform .6s ease; }
+        .zw-tc:hover .zw-tc-media img { transform: scale(1.06); }
+
+        .zw-tc-price-tag { position: absolute; top: .875rem; left: .875rem; z-index: 2;
+                           padding: .35rem .85rem; border-radius: 999px; font-size: .75rem;
+                           font-weight: 700; color: #fff; background: var(--zanzibar-accent); white-space: nowrap; }
+        .zw-tc-price-tag span { color: var(--zanzibar-secondary); }
+        .zw-tc-badge { position: absolute; top: .875rem; right: .875rem; z-index: 2;
+                       padding: .3rem .75rem; border-radius: 999px; font-size: .7rem; font-weight: 700;
+                       background: var(--zanzibar-secondary); color: var(--zanzibar-accent); }
+
+        .zw-tc-body { display: flex; flex-direction: column; flex: 1 1 auto; padding: 1.375rem 1.5rem; }
+        .zw-tc-meta { display: flex; align-items: center; gap: .875rem; margin-bottom: .625rem; min-height: 1rem; }
+        .zw-tc-cat { font-size: .625rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
+                     color: var(--zanzibar-primary); white-space: nowrap; }
+        .zw-tc-dur { display: inline-flex; align-items: center; gap: .3rem; font-size: .6875rem;
+                     color: rgba(15,23,42,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .zw-tc-dur svg { width: 12px; height: 12px; flex: none; }
+
+        .zw-tc-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 700;
+                       line-height: 1.25; color: var(--zanzibar-accent); }
+        .zw-tc-title a { color: inherit; text-decoration: none; transition: color .25s ease; }
+        .zw-tc:hover .zw-tc-title a { color: var(--zanzibar-primary); }
+
+        .zw-tc-excerpt { margin-top: .5rem; font-size: .8125rem; line-height: 1.6; color: rgba(15,23,42,.55);
+                         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+        .zw-tc-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: .75rem;
+                      margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(0,0,0,.07); }
+        .zw-tc-from { font-size: .625rem; letter-spacing: .06em; text-transform: uppercase; color: rgba(15,23,42,.45); }
+        .zw-tc-amount { font-family: 'Cormorant Garamond', serif; font-size: 1.65rem; font-weight: 700;
+                        line-height: 1.1; color: var(--zanzibar-primary); }
+        .zw-tc-amount small { font-family: 'Montserrat', sans-serif; font-size: .7rem; font-weight: 500;
+                              color: rgba(15,23,42,.45); margin-left: .1rem; }
+
+        .zw-tc-btn { display: inline-flex; align-items: center; gap: .4rem; flex: none;
+                     padding: .55rem 1.1rem; border: 1.5px solid rgba(0,0,0,.12); border-radius: 999px;
+                     font-size: .6875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+                     color: var(--zanzibar-accent); text-decoration: none; white-space: nowrap;
+                     transition: background .25s ease, border-color .25s ease, color .25s ease; }
+        .zw-tc-btn svg { width: 12px; height: 12px; flex: none; }
+        .zw-tc-btn:hover, .zw-tc:hover .zw-tc-btn { background: var(--zanzibar-primary);
+                     border-color: var(--zanzibar-primary); color: #fff; }
+
         .prose h2 { font-family: 'Playfair Display', serif; margin-top: 1.75rem; font-size: 1.25rem; font-weight: 600; }
         .prose p { margin-bottom: 1rem; line-height: 1.75; }
         .prose ul { margin-bottom: 1rem; list-style: disc; padding-left: 1.25rem; }

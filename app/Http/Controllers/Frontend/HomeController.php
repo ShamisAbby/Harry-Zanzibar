@@ -14,15 +14,23 @@ class HomeController extends Controller
 {
     public function index()
     {
+        // The homepage renders these in a 4-up carousel, so pull a deeper set
+        // than the visible count to give the slider something to rotate
+        // through; top up with non-featured tours if there aren't enough.
         $featuredTours = Tour::active()
             ->featured()
             ->with('category')
             ->orderBy('order')
-            ->take(4)
+            ->take(10)
             ->get();
 
-        if ($featuredTours->isEmpty()) {
-            $featuredTours = Tour::active()->with('category')->orderBy('order')->take(4)->get();
+        if ($featuredTours->count() < 5) {
+            $featuredTours = Tour::active()
+                ->with('category')
+                ->orderByDesc('is_featured')
+                ->orderBy('order')
+                ->take(10)
+                ->get();
         }
 
         $latestPosts = BlogPost::published()->latest('published_at')->take(3)->get();

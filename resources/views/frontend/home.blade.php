@@ -115,6 +115,27 @@
                     border-bottom: 1px solid rgba(255,255,255,.45); transition: border-color .3s ease, color .3s ease; }
     .zw-dest:hover .zw-dest-link { border-color: var(--zanzibar-secondary); color: var(--zanzibar-secondary); }
 
+    /* TOURS CAROUSEL — 1 card on phones, 2 on tablets, 4 on desktop.
+       Widths are set in JS from the measured viewport so the visible cards
+       always fill the row exactly, whatever the breakpoint. */
+    .zw-carousel { position: relative; overflow: hidden; }
+    .zw-carousel-track { display: flex; gap: 1.5rem; will-change: transform; }
+    .zw-carousel-item { flex: 0 0 auto; display: flex; }
+    .zw-carousel-item > * { width: 100%; }
+
+    .zw-carousel-nav { display: flex; gap: .5rem; }
+    .zw-carousel-btn { display: inline-flex; align-items: center; justify-content: center;
+                       width: 2.5rem; height: 2.5rem; border-radius: 999px; flex: none;
+                       border: 1.5px solid rgba(0,0,0,.14); background: #fff; color: var(--zanzibar-accent);
+                       cursor: pointer; transition: background .25s ease, border-color .25s ease, color .25s ease; }
+    .zw-carousel-btn:hover { background: var(--zanzibar-primary); border-color: var(--zanzibar-primary); color: #fff; }
+    .zw-carousel-btn svg { width: 16px; height: 16px; }
+
+    .zw-carousel-dots { display: flex; justify-content: center; gap: .4rem; margin-top: 1.75rem; }
+    .zw-carousel-dot { width: 7px; height: 7px; border-radius: 999px; border: 0; padding: 0;
+                       background: rgba(0,0,0,.18); cursor: pointer; transition: all .3s ease; }
+    .zw-carousel-dot.is-active { width: 22px; background: var(--zanzibar-secondary); }
+
     /* FEATURE GRID (Warum wir) — hairline gaps, comfortable padding on phones. */
     .zw-feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px;
                        background: rgba(255,255,255,.12); border-radius: 1rem; overflow: hidden; }
@@ -303,19 +324,35 @@
                 <span class="zw-eyebrow inline-block text-xs font-semibold uppercase tracking-widest sm:text-sm" style="color:var(--zanzibar-primary);">Beliebte Reisen</span>
                 <h2 class="zw-h2 mt-6 font-heading font-semibold" style="color:var(--zanzibar-accent);">Unsere meistgebuchten <em class="not-italic" style="font-style:italic; color:var(--zanzibar-primary);">Touren</em></h2>
             </div>
-            <a href="{{ route('tours.index') }}" class="zw-link-sweep inline-flex shrink-0 items-center gap-2 border-b border-black/20 pb-0.5 text-xs font-bold uppercase tracking-widest" style="color:var(--zanzibar-accent);">
-                Alle Reisen
-                <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
+            <div class="flex shrink-0 items-center gap-4">
+                <a href="{{ route('tours.index') }}" class="zw-link-sweep inline-flex items-center gap-2 border-b border-black/20 pb-0.5 text-xs font-bold uppercase tracking-widest" style="color:var(--zanzibar-accent);">
+                    Alle Reisen
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                </a>
+                <div class="zw-carousel-nav" id="zw-tours-nav" hidden>
+                    <button type="button" class="zw-carousel-btn" data-tours-prev aria-label="Vorherige Touren">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
+                    </button>
+                    <button type="button" class="zw-carousel-btn" data-tours-next aria-label="Nächste Touren">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                    </button>
+                </div>
+            </div>
         </div>
 
-        <div class="mt-10 grid grid-cols-1 gap-6 sm:mt-12 sm:grid-cols-2 lg:grid-cols-4">
-            @forelse ($featuredTours as $tour)
-                <div data-reveal style="transition-delay:{{ min($loop->index, 3) * 0.07 }}s;"><x-tour-card :tour="$tour" /></div>
-            @empty
-                <p class="col-span-full text-center text-[#0F172A]/60">Bald finden Sie hier unsere Touren.</p>
-            @endforelse
-        </div>
+        @if ($featuredTours->isNotEmpty())
+            <div data-reveal class="zw-carousel mt-10 sm:mt-12" id="zw-tours-carousel"
+                 aria-roledescription="Karussell" aria-label="Beliebte Sansibar Touren">
+                <div class="zw-carousel-track" id="zw-tours-track">
+                    @foreach ($featuredTours as $tour)
+                        <div class="zw-carousel-item"><x-tour-card :tour="$tour" /></div>
+                    @endforeach
+                </div>
+            </div>
+            <div class="zw-carousel-dots" id="zw-tours-dots" hidden></div>
+        @else
+            <p class="mt-12 text-center text-[#0F172A]/60">Bald finden Sie hier unsere Touren.</p>
+        @endif
 
         <div class="mt-12 flex flex-col items-stretch justify-center gap-3 sm:mt-14 sm:flex-row sm:items-center sm:gap-4">
             <a href="{{ route('tours.index') }}" class="zw-btn inline-flex items-center justify-center gap-2 rounded-full px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-white shadow-lg" style="background-color:var(--zanzibar-primary);">
@@ -593,6 +630,135 @@
             if (numEl) numEl.textContent = String(current + 1).padStart(2, '0');
         }, 5500);
     }
+
+    /* ── TOURS CAROUSEL ───────────────────────────────────────────────
+       Steps one card leftward, then rests. 4 cards visible on desktop,
+       2 on tablet, 1 on phone. Loops seamlessly via a cloned second set. */
+    (function () {
+        var viewport = document.getElementById('zw-tours-carousel');
+        var track    = document.getElementById('zw-tours-track');
+        var nav      = document.getElementById('zw-tours-nav');
+        var dotsWrap = document.getElementById('zw-tours-dots');
+        if (!viewport || !track) return;
+
+        var GAP = 24, DUR = 650, PAUSE = 1000;
+        var originals = Array.prototype.slice.call(track.children);
+        if (!originals.length) return;
+
+        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var clones = [], perView = 4, cardW = 0, idx = 0, busy = false, timer = null;
+
+        function getPerView() {
+            var w = window.innerWidth;
+            return w >= 1024 ? 4 : (w >= 640 ? 2 : 1);
+        }
+        function loops() { return originals.length > perView; }
+        function stepPx() { return cardW + GAP; }
+
+        function buildDots() {
+            if (!dotsWrap) return;
+            dotsWrap.innerHTML = '';
+            if (!loops()) { dotsWrap.hidden = true; return; }
+            dotsWrap.hidden = false;
+            originals.forEach(function (_, i) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.className = 'zw-carousel-dot' + (i === 0 ? ' is-active' : '');
+                b.setAttribute('aria-label', 'Tour ' + (i + 1) + ' anzeigen');
+                b.addEventListener('click', function () { stop(); goTo(i); start(); });
+                dotsWrap.appendChild(b);
+            });
+        }
+        function syncDots() {
+            if (!dotsWrap || dotsWrap.hidden) return;
+            var active = ((idx % originals.length) + originals.length) % originals.length;
+            Array.prototype.forEach.call(dotsWrap.children, function (d, i) {
+                d.classList.toggle('is-active', i === active);
+            });
+        }
+
+        function setup() {
+            clones.forEach(function (c) { if (c.parentNode) c.parentNode.removeChild(c); });
+            clones = [];
+
+            perView = getPerView();
+            cardW = (viewport.clientWidth - GAP * (perView - 1)) / perView;
+            originals.forEach(function (c) { c.style.width = cardW + 'px'; });
+
+            if (loops()) {
+                originals.forEach(function (c) {
+                    var cl = c.cloneNode(true);
+                    cl.setAttribute('aria-hidden', 'true');
+                    cl.style.width = cardW + 'px';
+                    track.appendChild(cl);
+                    clones.push(cl);
+                });
+            }
+
+            if (nav) nav.hidden = !loops();
+            idx = 0; busy = false;
+            track.style.transition = 'none';
+            track.style.transform = 'translateX(0)';
+            buildDots();
+        }
+
+        function goTo(target) {
+            if (busy || !loops()) return;
+            busy = true;
+            idx = target;
+            track.style.transition = 'transform ' + DUR + 'ms cubic-bezier(.25,.46,.45,.94)';
+            track.style.transform = 'translateX(' + (-idx * stepPx()) + 'px)';
+            syncDots();
+            setTimeout(function () {
+                if (idx >= originals.length) {          // landed in clone territory
+                    track.style.transition = 'none';
+                    idx = 0;
+                    track.style.transform = 'translateX(0)';
+                }
+                busy = false;
+            }, DUR + 30);
+        }
+
+        function next() { if (!busy && loops()) goTo(idx + 1); }
+
+        function prev() {
+            if (busy || !loops()) return;
+            if (idx === 0) {                            // jump to the clone set, then slide back
+                track.style.transition = 'none';
+                idx = originals.length;
+                track.style.transform = 'translateX(' + (-idx * stepPx()) + 'px)';
+                void track.offsetWidth;                 // force reflow so the next move animates
+            }
+            goTo(idx - 1);
+        }
+
+        function start() { if (reduceMotion || !loops()) return; stop(); timer = setInterval(next, DUR + PAUSE); }
+        function stop()  { clearInterval(timer); timer = null; }
+
+        if (nav) {
+            var p = nav.querySelector('[data-tours-prev]');
+            var n = nav.querySelector('[data-tours-next]');
+            if (p) p.addEventListener('click', function () { stop(); prev(); start(); });
+            if (n) n.addEventListener('click', function () { stop(); next(); start(); });
+        }
+
+        viewport.addEventListener('mouseenter', stop);
+        viewport.addEventListener('mouseleave', start);
+        viewport.addEventListener('focusin', stop);
+        viewport.addEventListener('focusout', start);
+        document.addEventListener('visibilitychange', function () {
+            document.hidden ? stop() : start();
+        });
+
+        var rto;
+        window.addEventListener('resize', function () {
+            clearTimeout(rto);
+            rto = setTimeout(function () { stop(); setup(); start(); }, 200);
+        });
+
+        setup();
+        start();
+    })();
 })();
 </script>
 @endpush
