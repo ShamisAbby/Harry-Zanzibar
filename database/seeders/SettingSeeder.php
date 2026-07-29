@@ -15,11 +15,16 @@ class SettingSeeder extends Seeder
      *
      * Real values confirmed from the previous Next.js frontend build output
      * (database/seeders/../.trash/fe_next): whatsapp_number and
-     * contact_email. Social handles, contact_address, and the three
-     * color_* hex values are this seeder's own best-judgment placeholders
-     * (documented in full in the task report) since no exact source was
-     * found - a beach/ocean palette (turquoise, sand, navy) was chosen
-     * deliberately to keep this a BEACH business, not a safari one.
+     * contact_email. Social handles and contact_address are this seeder's
+     * own best-judgment placeholders.
+     *
+     * color_* values were later changed (per explicit owner request) to
+     * match the palette of the sister site "Safari Mit Harry" (green/gold/
+     * dark/sand) for cross-brand visual consistency. Since Setting::set()
+     * here only fires on missing keys, re-running this seeder will NOT
+     * overwrite color_* values already present in the database - update
+     * those directly via Admin > Settings if they were seeded before this
+     * change.
      */
     public function run(): void
     {
@@ -58,11 +63,15 @@ class SettingSeeder extends Seeder
             'home_intro_text' => 'Harry ist Ihr deutschsprachiger Ansprechpartner auf Sansibar – von Schnorcheltouren an traumhaften Riffen bis zu individuell geplanten Mehrtagesreisen entlang der schönsten Strände der Insel.',
             'about_intro_text' => 'Seit vielen Jahren zeigt Harry deutschsprachigen Gästen sein Sansibar: türkisfarbenes Wasser, weiße Sandstrände und die Kultur der Gewürzinsel – persönlich, verlässlich und mit Liebe zum Detail geplant.',
 
-            // ── Brand colors: turquoise / sand-gold / deep navy / warm off-white ──
-            'color_primary' => '#0E7490',
-            'color_secondary' => '#F4B942',
-            'color_accent' => '#0F172A',
-            'color_bg' => '#FAFAF8',
+            // ── Brand colors: matched to sister site "Safari Mit Harry" ──
+            // deep green / gold / near-black / warm sand ──
+            'color_primary' => '#1F4D3A',
+            'color_primary_light' => '#2D6B52',
+            'color_secondary' => '#D4A017',
+            'color_secondary_light' => '#E8B84B',
+            'color_accent' => '#1A1A1A',
+            'color_sand' => '#E9DFC8',
+            'color_bg' => '#FAF8F1',
         ];
 
         foreach ($settings as $key => $value) {

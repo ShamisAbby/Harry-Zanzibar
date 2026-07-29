@@ -8,9 +8,12 @@
     @php
         $siteName = \App\Models\Setting::get('site_name', 'Harry Deutscher Reiseleiter Zanzibar');
         $whatsapp = \App\Models\Setting::get('whatsapp_number', '255628256724');
-        $colorPrimary = \App\Models\Setting::get('color_primary', '#0E7490');
-        $colorSecondary = \App\Models\Setting::get('color_secondary', '#F4B942');
-        $colorAccent = \App\Models\Setting::get('color_accent', '#0F172A');
+        $colorPrimary = \App\Models\Setting::get('color_primary', '#1F4D3A');
+        $colorPrimaryLight = \App\Models\Setting::get('color_primary_light', '#2D6B52');
+        $colorSecondary = \App\Models\Setting::get('color_secondary', '#D4A017');
+        $colorSecondaryLight = \App\Models\Setting::get('color_secondary_light', '#E8B84B');
+        $colorAccent = \App\Models\Setting::get('color_accent', '#1A1A1A');
+        $colorSand = \App\Models\Setting::get('color_sand', '#E9DFC8');
         $defaultDescription = 'Individuelle Sansibar Touren, Tagesausflüge und Insel-Erlebnisse mit einem deutschsprachigen Reiseleiter vor Ort.';
         $pageTitle = trim(($title ?? null) ? $title.' | '.$siteName : $siteName);
         $pageDescription = $description ?? $defaultDescription;
@@ -42,7 +45,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=Playball&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <!-- Organization / TravelAgency JSON-LD -->
     <script type="application/ld+json">
@@ -78,15 +81,18 @@
     <style>
         :root {
             --zanzibar-primary: {{ $colorPrimary }};
+            --zanzibar-primary-light: {{ $colorPrimaryLight }};
             --zanzibar-secondary: {{ $colorSecondary }};
+            --zanzibar-secondary-light: {{ $colorSecondaryLight }};
             --zanzibar-accent: {{ $colorAccent }};
-            --zanzibar-bg: {{ \App\Models\Setting::get('color_bg', '#FAFAF8') }};
+            --zanzibar-sand: {{ $colorSand }};
+            --zanzibar-bg: {{ \App\Models\Setting::get('color_bg', '#FAF8F1') }};
         }
 
         html { scroll-behavior: smooth; }
-        body { font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; }
-        .font-heading { font-family: 'Playfair Display', serif; }
-        .font-script { font-family: 'Playball', cursive; line-height: 1; }
+        body { font-family: 'Montserrat', ui-sans-serif, system-ui, sans-serif; }
+        .font-heading { font-family: 'Cormorant Garamond', serif; }
+        .font-script { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; line-height: 1; }
 
         [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); }
         [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
@@ -206,9 +212,9 @@
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                 </button>
                 <div class="invisible absolute left-0 top-full w-56 rounded-xl border border-black/5 bg-white p-2 opacity-0 shadow-xl transition-all duration-150 group-hover:visible group-hover:opacity-100">
-                    <a href="{{ route('tours.index') }}" class="block rounded-lg px-3 py-2 text-sm text-[#0F172A] hover:bg-[#0E7490]/10">Alle Touren</a>
-                    <a href="{{ route('tours.dayTrips') }}" class="block rounded-lg px-3 py-2 text-sm text-[#0F172A] hover:bg-[#0E7490]/10">Tagesausflüge</a>
-                    <a href="{{ route('tours.multiDay') }}" class="block rounded-lg px-3 py-2 text-sm text-[#0F172A] hover:bg-[#0E7490]/10">Mehrtagestouren</a>
+                    <a href="{{ route('tours.index') }}" class="block rounded-lg px-3 py-2 text-sm text-[#0F172A] hover:bg-[color:var(--zanzibar-primary)]/10">Alle Touren</a>
+                    <a href="{{ route('tours.dayTrips') }}" class="block rounded-lg px-3 py-2 text-sm text-[#0F172A] hover:bg-[color:var(--zanzibar-primary)]/10">Tagesausflüge</a>
+                    <a href="{{ route('tours.multiDay') }}" class="block rounded-lg px-3 py-2 text-sm text-[#0F172A] hover:bg-[color:var(--zanzibar-primary)]/10">Mehrtagestouren</a>
                 </div>
             </div>
 
@@ -257,7 +263,8 @@
 </main>
 
 <!-- ============ FOOTER ============ -->
-<footer class="text-white/80" style="background-color:var(--zanzibar-accent);">
+<footer class="relative text-white/80" style="background-color:var(--zanzibar-accent);">
+    <div class="absolute inset-x-0 top-0 h-[3px]" style="background:linear-gradient(to right, var(--zanzibar-primary), var(--zanzibar-secondary), var(--zanzibar-primary));"></div>
     <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
@@ -274,12 +281,12 @@
                 </div>
                 <div class="mt-6 flex gap-3">
                     @if (\App\Models\Setting::get('social_instagram'))
-                        <a href="{{ \App\Models\Setting::get('social_instagram') }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="flex size-9 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20">
+                        <a href="{{ \App\Models\Setting::get('social_instagram') }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="flex size-10 items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:text-[color:var(--zanzibar-accent)]" style="--tw-hover-bg:var(--zanzibar-secondary);" onmouseover="this.style.background='var(--zanzibar-secondary)';this.style.borderColor='var(--zanzibar-secondary)';" onmouseout="this.style.background='';this.style.borderColor='';">
                             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
                         </a>
                     @endif
                     @if (\App\Models\Setting::get('social_facebook'))
-                        <a href="{{ \App\Models\Setting::get('social_facebook') }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="flex size-9 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-white/20">
+                        <a href="{{ \App\Models\Setting::get('social_facebook') }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="flex size-10 items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:text-[color:var(--zanzibar-accent)]" onmouseover="this.style.background='var(--zanzibar-secondary)';this.style.borderColor='var(--zanzibar-secondary)';" onmouseout="this.style.background='';this.style.borderColor='';">
                             <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3Z"/></svg>
                         </a>
                     @endif
@@ -287,7 +294,7 @@
             </div>
 
             <div>
-                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-white">Schnellzugriff</h3>
+                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider" style="color:var(--zanzibar-secondary);">Schnellzugriff</h3>
                 <ul class="mt-4 space-y-3 text-sm">
                     <li><a href="{{ route('home') }}" class="text-white/60 hover:text-white">Home</a></li>
                     <li><a href="{{ route('about') }}" class="text-white/60 hover:text-white">Über Harry</a></li>
@@ -299,7 +306,7 @@
             </div>
 
             <div>
-                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-white">Beliebte Touren</h3>
+                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider" style="color:var(--zanzibar-secondary);">Beliebte Touren</h3>
                 <ul class="mt-4 space-y-3 text-sm">
                     @php $footerTours = \App\Models\Tour::active()->featured()->orderBy('order')->take(5)->get(['title', 'slug']); @endphp
                     @forelse ($footerTours as $footerTour)
@@ -311,7 +318,7 @@
             </div>
 
             <div>
-                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider text-white">Kontakt</h3>
+                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider" style="color:var(--zanzibar-secondary);">Kontakt</h3>
                 <ul class="mt-4 space-y-3 text-sm">
                     <li class="text-white/60">{{ \App\Models\Setting::get('contact_address', 'Nungwi, Sansibar, Tansania') }}</li>
                     <li><a href="tel:+{{ $whatsapp }}" class="text-white/60 hover:text-white">{{ \App\Models\Setting::get('contact_phone', '+255 628 256 724') }}</a></li>
