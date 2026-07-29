@@ -139,6 +139,44 @@
         .zw-card-lift { transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease; }
         .zw-card-lift:hover { transform: translateY(-6px); box-shadow: 0 20px 40px -12px rgba(15,23,42,.18); }
 
+        /* ── CTA BUTTONS ──────────────────────────────────────────────
+           Hand-written pill buttons. Border widths and pill radii live
+           here rather than in Tailwind utilities so outline variants can
+           never render border-less regardless of the asset build. */
+        .zw-cta { display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+                  padding: .9rem 2rem; min-height: 3rem; border-radius: 999px;
+                  border: 2px solid transparent; font-family: 'Montserrat', sans-serif;
+                  font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+                  text-decoration: none; cursor: pointer; white-space: nowrap; text-align: center;
+                  transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s ease,
+                              background-color .3s ease, border-color .3s ease, color .3s ease; }
+        .zw-cta:hover { transform: translateY(-3px); }
+        .zw-cta:active { transform: translateY(-1px); }
+        .zw-cta svg { width: 14px; height: 14px; flex: none; }
+
+        .zw-cta-solid   { background: var(--zanzibar-primary); border-color: var(--zanzibar-primary); color: #fff;
+                          box-shadow: 0 10px 26px -12px rgba(0,0,0,.55); }
+        .zw-cta-solid:hover { background: var(--zanzibar-accent); border-color: var(--zanzibar-accent);
+                          box-shadow: 0 18px 34px -14px rgba(0,0,0,.6); }
+
+        .zw-cta-gold    { background: var(--zanzibar-secondary); border-color: var(--zanzibar-secondary);
+                          color: var(--zanzibar-accent); box-shadow: 0 10px 26px -12px rgba(0,0,0,.45); }
+        .zw-cta-gold:hover { background: #fff; border-color: #fff; }
+
+        .zw-cta-outline { background: transparent; border-color: rgba(0,0,0,.22); color: var(--zanzibar-accent); }
+        .zw-cta-outline:hover { background: var(--zanzibar-accent); border-color: var(--zanzibar-accent); color: #fff; }
+
+        /* On light-on-dark sections */
+        .zw-cta-ghost   { background: transparent; border-color: rgba(255,255,255,.65); color: #fff; }
+        .zw-cta-ghost:hover { background: #fff; border-color: #fff; color: var(--zanzibar-accent); }
+
+        /* Stacked and full-width on phones, centred row from sm up. */
+        .zw-cta-row { display: flex; flex-direction: column; align-items: stretch; gap: .75rem; }
+        @media (min-width: 640px) {
+            .zw-cta-row { flex-direction: row; align-items: center; justify-content: center; gap: 1rem; }
+            .zw-cta-row > .zw-cta { flex: 0 0 auto; }
+        }
+
         /* ── TOUR CARD ────────────────────────────────────────────────
            Hand-written so the card renders identically on every page
            that uses the tour-card component, independent of the

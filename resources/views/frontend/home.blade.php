@@ -201,11 +201,12 @@
             {{ \App\Models\Setting::get('home_intro_text', 'Harry ist Ihr deutschsprachiger, ortsansässiger Reiseleiter auf Sansibar – von Safari Blue und Schnorcheltouren an traumhaften Riffen bis zu individuell geplanten Mehrtagesreisen entlang der schönsten Strände der Insel.') }}
         </p>
 
-        <div data-reveal class="mt-7 flex flex-col items-stretch justify-center gap-3 sm:mt-9 sm:flex-row sm:items-center sm:gap-4" style="transition-delay:.24s;">
-            <a href="{{ route('tours.index') }}" class="zw-btn inline-flex h-12 items-center justify-center rounded-full px-8 text-xs font-bold uppercase tracking-widest shadow-lg" style="background-color:var(--zanzibar-secondary); color:var(--zanzibar-accent);">
+        <div data-reveal class="zw-cta-row mt-7 sm:mt-9" style="transition-delay:.24s;">
+            <a href="{{ route('tours.index') }}" class="zw-cta zw-cta-gold">
                 Touren entdecken
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
-            <a href="{{ route('contact') }}" class="zw-btn inline-flex h-12 items-center justify-center gap-2 rounded-full border-2 border-white/70 px-8 text-xs font-bold uppercase tracking-widest text-white">
+            <a href="{{ route('contact') }}" class="zw-cta zw-cta-ghost">
                 Direkt anfragen
             </a>
         </div>
@@ -354,12 +355,14 @@
             <p class="mt-12 text-center text-[#0F172A]/60">Bald finden Sie hier unsere Touren.</p>
         @endif
 
-        <div class="mt-12 flex flex-col items-stretch justify-center gap-3 sm:mt-14 sm:flex-row sm:items-center sm:gap-4">
-            <a href="{{ route('tours.index') }}" class="zw-btn inline-flex items-center justify-center gap-2 rounded-full px-8 py-3.5 text-xs font-bold uppercase tracking-widest text-white shadow-lg" style="background-color:var(--zanzibar-primary);">
+        <div class="zw-cta-row mt-12 sm:mt-14">
+            <a href="{{ route('tours.index') }}" class="zw-cta zw-cta-solid">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 20l-5.4-2.7A1 1 0 0 1 3 16.4V5.6a1 1 0 0 1 1.4-.9L9 7m0 13 6-3m-6 3V7m6 10 4.6 2.3a1 1 0 0 0 1.4-.9V7.6a1 1 0 0 0-.6-.9L15 4m0 13V4m0 0L9 7"/></svg>
                 Alle Sansibar Touren ansehen
             </a>
-            <a href="{{ route('safaris.redirect') }}" class="zw-btn inline-flex items-center justify-center gap-2 rounded-full border-2 px-8 py-3.5 text-xs font-bold uppercase tracking-widest" style="border-color:var(--zanzibar-accent); color:var(--zanzibar-accent);">
+            <a href="{{ route('safaris.redirect') }}" class="zw-cta zw-cta-outline">
                 Tansania Safaris
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
         </div>
     </div>
