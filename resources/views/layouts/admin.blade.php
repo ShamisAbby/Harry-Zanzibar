@@ -17,9 +17,21 @@
          site "Safari Mit Harry": deep green / gold / near-black. --}}
     <style>
         :root {
-            --zanzibar-primary: {{ \App\Models\Setting::get('color_primary', '#1F4D3A') }};
+            /* -base holds the raw brand value; the themed alias is what views
+               consume, so dark mode can lighten it in one place. */
+            --zw-primary-base: {{ \App\Models\Setting::get('color_primary', '#1F4D3A') }};
+            --zanzibar-primary: var(--zw-primary-base);
             --zanzibar-secondary: {{ \App\Models\Setting::get('color_secondary', '#D4A017') }};
             --zanzibar-accent: {{ \App\Models\Setting::get('color_accent', '#1A1A1A') }};
+        }
+
+        /* The brand green is very dark and disappears against a dark surface.
+           Lightening the alias fixes every consumer at once — including the
+           inline `style="color:var(--zanzibar-primary)"` usages that class
+           based overrides cannot reach. The sidebar keeps using --zanzibar-
+           accent, so it stays dark in both themes. */
+        [data-theme="dark"] {
+            --zanzibar-primary: color-mix(in srgb, var(--zw-primary-base) 42%, white);
         }
 
         body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
@@ -33,6 +45,19 @@
         /* ── Shared surface class so panels theme correctly even where a
               view previously used an inline white background. ───────── */
         .zw-surface { background: #fff; }
+
+        /* ── Visitor stat cards. These live as classes rather than inline
+              styles specifically so the dark theme can recolour them —
+              an inline `color:` would otherwise win over theme CSS. ─── */
+        .zw-stat-card  { position: relative; overflow: hidden; border-radius: 12px;
+                         padding: 20px 22px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+        .zw-stat-pill  { position: absolute; top: 12px; right: 16px; padding: 3px 10px;
+                         border-radius: 50px; font-size: 11px; font-weight: 700; letter-spacing: 1px; }
+        .zw-stat-value { font-size: 32px; font-weight: 700; line-height: 1; margin-bottom: 6px; color: #1a1a1a; }
+        .zw-stat-label { font-size: 12px; font-weight: 500; color: #64748b; }
+        .zw-stat-foot  { display: flex; align-items: center; gap: 6px;
+                         margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f5f9; }
+        .zw-stat-sub   { font-size: 12px; color: #64748b; }
 
         /* ── TOPBAR ICON BUTTONS (bell + theme toggle) ───────────────── */
         .zw-icon-btn { position: relative; display: inline-flex; align-items: center; justify-content: center;
@@ -124,8 +149,19 @@
         [data-theme="dark"] .zw-dd-title { color: #f1f5f9; }
         [data-theme="dark"] .zw-dd-count { color: #f1f5f9; }
 
+        /* Visitor stat cards */
+        [data-theme="dark"] .zw-stat-value { color: #f1f5f9 !important; }
+        [data-theme="dark"] .zw-stat-label,
+        [data-theme="dark"] .zw-stat-sub   { color: #94a3b8 !important; }
+        [data-theme="dark"] .zw-stat-foot  { border-color: #26324a !important; }
+
+        /* Elements with no colour utility of their own inherit from <body>,
+           which is recoloured above — so no blanket override is needed here
+           (and a blanket one would out-specify the intentional muted greys). */
+
         /* Toasts + charts */
         [data-theme="dark"] #toast-container > div { background-color: #131c2e !important; }
+        [data-theme="dark"] #toast-container .text-slate-700 { color: #e2e8f0 !important; }
         [data-theme="dark"] .shadow-sm, [data-theme="dark"] .shadow-lg {
             box-shadow: 0 1px 3px rgba(0,0,0,.5) !important;
         }

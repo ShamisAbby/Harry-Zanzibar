@@ -49,13 +49,13 @@
         ];
     @endphp
     @foreach ($periodCards as $card)
-        <div class="zw-surface" style="border-radius:12px; padding:20px 22px; box-shadow:0 1px 3px rgba(0,0,0,.06); border-top:3px solid {{ $card['color'] }}; position:relative; overflow:hidden;">
-            <div style="position:absolute; top:12px; right:16px; font-size:11px; font-weight:700; background:{{ $card['color'] }}1a; color:{{ $card['color'] }}; padding:3px 10px; border-radius:50px; letter-spacing:1px;">{{ $card['label'] }}</div>
-            <div class="font-admin-heading" style="font-size:32px; font-weight:700; color:#1a1a1a; line-height:1; margin-bottom:6px;">{{ number_format($card['value']) }}</div>
-            <div style="font-size:12px; color:#64748b; font-weight:500;">Gesamtbesuche</div>
-            <div style="margin-top:10px; padding-top:10px; border-top:1px solid #f1f5f9; display:flex; align-items:center; gap:6px;">
+        <div class="zw-surface zw-stat-card" style="border-top:3px solid {{ $card['color'] }};">
+            <div class="zw-stat-pill" style="background:{{ $card['color'] }}1a; color:{{ $card['color'] }};">{{ $card['label'] }}</div>
+            <div class="zw-stat-value font-admin-heading">{{ number_format($card['value']) }}</div>
+            <div class="zw-stat-label">Gesamtbesuche</div>
+            <div class="zw-stat-foot">
                 <i class="fa-solid fa-user" style="color:{{ $card['color'] }}; font-size:11px;"></i>
-                <span style="font-size:12px; color:#64748b;">{{ number_format($card['unique']) }} eindeutige Besucher</span>
+                <span class="zw-stat-sub">{{ number_format($card['unique']) }} eindeutige Besucher</span>
             </div>
         </div>
     @endforeach
