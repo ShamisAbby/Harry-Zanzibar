@@ -29,7 +29,125 @@
         @keyframes toast-out { from { opacity: 1; } to { opacity: 0; transform: translateX(40px); } }
         .toast-anim-in { animation: toast-in .3s ease forwards; }
         .toast-anim-out { animation: toast-out .25s ease forwards; }
+
+        /* ── Shared surface class so panels theme correctly even where a
+              view previously used an inline white background. ───────── */
+        .zw-surface { background: #fff; }
+
+        /* ── TOPBAR ICON BUTTONS (bell + theme toggle) ───────────────── */
+        .zw-icon-btn { position: relative; display: inline-flex; align-items: center; justify-content: center;
+                       width: 2.375rem; height: 2.375rem; flex: none; border-radius: 9999px;
+                       border: 1px solid rgb(226 232 240); background: transparent;
+                       color: rgb(100 116 139); cursor: pointer; font-size: 15px;
+                       transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+        .zw-icon-btn:hover { background: rgb(248 250 252); color: rgb(30 41 59); }
+        .zw-bell-badge { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px;
+                         padding: 0 5px; border-radius: 9999px; background: #ef4444; color: #fff;
+                         font-size: 10px; font-weight: 700; line-height: 18px; text-align: center;
+                         border: 2px solid #fff; }
+        .zw-bell-badge.is-empty { display: none; }
+        @keyframes zw-bell-ring {
+            0%, 88%, 100% { transform: rotate(0); }
+            90% { transform: rotate(12deg); } 93% { transform: rotate(-10deg); }
+            96% { transform: rotate(6deg); }  98% { transform: rotate(-4deg); }
+        }
+        .zw-bell-has-new i { animation: zw-bell-ring 4s ease-in-out infinite; transform-origin: top center; }
+
+        .zw-dropdown { position: absolute; top: calc(100% + .5rem); right: 0; z-index: 60;
+                       width: 20rem; max-width: calc(100vw - 2rem); border-radius: .75rem;
+                       border: 1px solid rgb(226 232 240); background: #fff;
+                       box-shadow: 0 12px 34px rgba(0,0,0,.12); overflow: hidden; }
+        .zw-dropdown[hidden] { display: none; }
+        .zw-dd-head { display: flex; align-items: center; justify-content: space-between;
+                      padding: .75rem 1rem; border-bottom: 1px solid rgb(241 245 249);
+                      font-size: .8125rem; font-weight: 600; color: rgb(30 41 59); }
+        .zw-dd-item { display: flex; align-items: center; gap: .75rem; padding: .7rem 1rem;
+                      border-bottom: 1px solid rgb(248 250 252); text-decoration: none;
+                      transition: background-color .2s ease; }
+        .zw-dd-item:last-child { border-bottom: 0; }
+        .zw-dd-item:hover { background: rgb(248 250 252); }
+        .zw-dd-icon { display: flex; align-items: center; justify-content: center; flex: none;
+                      width: 2rem; height: 2rem; border-radius: .5rem; font-size: 13px; }
+        .zw-dd-title { font-size: .8125rem; font-weight: 600; color: rgb(30 41 59); line-height: 1.2; }
+        .zw-dd-sub { font-size: .6875rem; color: rgb(148 163 184); margin-top: 1px; }
+        .zw-dd-count { margin-left: auto; font-size: .8125rem; font-weight: 700; color: rgb(30 41 59); }
+        .zw-dd-empty { padding: 2rem 1rem; text-align: center; font-size: .8125rem; color: rgb(148 163 184); }
+
+        /* ══════════════════════════════════════════════════════════════
+           DARK THEME
+           Overrides target the already-compiled utility classes the admin
+           views use, so this works without an asset rebuild. !important is
+           required to beat inline styles and utility specificity.
+           ══════════════════════════════════════════════════════════════ */
+        [data-theme="dark"] body,
+        body[data-theme="dark"] { background-color: #0b1220 !important; color: #e2e8f0 !important; }
+
+        [data-theme="dark"] .bg-white,
+        [data-theme="dark"] .zw-surface        { background-color: #131c2e !important; }
+        [data-theme="dark"] .bg-slate-50       { background-color: #182236 !important; }
+        [data-theme="dark"] .bg-slate-100      { background-color: #0b1220 !important; }
+        [data-theme="dark"] .bg-slate-200      { background-color: #1e293b !important; }
+        [data-theme="dark"] .bg-slate-300      { background-color: #334155 !important; }
+
+        [data-theme="dark"] .text-slate-800    { color: #f1f5f9 !important; }
+        [data-theme="dark"] .text-slate-700    { color: #e2e8f0 !important; }
+        [data-theme="dark"] .text-slate-600    { color: #cbd5e1 !important; }
+        [data-theme="dark"] .text-slate-500    { color: #94a3b8 !important; }
+        [data-theme="dark"] .text-slate-400    { color: #7c8ba1 !important; }
+        [data-theme="dark"] .text-slate-300    { color: #64748b !important; }
+
+        [data-theme="dark"] .border-slate-300  { border-color: #334155 !important; }
+        [data-theme="dark"] .border-slate-200  { border-color: #26324a !important; }
+        [data-theme="dark"] .border-slate-100  { border-color: #1e293b !important; }
+        [data-theme="dark"] .border-slate-50   { border-color: #182236 !important; }
+
+        /* Form controls */
+        [data-theme="dark"] input, [data-theme="dark"] select, [data-theme="dark"] textarea {
+            background-color: #182236 !important; color: #e2e8f0 !important; border-color: #334155 !important;
+        }
+        [data-theme="dark"] input::placeholder, [data-theme="dark"] textarea::placeholder { color: #64748b !important; }
+        [data-theme="dark"] input[type="date"], [data-theme="dark"] input[type="datetime-local"] { color-scheme: dark; }
+
+        /* Tables */
+        [data-theme="dark"] thead tr { background-color: #182236 !important; }
+        [data-theme="dark"] tbody tr:hover { background-color: #182236 !important; }
+
+        /* Topbar chrome */
+        [data-theme="dark"] .zw-icon-btn { border-color: #26324a; color: #94a3b8; }
+        [data-theme="dark"] .zw-icon-btn:hover { background: #182236; color: #f1f5f9; }
+        [data-theme="dark"] .zw-bell-badge { border-color: #131c2e; }
+        [data-theme="dark"] .zw-dropdown { background: #131c2e; border-color: #26324a;
+                                           box-shadow: 0 12px 34px rgba(0,0,0,.5); }
+        [data-theme="dark"] .zw-dd-head  { border-color: #1e293b; color: #f1f5f9; }
+        [data-theme="dark"] .zw-dd-item  { border-color: #1a2438; }
+        [data-theme="dark"] .zw-dd-item:hover { background: #182236; }
+        [data-theme="dark"] .zw-dd-title { color: #f1f5f9; }
+        [data-theme="dark"] .zw-dd-count { color: #f1f5f9; }
+
+        /* Toasts + charts */
+        [data-theme="dark"] #toast-container > div { background-color: #131c2e !important; }
+        [data-theme="dark"] .shadow-sm, [data-theme="dark"] .shadow-lg {
+            box-shadow: 0 1px 3px rgba(0,0,0,.5) !important;
+        }
+
+        /* Theme-toggle icon swap */
+        .zw-theme-moon { display: inline-block; }
+        .zw-theme-sun  { display: none; }
+        [data-theme="dark"] .zw-theme-moon { display: none; }
+        [data-theme="dark"] .zw-theme-sun  { display: inline-block; }
     </style>
+
+    {{-- Applied before first paint so a dark-theme user never sees a white flash. --}}
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('zw-admin-theme');
+                var dark = saved ? saved === 'dark'
+                                 : window.matchMedia('(prefers-color-scheme: dark)').matches;
+                if (dark) document.documentElement.setAttribute('data-theme', 'dark');
+            } catch (e) {}
+        })();
+    </script>
 
     @stack('head')
 </head>
@@ -141,12 +259,61 @@
                 <h1 class="font-admin-heading text-lg font-semibold text-slate-800">@yield('page-title', 'Dashboard')</h1>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2 sm:gap-3">
                 <a href="{{ route('home') }}" target="_blank" rel="noopener"
-                   class="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-[var(--zanzibar-primary)] hover:text-[var(--zanzibar-primary)]">
+                   class="hidden items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-[var(--zanzibar-primary)] hover:text-[var(--zanzibar-primary)] sm:flex">
                     <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
                     <span class="hidden sm:inline">Website ansehen</span>
                 </a>
+
+                {{-- Theme toggle --}}
+                <button type="button" id="zw-theme-toggle" class="zw-icon-btn" aria-label="Design wechseln" title="Hell / Dunkel umschalten">
+                    <i class="fa-solid fa-moon zw-theme-moon"></i>
+                    <i class="fa-solid fa-sun zw-theme-sun"></i>
+                </button>
+
+                {{-- Notification bell --}}
+                @php
+                    $notifItems = array_values(array_filter([
+                        $pendingBookings ? ['label' => 'Offene Buchungen', 'sub' => 'Warten auf Bestätigung', 'count' => $pendingBookings, 'icon' => 'fa-calendar-check', 'color' => '#3b82f6', 'route' => route('admin.bookings.index')] : null,
+                        $pendingEnquiries ? ['label' => 'Offene Anfragen', 'sub' => 'Noch nicht bearbeitet', 'count' => $pendingEnquiries, 'icon' => 'fa-envelope-open-text', 'color' => '#D4A017', 'route' => route('admin.enquiries.index')] : null,
+                        $unreadMessages ? ['label' => 'Ungelesene Nachrichten', 'sub' => 'Aus dem Kontaktformular', 'count' => $unreadMessages, 'icon' => 'fa-envelope', 'color' => '#ef4444', 'route' => route('admin.messages.index')] : null,
+                        $pendingReviews ? ['label' => 'Wartende Bewertungen', 'sub' => 'Freigabe erforderlich', 'count' => $pendingReviews, 'icon' => 'fa-star', 'color' => '#10b981', 'route' => route('admin.reviews.index')] : null,
+                    ]));
+                    $notifTotal = $pendingBookings + $pendingEnquiries + $unreadMessages + $pendingReviews;
+                @endphp
+                <div class="relative" id="zw-notif">
+                    <button type="button" id="zw-notif-trigger"
+                            class="zw-icon-btn {{ $notifTotal > 0 ? 'zw-bell-has-new' : '' }}"
+                            aria-label="Benachrichtigungen ({{ $notifTotal }})" aria-expanded="false" aria-haspopup="true">
+                        <i class="fa-solid fa-bell"></i>
+                        <span class="zw-bell-badge {{ $notifTotal === 0 ? 'is-empty' : '' }}">{{ $notifTotal > 99 ? '99+' : $notifTotal }}</span>
+                    </button>
+
+                    <div id="zw-notif-dropdown" class="zw-dropdown" hidden role="menu" aria-label="Benachrichtigungen">
+                        <div class="zw-dd-head">
+                            <span>Benachrichtigungen</span>
+                            <span class="text-xs font-normal text-slate-400">{{ $notifTotal }} offen</span>
+                        </div>
+                        @forelse ($notifItems as $n)
+                            <a href="{{ $n['route'] }}" class="zw-dd-item" role="menuitem">
+                                <span class="zw-dd-icon" style="background-color:color-mix(in srgb, {{ $n['color'] }} 16%, transparent); color:{{ $n['color'] }};">
+                                    <i class="fa-solid {{ $n['icon'] }}"></i>
+                                </span>
+                                <span>
+                                    <span class="zw-dd-title block">{{ $n['label'] }}</span>
+                                    <span class="zw-dd-sub block">{{ $n['sub'] }}</span>
+                                </span>
+                                <span class="zw-dd-count">{{ $n['count'] }}</span>
+                            </a>
+                        @empty
+                            <div class="zw-dd-empty">
+                                <i class="fa-solid fa-circle-check mb-2 block text-xl text-emerald-500"></i>
+                                Alles erledigt &mdash; nichts zu tun.
+                            </div>
+                        @endforelse
+                    </div>
+                </div>
 
                 <div class="relative flex items-center gap-3" id="user-menu-trigger">
                     <div class="hidden text-right sm:block">
@@ -221,6 +388,46 @@ document.addEventListener('DOMContentLoaded', () => {
 document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
     document.getElementById('admin-sidebar').classList.toggle('-translate-x-full');
 });
+
+/* ── Theme toggle (persisted in localStorage) ───────────────────────── */
+(function () {
+    const btn = document.getElementById('zw-theme-toggle');
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+            document.documentElement.removeAttribute('data-theme');
+        } else {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+        try { localStorage.setItem('zw-admin-theme', isDark ? 'light' : 'dark'); } catch (e) {}
+    });
+})();
+
+/* ── Notification dropdown ──────────────────────────────────────────── */
+(function () {
+    const trigger = document.getElementById('zw-notif-trigger');
+    const dropdown = document.getElementById('zw-notif-dropdown');
+    if (!trigger || !dropdown) return;
+
+    function close() {
+        dropdown.hidden = true;
+        trigger.setAttribute('aria-expanded', 'false');
+    }
+
+    trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = dropdown.hidden;
+        dropdown.hidden = !open;
+        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+        // Close the user menu if it happens to be open
+        document.getElementById('user-dropdown')?.classList.add('hidden');
+    });
+
+    dropdown.addEventListener('click', (e) => e.stopPropagation());
+    document.addEventListener('click', close);
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+})();
 
 document.getElementById('user-menu-trigger')?.addEventListener('click', (e) => {
     document.getElementById('user-dropdown').classList.toggle('hidden');

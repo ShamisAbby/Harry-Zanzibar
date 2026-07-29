@@ -49,7 +49,7 @@
         ];
     @endphp
     @foreach ($periodCards as $card)
-        <div style="background:white; border-radius:12px; padding:20px 22px; box-shadow:0 1px 3px rgba(0,0,0,.06); border-top:3px solid {{ $card['color'] }}; position:relative; overflow:hidden;">
+        <div class="zw-surface" style="border-radius:12px; padding:20px 22px; box-shadow:0 1px 3px rgba(0,0,0,.06); border-top:3px solid {{ $card['color'] }}; position:relative; overflow:hidden;">
             <div style="position:absolute; top:12px; right:16px; font-size:11px; font-weight:700; background:{{ $card['color'] }}1a; color:{{ $card['color'] }}; padding:3px 10px; border-radius:50px; letter-spacing:1px;">{{ $card['label'] }}</div>
             <div class="font-admin-heading" style="font-size:32px; font-weight:700; color:#1a1a1a; line-height:1; margin-bottom:6px;">{{ number_format($card['value']) }}</div>
             <div style="font-size:12px; color:#64748b; font-weight:500;">Gesamtbesuche</div>
@@ -251,6 +251,11 @@
 
 @push('scripts')
 <script>
+// Theme-aware chart colours (re-read on toggle below)
+const zwDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+const gridColor = () => (zwDark() ? 'rgba(148,163,184,.14)' : '#f1f5f9');
+const tickColor = () => (zwDark() ? '#94a3b8' : '#64748b');
+
 // ── Visitor Trend Chart ─────────────────────────────────────────────────
 const trendData = @json($visitTrend);
 const trendLabels = trendData.map(d => {
@@ -258,7 +263,7 @@ const trendLabels = trendData.map(d => {
     return dt.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
 });
 
-new Chart(document.getElementById('visitTrendChart'), {
+const visitChart = new Chart(document.getElementById('visitTrendChart'), {
     type: 'line',
     data: {
         labels: trendLabels.length ? trendLabels : ['Keine Daten'],
@@ -292,11 +297,11 @@ new Chart(document.getElementById('visitTrendChart'), {
         responsive: true,
         interaction: { mode: 'index', intersect: false },
         plugins: {
-            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 12 } } },
+            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 12 }, color: tickColor() } },
         },
         scales: {
-            y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#f1f5f9' } },
-            x: { grid: { display: false }, ticks: { maxRotation: 30, font: { size: 10 } } }
+            y: { beginAtZero: true, ticks: { precision: 0, color: tickColor() }, grid: { color: gridColor() } },
+            x: { grid: { display: false }, ticks: { maxRotation: 30, font: { size: 10 }, color: tickColor() } }
         }
     }
 });
@@ -308,7 +313,7 @@ const rLabels = revenueData.map(d => {
     return new Date(y, m - 1).toLocaleDateString('de-DE', { month: 'short', year: '2-digit' });
 });
 
-new Chart(document.getElementById('revenueChart'), {
+const revChart = new Chart(document.getElementById('revenueChart'), {
     type: 'bar',
     data: {
         labels: rLabels.length ? rLabels : ['Keine Daten'],
@@ -329,10 +334,24 @@ new Chart(document.getElementById('revenueChart'), {
             tooltip: { callbacks: { label: ctx => '€ ' + ctx.raw.toLocaleString('de-DE') } }
         },
         scales: {
-            y: { beginAtZero: true, ticks: { callback: v => '€ ' + v.toLocaleString('de-DE') }, grid: { color: '#f1f5f9' } },
-            x: { grid: { display: false } }
+            y: { beginAtZero: true, ticks: { callback: v => '€ ' + v.toLocaleString('de-DE'), color: tickColor() }, grid: { color: gridColor() } },
+            x: { grid: { display: false }, ticks: { color: tickColor() } }
         }
     }
+});
+
+// Repaint both charts when the theme toggle flips
+document.getElementById('zw-theme-toggle')?.addEventListener('click', () => {
+    setTimeout(() => {
+        [visitChart, revChart].forEach(ch => {
+            if (!ch) return;
+            ch.options.scales.y.grid.color = gridColor();
+            ch.options.scales.y.ticks.color = tickColor();
+            ch.options.scales.x.ticks.color = tickColor();
+            if (ch.options.plugins.legend.labels) ch.options.plugins.legend.labels.color = tickColor();
+            ch.update('none');
+        });
+    }, 0);
 });
 </script>
 @endpush
