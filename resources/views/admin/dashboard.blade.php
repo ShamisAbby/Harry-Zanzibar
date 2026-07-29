@@ -5,6 +5,16 @@
 
 @push('head')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+    /* Hand-written asymmetric grids — Tailwind arbitrary-value column
+       templates aren't in the compiled stylesheet and would collapse these
+       to a single column. */
+    .zw-adm-2-1, .zw-adm-1-2 { display: grid; grid-template-columns: 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
+    @media (min-width: 1024px) {
+        .zw-adm-2-1 { grid-template-columns: 2fr 1fr; }
+        .zw-adm-1-2 { grid-template-columns: 1fr 2fr; }
+    }
+</style>
 @endpush
 
 @section('content')
@@ -52,7 +62,7 @@
 </div>
 
 {{-- ── VISITOR TREND + BUSINESS KPIS ──────────────────────────────────── --}}
-<div class="grid grid-cols-1 gap-5 lg:grid-cols-[2fr_1fr]" style="margin-bottom:20px;">
+<div class="zw-adm-2-1">
     <div class="rounded-xl bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
             <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-chart-area" style="color:var(--zanzibar-secondary);"></i> Besucher &mdash; Letzte 14 Tage</h3>
@@ -93,7 +103,7 @@
 </div>
 
 {{-- ── TOP PAGES + REVENUE CHART ──────────────────────────────────────── --}}
-<div class="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_2fr]" style="margin-bottom:20px;">
+<div class="zw-adm-1-2">
     <div class="rounded-xl bg-white shadow-sm">
         <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
             <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-fire" style="color:var(--zanzibar-secondary);"></i> Top-Seiten (30 Tage)</h3>

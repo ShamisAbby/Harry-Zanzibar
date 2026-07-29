@@ -84,17 +84,36 @@
     @media (min-width: 640px)  { .zw-trust { grid-template-columns: repeat(2, 1fr); } }
     @media (min-width: 1024px) { .zw-trust { grid-template-columns: repeat(4, 1fr); } }
 
-    /* DESTINATION CARDS — CSS hover (works with :focus-visible for keyboard,
-       and degrades gracefully on touch, unlike inline onmouseover). */
+    /* DESTINATION CARDS — full hand-written grid + scrim. The previous
+       Tailwind arbitrary-value grid and /85 gradient opacities were not in
+       the compiled stylesheet, which collapsed this to one full-bleed column
+       with no dark scrim behind the captions. */
+    .zw-dest-grid { display: grid; grid-template-columns: 1fr; }
+    @media (min-width: 640px)  { .zw-dest-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .zw-dest-grid { grid-template-columns: 1.35fr 1fr 1fr; } }
+
     .zw-dest { position: relative; display: flex; align-items: flex-end; overflow: hidden;
-               height: clamp(19rem, 46vw, 32.5rem); }
-    .zw-dest img { transition: transform .7s cubic-bezier(.16,1,.3,1); }
+               height: clamp(17rem, 38vw, 30rem); }
+    /* Last card spans the full row when 3 items land in a 2-col layout. */
+    @media (min-width: 640px) and (max-width: 1023px) {
+        .zw-dest-grid > .zw-dest:last-child { grid-column: 1 / -1; height: clamp(15rem, 30vw, 20rem); }
+    }
+
+    .zw-dest img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+                   transition: transform .7s cubic-bezier(.16,1,.3,1); }
     .zw-dest:hover img, .zw-dest:focus-visible img { transform: scale(1.07); }
+
+    /* Always-on legibility scrim — strong at the base where the caption sits. */
+    .zw-dest-scrim { position: absolute; inset: 0;
+                     background: linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 28%, rgba(0,0,0,.12) 55%, rgba(0,0,0,0) 100%); }
     .zw-dest-tint { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease;
-                    background: linear-gradient(to top, var(--zanzibar-primary), transparent 70%); }
-    .zw-dest:hover .zw-dest-tint, .zw-dest:focus-visible .zw-dest-tint { opacity: .8; }
-    .zw-dest-link { border-bottom: 1px solid rgba(255,255,255,.4); transition: border-color .3s ease, gap .3s ease; }
-    .zw-dest:hover .zw-dest-link { border-color: var(--zanzibar-secondary); }
+                    background: linear-gradient(to top, var(--zanzibar-primary) 10%, transparent 75%); }
+    .zw-dest:hover .zw-dest-tint, .zw-dest:focus-visible .zw-dest-tint { opacity: .85; }
+
+    .zw-dest-body { position: relative; z-index: 2; width: 100%; padding: clamp(1.25rem, 3vw, 2rem); }
+    .zw-dest-link { display: inline-flex; align-items: center; gap: .5rem; padding-bottom: 2px;
+                    border-bottom: 1px solid rgba(255,255,255,.45); transition: border-color .3s ease, color .3s ease; }
+    .zw-dest:hover .zw-dest-link { border-color: var(--zanzibar-secondary); color: var(--zanzibar-secondary); }
 
     /* FEATURE GRID (Warum wir) — hairline gaps, comfortable padding on phones. */
     .zw-feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px;
@@ -237,7 +256,7 @@
 </div>
 
 {{-- ============ 3 DESTINATION CARDS ============ --}}
-<div class="grid grid-cols-1 lg:grid-cols-[1.4fr_1fr_1fr]" id="tours-anchor">
+<div class="zw-dest-grid" id="tours-anchor">
     @php
         $destinations = [
             ['tag' => 'Strandparadies', 'title' => 'Nungwi', 'text' => 'Weiße Strände &middot; Sonnenuntergänge &middot; Dhau-Boote', 'image' => \App\Models\Setting::get('hero_image_1', 'tours/safari-blue.jpg'), 'href' => route('tours.index')],
@@ -246,15 +265,15 @@
         ];
     @endphp
     @foreach ($destinations as $dest)
-        <a href="{{ $dest['href'] }}" data-reveal class="zw-dest">
-            <img src="{{ asset('storage/'.$dest['image']) }}" alt="{{ $dest['title'] }}" loading="lazy" class="absolute inset-0 size-full object-cover">
-            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent"></div>
+        <a href="{{ $dest['href'] }}" data-reveal style="transition-delay:{{ $loop->index * 0.08 }}s;" class="zw-dest">
+            <img src="{{ asset('storage/'.$dest['image']) }}" alt="{{ $dest['title'] }}" loading="lazy">
+            <div class="zw-dest-scrim"></div>
             <div class="zw-dest-tint"></div>
-            <div class="relative p-6 text-white sm:p-8">
-                <span class="text-[10px] font-bold uppercase tracking-[0.25em]" style="color:var(--zanzibar-secondary);">{!! $dest['tag'] !!}</span>
-                <h3 class="zw-h3 font-heading mt-2 font-bold">{{ $dest['title'] }}</h3>
-                <p class="mt-2.5 text-xs text-white/70">{!! $dest['text'] !!}</p>
-                <span class="zw-dest-link mt-5 inline-flex items-center gap-2 pb-0.5 text-[11px] font-bold uppercase tracking-[0.2em] text-white">
+            <div class="zw-dest-body text-white">
+                <span class="text-[10px] font-bold uppercase tracking-[0.25em] drop-shadow" style="color:var(--zanzibar-secondary);">{!! $dest['tag'] !!}</span>
+                <h3 class="zw-h3 font-heading mt-2 font-bold drop-shadow-md">{{ $dest['title'] }}</h3>
+                <p class="mt-2 text-xs text-white/80 drop-shadow sm:text-[13px]">{!! $dest['text'] !!}</p>
+                <span class="zw-dest-link mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-white">
                     Entdecken
                     <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </span>
