@@ -132,9 +132,15 @@ class PageVisit extends Model
             ->get();
     }
 
-    public static function deviceBreakdown(): array
+    public static function deviceBreakdown(?int $days = null): array
     {
-        $rows = static::real()
+        $query = static::real();
+
+        if ($days !== null) {
+            $query->lastDays($days);
+        }
+
+        $rows = $query
             ->selectRaw('device_type, COUNT(*) as count')
             ->groupBy('device_type')
             ->pluck('count', 'device_type')
@@ -147,16 +153,64 @@ class PageVisit extends Model
         ];
     }
 
-    public static function topReferrers(int $limit = 10): Collection
+    /**
+     * Visit counts grouped by browser family, biggest first.
+     */
+    public static function browserBreakdown(int $limit = 6, ?int $days = null): Collection
     {
-        return static::real()
+        $query = static::real()->whereNotNull('browser')->where('browser', '!=', '');
+
+        if ($days !== null) {
+            $query->lastDays($days);
+        }
+
+        return $query
+            ->selectRaw('browser, COUNT(*) as visits')
+            ->groupBy('browser')
+            ->orderByDesc('visits')
+            ->limit($limit)
+            ->get();
+    }
+
+    public static function topReferrers(int $limit = 10, ?int $days = null): Collection
+    {
+        $query = static::real()
             ->whereNotNull('referer')
-            ->where('referer', '!=', '')
+            ->where('referer', '!=', '');
+
+        if ($days !== null) {
+            $query->lastDays($days);
+        }
+
+        return $query
             ->selectRaw('referer, COUNT(*) as visits')
             ->groupBy('referer')
             ->orderByDesc('visits')
             ->limit($limit)
             ->get();
+    }
+
+    /**
+     * Direct (no referer) versus referred traffic.
+     */
+    public static function trafficSources(?int $days = null): array
+    {
+        $query = static::real();
+
+        if ($days !== null) {
+            $query->lastDays($days);
+        }
+
+        $rows = $query
+            ->selectRaw("CASE WHEN referer IS NULL OR referer = '' THEN 'direct' ELSE 'referral' END as src, COUNT(*) as total")
+            ->groupBy('src')
+            ->pluck('total', 'src')
+            ->toArray();
+
+        return [
+            'direct' => (int) ($rows['direct'] ?? 0),
+            'referral' => (int) ($rows['referral'] ?? 0),
+        ];
     }
 
     public static function hourlyToday(): Collection
@@ -168,5 +222,47 @@ class PageVisit extends Model
             ->orderBy('hour')
             ->get()
             ->keyBy('hour');
+    }
+
+    /**
+     * Visits per hour-of-day across a window — far more useful than a single
+     * day's numbers, which are usually empty on a low-traffic site.
+     * Returns a 0..23 indexed array so the chart always has a full x-axis.
+     */
+    public static function hourlyProfile(int $days = 30): array
+    {
+        $rows = static::real()
+            ->lastDays($days)
+            ->selectRaw('HOUR(created_at) as hour, COUNT(*) as visits')
+            ->groupBy('hour')
+            ->pluck('visits', 'hour')
+            ->toArray();
+
+        $out = [];
+        for ($h = 0; $h < 24; $h++) {
+            $out[$h] = (int) ($rows[$h] ?? 0);
+        }
+
+        return $out;
+    }
+
+    /**
+     * Daily trend padded so every day in the window has a row, including
+     * zero-visit days — otherwise line charts show misleading gaps.
+     */
+    public static function dailyTrendPadded(int $days = 30): Collection
+    {
+        $rows = static::dailyTrend($days)->keyBy(fn ($r) => (string) $r->date);
+
+        return collect(range($days - 1, 0))->map(function (int $back) use ($rows) {
+            $date = now()->subDays($back)->toDateString();
+            $row = $rows->get($date);
+
+            return (object) [
+                'date' => $date,
+                'visits' => (int) ($row->visits ?? 0),
+                'unique_visits' => (int) ($row->unique_visits ?? 0),
+            ];
+        });
     }
 }
