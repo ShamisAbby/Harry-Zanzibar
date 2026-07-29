@@ -112,8 +112,8 @@
                 @endif
                 @foreach ($section['items'] as $item)
                     <a href="{{ route($item['route']) }}"
-                       class="mb-0.5 flex items-center gap-3 border-l-[3px] px-3 py-2.5 text-sm font-medium transition
-                              {{ request()->routeIs($item['pattern']) ? 'border-[var(--zanzibar-secondary)] bg-[var(--zanzibar-secondary)]/10 text-[var(--zanzibar-secondary)]' : 'border-transparent text-white/65 hover:bg-white/[.06] hover:text-white' }}">
+                       class="mb-0.5 flex items-center gap-3 border-l-4 px-3 py-2.5 text-sm font-medium transition
+                              {{ request()->routeIs($item['pattern']) ? 'border-[var(--zanzibar-secondary)] text-[var(--zanzibar-secondary)]' : 'border-transparent text-white/70 hover:bg-white/10 hover:text-white' }}">
                         <i class="fa-solid {{ $item['icon'] }} w-4 text-center"></i>
                         <span class="flex-1">{{ $item['text'] }}</span>
                         @if (!empty($item['badge']))

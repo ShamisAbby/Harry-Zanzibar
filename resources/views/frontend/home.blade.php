@@ -168,12 +168,13 @@
     @foreach ($destinations as $dest)
         <a href="{{ $dest['href'] }}" data-reveal class="group relative flex h-[340px] items-end overflow-hidden lg:h-[520px]">
             <img src="{{ asset('storage/'.$dest['image']) }}" alt="{{ $dest['title'] }}" loading="lazy" class="absolute inset-0 size-full object-cover transition-transform duration-700" style="transform:scale(1);" onmouseover="this.style.transform='scale(1.07)'" onmouseout="this.style.transform='scale(1)'">
-            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent transition-colors duration-500 group-hover:from-[color:var(--zanzibar-primary)]/80"></div>
+            <div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/10 to-transparent"></div>
+            <div class="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-80" style="background:linear-gradient(to top, var(--zanzibar-primary), transparent 70%);"></div>
             <div class="relative p-8 text-white">
                 <span class="text-[10px] font-bold uppercase tracking-[0.25em]" style="color:var(--zanzibar-secondary);">{!! $dest['tag'] !!}</span>
                 <h3 class="font-heading mt-2 text-4xl font-bold leading-none">{{ $dest['title'] }}</h3>
                 <p class="mt-2.5 text-xs text-white/70">{!! $dest['text'] !!}</p>
-                <span class="zw-link-sweep mt-5 inline-flex items-center gap-2 border-b border-white/40 pb-0.5 text-[11px] font-bold uppercase tracking-[0.2em] transition-colors group-hover:border-[color:var(--zanzibar-secondary)]" style="color:white;">
+                <span class="zw-link-sweep mt-5 inline-flex items-center gap-2 border-b pb-0.5 text-[11px] font-bold uppercase tracking-[0.2em]" style="color:white; border-color:rgba(255,255,255,.4);" onmouseover="this.style.borderColor='var(--zanzibar-secondary)';" onmouseout="this.style.borderColor='rgba(255,255,255,.4)';">
                     Entdecken
                     <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
                 </span>
