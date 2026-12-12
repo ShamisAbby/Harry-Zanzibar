@@ -161,7 +161,7 @@
                     @foreach ($tour->gallery as $image)
                         <div class="relative">
                             <img src="{{ $image->image_url }}" class="h-20 w-28 rounded-lg object-cover">
-                            <form method="POST" action="{{ route('admin.tours.gallery.destroy', [$tour, $image]) }}" onsubmit="return confirm('Image entfernen?');" class="absolute -right-1 -top-1">
+                            <form method="POST" action="{{ route('admin.tours.gallery.destroy', [$tour, $image]) }}" data-confirm-title="Bild entfernen?" data-confirm="Dieses Bild wird aus der Galerie dieser Tour entfernt." class="absolute -right-1 -top-1">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-xs text-white shadow">&times;</button>
                             </form>

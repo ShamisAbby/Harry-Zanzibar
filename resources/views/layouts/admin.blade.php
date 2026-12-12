@@ -555,6 +555,8 @@ document.addEventListener('click', (e) => {
 });
 </script>
 
+@include('admin.partials.confirm-dialog')
+
 @stack('scripts')
 </body>
 </html>

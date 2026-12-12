@@ -49,7 +49,7 @@
                     </td>
                     <td class="px-4 py-2 text-right">
                         <a href="{{ route('admin.hero-slides.edit', $slide) }}" class="mr-2 text-[var(--zanzibar-primary)] hover:underline"><i class="fa-solid fa-pen"></i></a>
-                        <form method="POST" action="{{ route('admin.hero-slides.destroy', $slide) }}" class="inline" onsubmit="return confirm('Delete this slide?');">
+                        <form method="POST" action="{{ route('admin.hero-slides.destroy', $slide) }}" class="inline" data-confirm-title="Slide löschen?" data-confirm="Dieses Slide wird aus dem Hero-Slider entfernt.">
                             @csrf @method('DELETE')
                             <button type="submit" class="text-red-500 hover:underline"><i class="fa-solid fa-trash"></i></button>
                         </form>

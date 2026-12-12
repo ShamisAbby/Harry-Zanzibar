@@ -58,7 +58,7 @@
                                 {{ $review->is_approved ? 'Verbergen' : 'Freigeben' }}
                             </button>
                         </form>
-                        <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" class="inline" onsubmit="return confirm('Delete this review?');">
+                        <form method="POST" action="{{ route('admin.reviews.destroy', $review) }}" class="inline" data-confirm-title="Bewertung löschen?" data-confirm="Diese Bewertung wird endgültig gelöscht.">
                             @csrf @method('DELETE')
                             <button type="submit" class="text-red-500 hover:underline"><i class="fa-solid fa-trash"></i></button>
                         </form>

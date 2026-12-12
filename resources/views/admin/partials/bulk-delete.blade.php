@@ -5,7 +5,9 @@
     Header checkbox:  <input type="checkbox" class="bd-check" data-bulk-all>
 --}}
 <form id="bulk-delete-form" method="POST" action="{{ $action }}"
-      onsubmit="return confirm(this.dataset.count + ' {{ $noun }} endgültig löschen? Das kann nicht rückgängig gemacht werden.');">
+      data-confirm-title="{count} {{ $noun }} löschen?"
+      data-confirm="Die ausgewählten {{ $noun }} werden endgültig aus dem System entfernt."
+      data-confirm-button="{count} löschen">
     @csrf
     @method('DELETE')
 </form>

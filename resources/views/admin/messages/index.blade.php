@@ -45,7 +45,7 @@
                     </td>
                     <td class="px-4 py-2 text-right font-normal">
                         <a href="{{ route('admin.messages.show', $message) }}" class="text-[var(--zanzibar-primary)] hover:underline"><i class="fa-solid fa-eye"></i></a>
-                        <form action="{{ route('admin.messages.destroy', $message) }}" method="POST" class="bd-row-del" onsubmit="return confirm('Nachricht von {{ addslashes($message->name) }} wirklich löschen?');">@csrf @method('DELETE')<button type="submit" title="Löschen"><i class="fa-solid fa-trash"></i></button></form>
+                        <form action="{{ route('admin.messages.destroy', $message) }}" method="POST" class="bd-row-del" data-confirm-title="Nachricht löschen?" data-confirm="Die Nachricht von {{ $message->name }} ({{ $message->email }}) wird endgültig gelöscht.">@csrf @method('DELETE')<button type="submit" title="Löschen"><i class="fa-solid fa-trash"></i></button></form>
                     </td>
                 </tr>
             @empty
