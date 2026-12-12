@@ -69,6 +69,8 @@ Add `127.0.0.1 harry-zanzibar.test` to `/etc/hosts`, restart Apache, visit `http
 
 ## Deployment notes
 
+- **Live deploys:** every push to `main` on GitHub auto-deploys to harrydeutscherreiseleiter.com (Hostinger Git + GitHub webhook). `public/build` is committed, so run `npm run build` and commit before pushing CSS/JS changes.
+- Hostinger's post-pull `composer install` currently fails, so new PHP packages or migrations must be run over SSH: `php artisan migrate --force` / `composer install --no-dev`.
 - Booking/contact/newsletter emails are queued — run a queue worker (`php artisan queue:work`, or Supervisor with `deploy/supervisor-queue-worker.conf` in production) or nothing gets emailed.
 - `MAIL_MAILER=log` by default — set real SMTP credentials before launch.
 - Analytics/tracking IDs (GA4, GTM, Meta Pixel, etc.), the WhatsApp number, and maintenance mode are managed from the CMS at `/admin/settings`, not `.env`.
