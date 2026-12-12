@@ -6,17 +6,8 @@
     $keywords = 'Sansibar Touren, Zanzibar Tours, Sansibar Safari, Safari Blue, Zanzibar Safari, deutschsprachiger Reiseleiter Sansibar, lokaler Tourguide Zanzibar, Sansibar Ausflüge, Sansibar Reiseleiter Deutsch, Tansania Safari kombinieren';
 
     /*
-     * Single source of truth for the homepage FAQ.
-     *
-     * Used BOTH by the visible accordion and by the FAQPage structured data
-     * below. They were previously two separate arrays, so the schema kept
-     * serving the old wording after the visible text was corrected — Google
-     * would have read claims the page no longer made.
-     *
-     * It is also defined as a variable rather than inline in the component
-     * attribute: an answer containing double quotes used to close the HTML
-     * attribute early, which stopped the component compiling and printed the
-     * raw PHP array onto the page.
+     * Single source of truth for the homepage FAQ: used by the visible
+     * accordion AND the FAQPage structured data, so the two never drift.
      */
     $homeFaqs = [
         [
@@ -36,6 +27,28 @@
             'answer'   => 'Ja. Viele unserer Touren sind auch für Familien geeignet. Das Programm und Tempo können wir gerne an die Kinder anpassen.',
         ],
     ];
+
+    /*
+     * Resolve an image from a Settings key with a fallback path. Settings may
+     * hold a storage-relative path, a public-relative path or a full URL.
+     * NOTE: comments inside a PHP block must use PHP syntax (Blade comments
+     * here would survive into the compiled PHP and break the page).
+     */
+    $img = function (?string $key, string $fallback) {
+        $value = $key ? trim((string) \App\Models\Setting::get($key, '')) : '';
+        $path  = $value !== '' ? $value : $fallback;
+        if (str_starts_with($path, 'http')) {
+            return $path;
+        }
+        $disk = public_path('storage/'.ltrim($path, '/'));
+
+        return is_file($disk) ? asset('storage/'.ltrim($path, '/')) : asset($path);
+    };
+    $fallbackImg = asset('images/harry-mit-gaesten.jpg');
+    $whatsapp = \App\Models\Setting::get('whatsapp_number', '255628256724');
+    $waText = rawurlencode('Hallo Harry, wir interessieren uns für eine private Tour auf Sansibar. Unser Hotel ist … und wir sind … Personen.');
+    $heroThumbs = $featuredTours->take(3);
+    $bentoTours = $featuredTours->take(6);
 @endphp
 
 @push('schema')
@@ -54,837 +67,586 @@
 
 @push('head')
 <style>
-    /* ───────────────────────────────────────────────────────────────
-       Home page: hand-written responsive CSS.
-       Deliberately not Tailwind utilities — these carry the layout's
-       critical sizing/spacing and must render correctly even before a
-       fresh asset build compiles newly-introduced utility classes.
-       ─────────────────────────────────────────────────────────────── */
+    /* ─── HERO ───────────────────────────────────────────────────── */
+    .hm-hero { position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; overflow: hidden; isolation: isolate; color: #fff; }
+    .hm-slide { position: absolute; inset: 0; z-index: -2; opacity: 0; transition: opacity 1.2s ease-in-out; }
+    .hm-slide.is-active { opacity: 1; }
+    .hm-slide img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.08); transition: transform 7s ease-out; }
+    .hm-slide.is-active img { transform: scale(1); }
+    .hm-hero::after { content: ''; position: absolute; inset: 0; z-index: -1;
+        background: linear-gradient(180deg, rgba(13,58,72,.72) 0%, rgba(13,58,72,.35) 38%, rgba(13,58,72,.45) 70%, rgba(13,58,72,.85) 100%); }
+    .hm-hero-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding-top: 9.5rem; padding-bottom: 3rem; }
+    .hm-hero h1 { font-family: 'Gloock', Georgia, serif; font-weight: 400; font-size: clamp(2.5rem, 6.6vw, 4.8rem); line-height: 1.06; letter-spacing: -.015em; max-width: 15ch; margin: 1rem auto 0; text-shadow: 0 2px 30px rgba(0,0,0,.25); }
+    .hm-hero-lead { max-width: 38rem; margin: 1.3rem auto 0; font-size: clamp(.95rem, 1.5vw, 1.08rem); line-height: 1.75; color: rgba(255,255,255,.88); }
+    .hm-thumbs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; width: min(100%, 31rem); margin: 2rem auto 0; }
+    .hm-thumbs a { display: block; aspect-ratio: 1.45; overflow: hidden; border-radius: .7rem; border: 3px solid rgba(255,255,255,.9); box-shadow: 0 14px 30px -12px rgba(0,0,0,.5); }
+    .hm-thumbs img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+    .hm-thumbs a:hover img { transform: scale(1.08); }
+    .hm-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; padding-bottom: 2.25rem; }
+    @media (min-width: 900px) { .hm-tabs { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; padding-bottom: 2.75rem; } }
+    .hm-tab { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3.4rem; padding: .7rem 1rem; border-radius: 6px 6px 22px 6px;
+              background: rgba(255,255,255,.14); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,.18);
+              font-family: 'Gloock', Georgia, serif; font-size: clamp(.95rem, 1.6vw, 1.12rem); color: #fff; text-decoration: none; transition: background-color .25s ease, color .25s ease; }
+    @media (max-width: 899px) { .hm-tab { min-height: 3rem; padding: .55rem .6rem; font-size: .9rem; line-height: 1.2; text-align: center; } }
+    .hm-tab:hover, .hm-tab.is-on { background: var(--lg-lime); border-color: var(--lg-lime); color: var(--lg-teal); }
 
-    /* Fluid type — scales smoothly between phone and desktop instead of
-       jumping at breakpoints. */
-    .zw-h1  { font-size: clamp(2.25rem, 7.5vw, 4.5rem);  line-height: 1.06; letter-spacing: -.02em; }
-    .zw-h2  { font-size: clamp(1.75rem, 4.2vw, 3rem);    line-height: 1.15; }
-    .zw-h3  { font-size: clamp(1.75rem, 5vw, 2.25rem);   line-height: 1.1; }
-    .zw-lead{ font-size: clamp(.95rem, 1.6vw, 1.125rem); line-height: 1.75; }
+    /* ─── QUICK INQUIRY (overlaps the hero edge) ─────────────────── */
+    .hm-inq { position: relative; z-index: 5; margin-top: -1.75rem; }
+    .hm-inq form { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; overflow: hidden; border-radius: 1rem; background: var(--lg-line);
+                   box-shadow: 0 24px 50px -24px rgba(13,58,72,.45); }
+    .hm-inq form > * { background: #fff; }
+    .hm-inq .hm-inq-date, .hm-inq .hm-inq-go, .hm-inq .hm-inq-cell:first-child { grid-column: 1 / -1; }
+    @media (min-width: 900px) { .hm-inq form { grid-template-columns: 1.1fr 1fr 1fr 1.25fr auto; } .hm-inq .hm-inq-date, .hm-inq .hm-inq-go, .hm-inq .hm-inq-cell:first-child { grid-column: auto; } }
+    .hm-inq-cell { display: flex; flex-direction: column; justify-content: center; padding: .9rem 1.3rem; }
+    .hm-inq-label { font-size: .68rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #3f7d8f; }
+    .hm-qty { display: inline-flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem; border-radius: 999px; border: 1.5px solid var(--lg-line); color: var(--lg-teal); font-weight: 600; }
+    .hm-qty:hover { background: var(--lg-sky); }
+    .hm-inq-go { display: flex; align-items: center; justify-content: center; gap: .5rem; padding: 1rem 2rem; background: var(--lg-lime) !important; color: var(--lg-teal); font-weight: 700; font-size: .95rem; }
+    .hm-inq-go:hover { background: var(--lg-lime-d) !important; }
 
-    /* Consistent vertical rhythm across every section. */
-    .zw-sec { padding-top: clamp(3.5rem, 8vw, 7.5rem); padding-bottom: clamp(3.5rem, 8vw, 7.5rem); }
+    /* ─── ABOUT ─────────────────────────────────────────────────── */
+    .hm-about { display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: center; }
+    @media (min-width: 1024px) { .hm-about { grid-template-columns: .95fr 1.05fr; gap: 4.5rem; } }
+    .hm-about-media { position: relative; }
+    .hm-about-media img { display: block; width: 100%; border-radius: 1.25rem; box-shadow: 0 30px 60px -30px rgba(13,58,72,.55); }
+    .hm-stamp { position: absolute; width: 7.5rem; height: 7.5rem; top: -1.5rem; left: -1rem; color: var(--lg-teal); background: #fff; border-radius: 999px; box-shadow: 0 10px 30px -10px rgba(13,58,72,.4); }
+    .hm-stamp svg.ring { animation: lg-spin 22s linear infinite; }
+    @media (min-width: 1024px) { .hm-stamp { left: -2.5rem; } }
+    .hm-feats { display: grid; grid-template-columns: 1fr; gap: 1.6rem 2rem; margin-top: 2rem; }
+    @media (min-width: 560px) { .hm-feats { grid-template-columns: 1fr 1fr; } }
+    .hm-feat-ico { width: 2.9rem; height: 2.9rem; color: var(--lg-teal); }
+    .hm-feat h3 { margin-top: .7rem; font-family: 'Gloock', Georgia, serif; font-size: 1.22rem; color: var(--lg-teal); }
+    .hm-feat p { margin-top: .35rem; font-size: .9rem; line-height: 1.65; color: var(--lg-text); }
 
-    /* HERO — min-height (not fixed height) so it always fills at least one
-       viewport but can grow rather than clip on short/landscape screens. */
-    .zw-hero { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;
-               min-height: 100vh; min-height: 100dvh; }
-    .zw-hero-slide-counter { position: absolute; top: 108px; left: 40px; z-index: 20; }
-    .zw-hero-scroll-line { position: absolute; left: 40px; bottom: 40px; z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-    .zw-hero-scroll-line span { writing-mode: vertical-rl; font-size: 9px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,.5); }
-    .zw-hero-scroll-line::after { content: ''; width: 1px; height: 50px; background: linear-gradient(to bottom, var(--zanzibar-secondary), transparent); }
+    /* ─── DESTINATIONS ──────────────────────────────────────────── */
+    .hm-dest-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; margin-top: 2.75rem; }
+    @media (min-width: 640px) { .hm-dest-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hm-dest { aspect-ratio: .9; } }
+    @media (min-width: 1024px) { .hm-dest { aspect-ratio: .82; } }
+    @media (min-width: 1024px) { .hm-dest-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; } }
+    .hm-dest { position: relative; display: block; aspect-ratio: 1.25; overflow: hidden; border-radius: 1rem; color: #fff; text-decoration: none; }
+    .hm-dest img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.16,1,.3,1); }
+    .hm-dest:hover img { transform: scale(1.07); }
+    .hm-dest::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(13,58,72,.88) 0%, rgba(13,58,72,.25) 45%, rgba(13,58,72,0) 70%); }
+    .hm-dest-body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 1.4rem 1.5rem; }
+    .hm-dest h3 { font-family: 'Gloock', Georgia, serif; font-size: 1.6rem; line-height: 1.15; }
+    .hm-dest p { margin-top: .35rem; font-size: .85rem; color: rgba(255,255,255,.85); }
+    .hm-dest-go { position: absolute; top: 1rem; right: 1rem; z-index: 2; display: inline-flex; width: 2.5rem; height: 2.5rem; align-items: center; justify-content: center; border-radius: 6px 6px 16px 6px;
+                  background: var(--lg-lime); color: var(--lg-teal); opacity: 0; transform: translateY(-6px); transition: all .3s ease; }
+    .hm-dest:hover .hm-dest-go { opacity: 1; transform: translateY(0); }
 
-    /* Hero slide crossfade (only engages if 2+ slides exist) */
-    .zw-hero-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1.2s ease-in-out; }
-    .zw-hero-slide.is-active { opacity: 1; }
-    .zw-hero-slide img { transform: scale(1.08); transition: transform 6s ease-out; }
-    .zw-hero-slide.is-active img { transform: scale(1); }
+    /* ─── SERVICES + PROMO ─────────────────────────────────────── */
+    .hm-serv { display: grid; grid-template-columns: 1fr; gap: 2.5rem; }
+    @media (min-width: 1024px) { .hm-serv { grid-template-columns: 1.05fr .95fr; gap: 3rem; align-items: stretch; } }
+    .hm-serv-grid { display: grid; grid-template-columns: 1fr; gap: 1rem; margin-top: 2rem; }
+    @media (min-width: 560px) { .hm-serv-grid { grid-template-columns: 1fr 1fr; } }
+    .hm-serv-card { padding: 1.6rem 1.5rem; border-radius: .9rem; background: var(--lg-teal); color: #fff; transition: transform .35s cubic-bezier(.16,1,.3,1), background-color .3s ease; }
+    .hm-serv-card:hover { transform: translateY(-4px); background: var(--lg-teal-2); }
+    .hm-serv-card svg { width: 2.6rem; height: 2.6rem; color: var(--lg-lime); }
+    .hm-serv-card h3 { margin-top: .9rem; font-family: 'Gloock', Georgia, serif; font-size: 1.18rem; }
+    .hm-serv-card p { margin-top: .4rem; font-size: .86rem; line-height: 1.6; color: rgba(255,255,255,.75); }
+    .hm-promo { position: relative; display: flex; flex-direction: column; justify-content: space-between; min-height: 28rem; overflow: hidden; padding: 2.5rem 2rem;
+                border-radius: 1.1rem 1.1rem 4.5rem 1.1rem; color: #fff; text-align: center; isolation: isolate; }
+    .hm-promo > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+    .hm-promo::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(13,58,72,.75) 0%, rgba(13,58,72,.15) 45%, rgba(13,58,72,.8) 100%); }
+    .hm-promo-big { font-family: 'Gloock', Georgia, serif; font-size: clamp(2.6rem, 5.5vw, 4rem); line-height: 1; }
+    .hm-promo-badge { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 6.5rem; height: 6.5rem; margin: 1.4rem auto 0; border-radius: 999px;
+                      background: #fff; color: var(--lg-teal); font-family: 'Gloock', Georgia, serif; font-size: 1.05rem; line-height: 1.1; transform: rotate(-10deg); box-shadow: 0 12px 30px -10px rgba(0,0,0,.45); }
 
-    /* Hero eyebrow: drop the flanking rules on phones so the label doesn't
-       wrap into a broken three-line stack. */
-    .zw-hero-rule { display: none; }
-    @media (min-width: 640px) { .zw-hero-rule { display: block; } }
-
-    /* QUICK-INQUIRY — stacked card on phones, single inline pill on desktop. */
-    .zw-inquiry { display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
-                  background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.22);
-                  border-radius: 1rem; overflow: hidden; }
-    .zw-inquiry > * { background: rgba(255,255,255,.10); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
-    .zw-inquiry-date { grid-column: 1 / -1; }
-    .zw-inquiry-submit { grid-column: 1 / -1; padding: .95rem 1.5rem; }
+    /* ─── TOURS BENTO ───────────────────────────────────────────── */
+    .hm-bento { display: grid; grid-template-columns: 1fr; gap: 1.25rem; margin-top: 2.75rem; }
+    @media (min-width: 640px) { .hm-bento { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (min-width: 1024px) {
-        .zw-inquiry { grid-template-columns: 1fr 1fr 1.2fr auto; border-radius: 1rem; }
-        .zw-inquiry-date, .zw-inquiry-submit { grid-column: auto; }
-        .zw-inquiry-submit { padding: 0 2rem; }
+        .hm-bento { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 16.5rem; gap: 1.5rem; }
+        .hm-bento > :nth-child(1) { grid-column: span 2; grid-row: span 2; }
+        /* Six tours: big card top-left, big card bottom-right, four small ones around them */
+        .hm-bento--6 > :nth-child(4) { grid-area: 3 / 1 / 4 / 2; }
+        .hm-bento--6 > :nth-child(5) { grid-area: 3 / 2 / 4 / 3; }
+        .hm-bento--6 > :nth-child(6) { grid-area: 2 / 3 / 4 / 5; }
+        .hm-bento--6 > :nth-child(6) h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+        /* Other counts: a wide closing card keeps the grid tidy */
+        .hm-bento--3 > :nth-child(3), .hm-bento--5 > :nth-child(5) { grid-column: span 2; grid-row: span 2; }
+        .hm-bento--4 > :nth-child(4) { grid-column: span 2; }
     }
+    .hm-tour { position: relative; display: block; min-height: 18rem; overflow: hidden; border-radius: 1rem; color: #fff; text-decoration: none; isolation: isolate; }
+    @media (min-width: 1024px) { .hm-tour { min-height: 0; } }
+    .hm-tour img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform .8s cubic-bezier(.16,1,.3,1); }
+    .hm-tour:hover img { transform: scale(1.06); }
+    .hm-tour::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(13,58,72,.92) 0%, rgba(13,58,72,.35) 50%, rgba(13,58,72,.05) 80%); }
+    .hm-tour-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 1.4rem 1.5rem; }
+    .hm-tour h3 { font-family: 'Gloock', Georgia, serif; font-size: 1.35rem; line-height: 1.2; }
+    .hm-bento > :nth-child(1) h3 { font-size: clamp(1.5rem, 2.4vw, 2rem); }
+    .hm-tour ul { margin-top: .7rem; display: grid; gap: .35rem; font-size: .84rem; color: rgba(255,255,255,.9); }
+    .hm-tour li { display: flex; align-items: center; gap: .5rem; }
+    .hm-tour li svg { width: 15px; height: 15px; flex: none; opacity: .9; }
+    .hm-tour-tag { position: absolute; top: 1rem; left: 1rem; padding: .3rem .7rem; border-radius: 5px 5px 14px 5px; background: var(--lg-lime); color: var(--lg-teal); font-size: .72rem; font-weight: 700; }
 
-    /* TRUST BAR — hairline dividers via the 1px-gap trick, so they never
-       orphan at the start of a wrapped row the way border-l does. */
-    .zw-trust { display: grid; grid-template-columns: 1fr; gap: 1px; background: rgba(255,255,255,.09); }
-    .zw-trust > div { background: var(--zanzibar-accent); }
-    @media (min-width: 640px)  { .zw-trust { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1024px) { .zw-trust { grid-template-columns: repeat(4, 1fr); } }
+    /* ─── REVIEWS ───────────────────────────────────────────────── */
+    .hm-rev { position: relative; overflow: hidden; isolation: isolate; color: #fff; }
+    .hm-rev > img.bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+    .hm-rev::after { content: ''; position: absolute; inset: 0; z-index: -1; background: rgba(13,58,72,.9); }
+    .hm-rev-grid { display: grid; grid-template-columns: 1fr; gap: 2.5rem; align-items: center; margin-top: 3rem; }
+    @media (min-width: 1024px) { .hm-rev-grid { grid-template-columns: .9fr 1.1fr; gap: 3.5rem; } }
+    .hm-rev-photo { position: relative; }
+    .hm-rev-photo img { display: block; width: 100%; aspect-ratio: 1.05; object-fit: cover; border-radius: 1.2rem 1.2rem 5rem 1.2rem; }
+    .hm-rev-tabs { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .hm-rev-tab { display: inline-flex; align-items: center; gap: .4rem; padding: .55rem 1rem; border-radius: 6px 6px 18px 6px; border: 1px solid rgba(255,255,255,.55);
+                  background: transparent; color: #fff; font-size: .85rem; font-weight: 500; cursor: pointer; transition: all .2s ease; }
+    .hm-rev-tab:hover, .hm-rev-tab.is-on { background: var(--lg-lime); border-color: var(--lg-lime); color: var(--lg-teal); }
+    .hm-rev-panel { display: none; margin-top: 1.8rem; }
+    .hm-rev-panel.is-on { display: block; animation: hm-fade .5s ease; }
+    @keyframes hm-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .hm-rev-panel h3 { margin-top: .9rem; font-family: 'Gloock', Georgia, serif; font-size: clamp(1.4rem, 2.4vw, 1.85rem); line-height: 1.2; }
+    .hm-rev-panel blockquote { margin-top: .9rem; font-size: 1rem; line-height: 1.8; color: rgba(255,255,255,.82); }
+    .hm-rev-ava { display: inline-flex; align-items: center; justify-content: center; width: 3.2rem; height: 3.2rem; border-radius: 999px; background: var(--lg-lime); color: var(--lg-teal);
+                  font-family: 'Gloock', Georgia, serif; font-size: 1.3rem; border: 3px solid rgba(255,255,255,.25); }
 
-    /* DESTINATION CARDS — full hand-written grid + scrim. The previous
-       Tailwind arbitrary-value grid and /85 gradient opacities were not in
-       the compiled stylesheet, which collapsed this to one full-bleed column
-       with no dark scrim behind the captions. */
-    .zw-dest-grid { display: grid; grid-template-columns: 1fr; }
-    @media (min-width: 640px)  { .zw-dest-grid { grid-template-columns: repeat(2, 1fr); } }
-    @media (min-width: 1024px) { .zw-dest-grid { grid-template-columns: 1.35fr 1fr 1fr; } }
+    /* ─── FAQ + CTA ─────────────────────────────────────────────── */
+    .hm-faq { display: grid; grid-template-columns: 1fr; gap: 2.5rem; }
+    @media (min-width: 1024px) { .hm-faq { grid-template-columns: .85fr 1.15fr; gap: 4rem; align-items: start; } }
+    .hm-faq details { border-radius: .85rem; background: #fff; border: 1px solid var(--lg-line); }
+    .hm-faq details + details { margin-top: .8rem; }
+    .hm-faq summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.15rem 1.35rem; cursor: pointer;
+                      font-family: 'Gloock', Georgia, serif; font-size: 1.08rem; color: var(--lg-teal); }
+    .hm-faq summary::-webkit-details-marker { display: none; }
+    .hm-faq summary .pm { flex: none; display: inline-flex; width: 2rem; height: 2rem; align-items: center; justify-content: center; border-radius: 6px 6px 14px 6px;
+                          background: var(--lg-sky); transition: transform .3s ease, background-color .3s ease; }
+    .hm-faq details[open] summary .pm { transform: rotate(45deg); background: var(--lg-lime); }
+    .hm-faq details p { padding: 0 1.35rem 1.25rem; font-size: .93rem; line-height: 1.75; color: var(--lg-text); }
 
-    .zw-dest { position: relative; display: flex; align-items: flex-end; overflow: hidden;
-               height: clamp(17rem, 38vw, 30rem); }
-    /* Last card spans the full row when 3 items land in a 2-col layout. */
-    @media (min-width: 640px) and (max-width: 1023px) {
-        .zw-dest-grid > .zw-dest:last-child { grid-column: 1 / -1; height: clamp(15rem, 30vw, 20rem); }
-    }
-
-    .zw-dest img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
-                   transition: transform .7s cubic-bezier(.16,1,.3,1); }
-    .zw-dest:hover img, .zw-dest:focus-visible img { transform: scale(1.07); }
-
-    /* Always-on legibility scrim — strong at the base where the caption sits. */
-    .zw-dest-scrim { position: absolute; inset: 0;
-                     background: linear-gradient(to top, rgba(0,0,0,.88) 0%, rgba(0,0,0,.55) 28%, rgba(0,0,0,.12) 55%, rgba(0,0,0,0) 100%); }
-    .zw-dest-tint { position: absolute; inset: 0; opacity: 0; transition: opacity .5s ease;
-                    background: linear-gradient(to top, var(--zanzibar-primary) 10%, transparent 75%); }
-    .zw-dest:hover .zw-dest-tint, .zw-dest:focus-visible .zw-dest-tint { opacity: .85; }
-
-    .zw-dest-body { position: relative; z-index: 2; width: 100%; padding: clamp(1.25rem, 3vw, 2rem); }
-    .zw-dest-link { display: inline-flex; align-items: center; gap: .5rem; padding-bottom: 2px;
-                    border-bottom: 1px solid rgba(255,255,255,.45); transition: border-color .3s ease, color .3s ease; }
-    .zw-dest:hover .zw-dest-link { border-color: var(--zanzibar-secondary); color: var(--zanzibar-secondary); }
-
-    /* TOURS CAROUSEL — 1 card on phones, 2 on tablets, 4 on desktop.
-       Widths are set in JS from the measured viewport so the visible cards
-       always fill the row exactly, whatever the breakpoint. */
-    /* "Warum wir" portrait. Explicit CSS rather than Tailwind utilities,
-       which the build purges when nothing previously used them. */
-    .zw-about-polaroid {
-        display: block;
-        width: 100%;
-        height: auto;              /* keep the artwork's own 1.80 ratio */
-        border-radius: 1rem;
-        box-shadow: 0 18px 44px rgba(0, 0, 0, .28);
-    }
-    @media (min-width: 1024px) {
-        /* A touch larger on desktop so it balances the text column beside it. */
-        .zw-about-figure { max-width: 30rem; }
-    }
-
-    .zw-carousel { position: relative; overflow: hidden; }
-    .zw-carousel-track { display: flex; gap: 1.5rem; will-change: transform; }
-    .zw-carousel-item { flex: 0 0 auto; display: flex; }
-    .zw-carousel-item > * { width: 100%; }
-
-    .zw-carousel-nav { display: flex; gap: .5rem; }
-    .zw-carousel-btn { display: inline-flex; align-items: center; justify-content: center;
-                       width: 2.5rem; height: 2.5rem; border-radius: 999px; flex: none;
-                       border: 1.5px solid rgba(0,0,0,.14); background: #fff; color: var(--zanzibar-accent);
-                       cursor: pointer; transition: background .25s ease, border-color .25s ease, color .25s ease; }
-    .zw-carousel-btn:hover { background: var(--zanzibar-primary); border-color: var(--zanzibar-primary); color: #fff; }
-    .zw-carousel-btn svg { width: 16px; height: 16px; }
-
-    .zw-carousel-dots { display: flex; justify-content: center; gap: .4rem; margin-top: 1.75rem; }
-    .zw-carousel-dot { width: 7px; height: 7px; border-radius: 999px; border: 0; padding: 0;
-                       background: rgba(0,0,0,.18); cursor: pointer; transition: all .3s ease; }
-    .zw-carousel-dot.is-active { width: 22px; background: var(--zanzibar-secondary); }
-
-    /* FEATURE GRID (Warum wir) — hairline gaps, comfortable padding on phones. */
-    .zw-feature-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px;
-                       background: rgba(255,255,255,.12); border-radius: 1rem; overflow: hidden; }
-    @media (min-width: 1024px) { .zw-feature-grid { grid-template-columns: repeat(4, 1fr); } }
-    .zw-feature { background: rgba(255,255,255,.04); padding: clamp(1.25rem, 3.5vw, 2rem) clamp(1rem, 2.5vw, 1.75rem);
-                  text-align: center; transition: background .3s ease; }
-    .zw-feature:hover { background: rgba(255,255,255,.09); }
-
-    /* CTA SPLIT — taller touch targets and safe padding on small screens. */
-    .zw-cta-block { position: relative; display: flex; flex-direction: column; align-items: center;
-                    justify-content: center; overflow: hidden; text-align: center;
-                    height: clamp(20rem, 42vw, 26.25rem); padding: 2rem 1.5rem; }
-    @media (min-width: 640px) { .zw-cta-block { padding: 3rem 2.5rem; } }
-    .zw-cta-block img { transition: transform .7s cubic-bezier(.16,1,.3,1); }
-    /* Explicit CSS, not Tailwind utilities: the build purges classes nothing
-       used before, and `h-11`, `min-h-11` and `whitespace-nowrap` are all
-       absent from the compiled stylesheet. The label "Harry auf WhatsApp
-       schreiben" is long in uppercase with wide tracking, so it is allowed to
-       wrap to two lines on narrow screens rather than overflow the card. */
-    .zw-cta-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: .5rem;
-        min-height: 2.75rem;
-        padding: .7rem 1.5rem;
-        border-radius: 9999px;
-        font-size: .75rem;
-        font-weight: 700;
-        line-height: 1.25;
-        text-transform: uppercase;
-        letter-spacing: .1em;
-        text-align: center;
-        max-width: 100%;
-    }
-    .zw-cta-btn svg { flex: none; }
-    @media (max-width: 380px) {
-        .zw-cta-btn { font-size: .68rem; letter-spacing: .06em; padding-left: 1.1rem; padding-right: 1.1rem; }
-    }
-
-    .zw-cta-block:hover img { transform: scale(1.05); }
+    .hm-cta { position: relative; display: grid; grid-template-columns: 1fr; gap: 2rem; align-items: center; overflow: hidden; padding: clamp(2rem, 5vw, 3.5rem);
+              border-radius: 1.4rem 1.4rem 5rem 1.4rem; background: var(--lg-teal); color: #fff; }
+    @media (min-width: 1024px) { .hm-cta { grid-template-columns: 1.2fr .8fr; } }
+    .hm-cta-imgs { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+    .hm-cta-imgs img { width: 100%; aspect-ratio: .85; object-fit: cover; border-radius: .9rem; }
+    .hm-cta-imgs img:nth-child(2) { margin-top: 2rem; }
 </style>
 @endpush
 
 @section('content')
 
-{{-- ============ HERO ============ --}}
-<section class="zw-hero">
-    <div class="absolute inset-0" id="zw-hero-slides">
-        @forelse ($heroSlides as $i => $slide)
-            <div class="zw-hero-slide {{ $i === 0 ? 'is-active' : '' }}">
-                <img src="{{ $slide->image_url }}" alt="Harry mit Gästen am Strand von Sansibar" class="size-full object-cover">
-            </div>
-        @empty
+{{-- ═══════════════ HERO ═══════════════ --}}
+<section class="hm-hero">
+    @forelse ($heroSlides as $i => $slide)
+        <div class="hm-slide {{ $i === 0 ? 'is-active' : '' }}">
+            <img src="{{ $slide->image_url }}" alt="{{ $slide->title ?? 'Harry mit Gästen auf Sansibar' }}" {{ $i === 0 ? 'fetchpriority=high' : 'loading=lazy' }} onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
+        </div>
+    @empty
+        <div class="hm-slide is-active">
             <picture>
                 <source srcset="{{ asset('images/harry-mit-gaesten.webp') }}" type="image/webp">
-                <img src="{{ asset('images/harry-mit-gaesten.jpg') }}" alt="Harry mit Gästen am Strand von Sansibar" class="size-full scale-110 object-cover">
+                <img src="{{ $fallbackImg }}" alt="Harry mit Gästen am Strand von Sansibar" fetchpriority="high">
             </picture>
-        @endforelse
-    </div>
-    <div class="absolute inset-0" style="background:linear-gradient(to bottom, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 30%), linear-gradient(to top, rgba(0,0,0,.75) 0%, rgba(0,0,0,.12) 55%);"></div>
+        </div>
+    @endforelse
 
-    {{-- Slide counter (desktop) --}}
-    <div class="zw-hero-slide-counter hidden lg:block">
-        <div class="font-heading text-5xl font-light text-white/60" id="zw-hero-slide-num">01</div>
-        <div class="mt-1 max-w-[160px] truncate text-[10px] font-semibold uppercase tracking-[0.25em] text-white/45">Sansibar &middot; Nungwi</div>
-    </div>
-
-    <div class="relative mx-auto w-full max-w-5xl px-5 py-24 text-center sm:px-6 sm:py-28 lg:px-8">
-        <p data-reveal class="mb-4 inline-flex items-center gap-2.5 text-[10px] font-semibold uppercase tracking-[0.25em] sm:mb-5 sm:text-[11px] sm:tracking-[0.3em]" style="color:var(--zanzibar-secondary);">
-            <span class="zw-hero-rule h-px w-7 opacity-70" style="background-color:var(--zanzibar-secondary);"></span>
-            Langjährige Erfahrung als deutschsprachiger Reiseleiter auf Sansibar
-            <span class="zw-hero-rule h-px w-7 opacity-70" style="background-color:var(--zanzibar-secondary);"></span>
-        </p>
-
-        <h1 data-reveal class="zw-h1 text-balance font-heading font-semibold text-white drop-shadow-sm" style="transition-delay:.08s;">
-            Deutschsprachige private Touren<br>
-            <em class="font-normal not-italic" style="font-style:italic; color:var(--zanzibar-secondary);">auf Sansibar</em>
-        </h1>
-
-        <p data-reveal class="zw-lead mx-auto mt-5 max-w-2xl text-balance font-light text-white/85 sm:mt-6" style="transition-delay:.16s;">
+    <div class="hm-hero-body lg-wrap">
+        <span data-reveal class="lg-eyebrow" style="color:rgba(255,255,255,.9);">Ihr deutschsprachiger Reiseleiter auf Sansibar</span>
+        <h1 data-reveal style="transition-delay:.08s;">Deutschsprachige private Touren auf Sansibar</h1>
+        <p data-reveal class="hm-hero-lead" style="transition-delay:.16s;">
             {{ \App\Models\Setting::get('home_intro_text', 'Private, deutschsprachige Touren und Ausflüge auf Sansibar – geplant von Harry, der auf der Insel geboren und aufgewachsen ist.') }}
         </p>
 
-        <div data-reveal class="zw-cta-row mt-7 sm:mt-9" style="transition-delay:.24s;">
-            <a href="{{ route('tours.index') }}" class="zw-cta zw-cta-gold">
+        @if ($heroThumbs->count() === 3)
+            <div data-reveal class="hm-thumbs" style="transition-delay:.24s;">
+                @foreach ($heroThumbs as $thumb)
+                    <a href="{{ route('tours.show', $thumb->slug) }}" aria-label="{{ $thumb->title }}">
+                        <img src="{{ $thumb->featured_image_url }}" alt="{{ $thumb->title }}" loading="lazy" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
+                    </a>
+                @endforeach
+            </div>
+        @endif
+
+        <div data-reveal class="zw-cta-row mt-8" style="transition-delay:.32s;">
+            <a href="{{ route('tours.index') }}" class="lg-btn lg-btn-lime">
                 Touren entdecken
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
-            <a href="{{ route('contact') }}" class="zw-cta zw-cta-ghost">
-                Direkt anfragen
-            </a>
+            <a href="{{ route('contact') }}" class="lg-btn lg-btn-ghost" data-zw-track="enquiry_click" data-zw-label="home-hero">Direkt anfragen</a>
         </div>
+    </div>
 
-        {{-- Quick inquiry — stacked card on phones, inline pill on desktop.
-             Builds a prefilled WhatsApp message; no backend needed. --}}
-        <form id="zw-quick-inquiry" data-whatsapp="{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}" data-reveal class="zw-inquiry mx-auto mt-8 max-w-2xl" style="transition-delay:.4s;">
-            <div class="flex flex-col justify-center px-4 py-3 text-left sm:px-5">
-                <span class="text-[9px] font-bold uppercase tracking-[0.2em]" style="color:var(--zanzibar-secondary);">Erwachsene</span>
+    <div class="lg-wrap">
+        <nav class="hm-tabs" aria-label="Reisearten">
+            <a href="{{ route('tours.dayTrips') }}" class="hm-tab is-on">01. Tagesausflüge</a>
+            <a href="{{ route('tours.multiDay') }}" class="hm-tab">02. Mehrtagestouren</a>
+            <a href="{{ route('safaris.redirect') }}" class="hm-tab">03. Tansania Safaris</a>
+            <a href="{{ route('contact') }}" class="hm-tab">04. Individuelle Tour</a>
+        </nav>
+    </div>
+</section>
+
+{{-- ═══════════════ QUICK INQUIRY ═══════════════ --}}
+<div class="hm-inq">
+    <div class="lg-wrap">
+        <form id="zw-quick-inquiry" data-whatsapp="{{ $whatsapp }}" aria-label="Schnellanfrage per WhatsApp">
+            <div class="hm-inq-cell">
+                <span class="hm-inq-label">Ihre Schnellanfrage</span>
+                <span class="mt-1 text-sm" style="color:var(--lg-text);">Antwort direkt von Harry per WhatsApp</span>
+            </div>
+            <div class="hm-inq-cell">
+                <span class="hm-inq-label">Erwachsene</span>
                 <div class="mt-1.5 flex items-center gap-3">
-                    <button type="button" data-qty-btn="-" data-target="qty_adults" class="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/40 text-sm font-semibold text-white transition-colors hover:bg-white/15" aria-label="Erwachsene verringern">&minus;</button>
+                    <button type="button" data-qty-btn="-" data-target="qty_adults" class="hm-qty" aria-label="Erwachsene verringern">&minus;</button>
                     <input type="hidden" id="qty_adults" value="2">
-                    <span id="qty_adults_label" class="w-5 text-center text-sm font-semibold text-white">2</span>
-                    <button type="button" data-qty-btn="+" data-target="qty_adults" class="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/40 text-sm font-semibold text-white transition-colors hover:bg-white/15" aria-label="Erwachsene erhöhen">+</button>
+                    <span id="qty_adults_label" class="w-5 text-center font-semibold">2</span>
+                    <button type="button" data-qty-btn="+" data-target="qty_adults" class="hm-qty" aria-label="Erwachsene erhöhen">+</button>
                 </div>
             </div>
-            <div class="flex flex-col justify-center px-4 py-3 text-left sm:px-5">
-                <span class="text-[9px] font-bold uppercase tracking-[0.2em]" style="color:var(--zanzibar-secondary);">Kinder</span>
+            <div class="hm-inq-cell">
+                <span class="hm-inq-label">Kinder</span>
                 <div class="mt-1.5 flex items-center gap-3">
-                    <button type="button" data-qty-btn="-" data-target="qty_children" class="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/40 text-sm font-semibold text-white transition-colors hover:bg-white/15" aria-label="Kinder verringern">&minus;</button>
+                    <button type="button" data-qty-btn="-" data-target="qty_children" class="hm-qty" aria-label="Kinder verringern">&minus;</button>
                     <input type="hidden" id="qty_children" value="0">
-                    <span id="qty_children_label" class="w-5 text-center text-sm font-semibold text-white">0</span>
-                    <button type="button" data-qty-btn="+" data-target="qty_children" class="flex size-7 shrink-0 items-center justify-center rounded-full border border-white/40 text-sm font-semibold text-white transition-colors hover:bg-white/15" aria-label="Kinder erhöhen">+</button>
+                    <span id="qty_children_label" class="w-5 text-center font-semibold">0</span>
+                    <button type="button" data-qty-btn="+" data-target="qty_children" class="hm-qty" aria-label="Kinder erhöhen">+</button>
                 </div>
             </div>
-            <div class="zw-inquiry-date flex flex-col justify-center px-4 py-3 text-left sm:px-5">
-                <label for="qty_date" class="text-[9px] font-bold uppercase tracking-[0.2em]" style="color:var(--zanzibar-secondary);">Reisedatum</label>
-                <input type="date" id="qty_date" min="{{ date('Y-m-d') }}" class="mt-1.5 w-full bg-transparent text-sm font-semibold text-white focus:outline-none" style="color-scheme:dark;">
+            <div class="hm-inq-cell hm-inq-date">
+                <label for="qty_date" class="hm-inq-label">Reisedatum</label>
+                <input type="date" id="qty_date" min="{{ date('Y-m-d') }}" class="mt-1 w-full bg-transparent text-[15px] font-semibold focus:outline-none" style="border:0; padding:0; color:var(--lg-teal);">
             </div>
-            <button type="submit" class="zw-inquiry-submit text-xs font-bold uppercase tracking-widest transition-opacity hover:opacity-90" style="background-color:var(--zanzibar-secondary); color:var(--zanzibar-accent);">Anfragen</button>
+            <button type="submit" class="hm-inq-go">
+                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>
+                Anfragen
+            </button>
         </form>
     </div>
-
-    {{-- Scroll line (desktop) --}}
-    <div class="zw-hero-scroll-line hidden lg:flex">
-        <span>Scrollen</span>
-    </div>
-</section>
-
-{{-- ============ TRUST BAR (dark, full-width) ============ --}}
-<div class="relative z-10" style="background-color:var(--zanzibar-accent);">
-    @php
-        $trustItems = [
-            // Review totals are deliberately not shown: the 500+/800+ figures
-            // on the old site matched no verifiable source. Licence/insurance
-            // and "100% Deutschsprachig" claims removed for the same reason.
-            ['kind' => 'text', 'icon' => 'M12 17.3 6.2 20.6l1.6-6.6L2.7 9.6l6.7-.6L12 2.8l2.6 6.2 6.7.6-5.1 4.4 1.6 6.6Z', 'title' => 'Bewertungen unserer Gäste', 'label' => 'auf Google &amp; TripAdvisor'],
-            ['kind' => 'text', 'icon' => 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.5 12.5L7 11l1.4-1.4 2.1 2.1 4.6-4.6L16.5 8.5l-6 6Z', 'title' => 'Erfahren &amp; zuverlässig', 'label' => 'Persönliche Organisation und lokale Erfahrung auf Sansibar'],
-            ['kind' => 'text', 'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.97-4.03 9-9 9-1.5 0-2.9-.37-4.14-1.02L3 21l1.02-3.86A8.96 8.96 0 0 1 3 12c0-4.97 4.03-9 9-9s9 4.03 9 9Z', 'title' => 'Deutschsprachige Betreuung', 'label' => 'Harry und sein deutschsprachiges Team'],
-            ['kind' => 'text', 'icon' => 'M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'title' => 'Lokal &amp; respektvoll', 'label' => 'Lokale Guides und Fahrer, respektvoller Umgang vor Ort'],
-        ];
-    @endphp
-    <div class="zw-trust mx-auto max-w-7xl">
-        @foreach ($trustItems as $item)
-            <div class="flex items-center justify-center gap-3 px-5 py-4 sm:px-6">
-                @if ($item['kind'] === 'rating')
-                    <x-star-rating rating="4.9" size="size-3.5" />
-                    <div>
-                        <div class="font-heading text-lg font-bold leading-none text-white">{{ $item['score'] }}<span class="text-xs font-normal text-white/50">/5</span></div>
-                        <div class="mt-0.5 text-[10px] leading-tight text-white/45">{!! $item['label'] !!}</div>
-                    </div>
-                @else
-                    <svg class="size-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--zanzibar-secondary);"><path d="{{ $item['icon'] }}"/></svg>
-                    <div>
-                        <div class="text-xs font-bold leading-tight text-white">{!! $item['title'] !!}</div>
-                        <div class="mt-0.5 text-[10px] leading-tight text-white/45">{{ $item['label'] }}</div>
-                    </div>
-                @endif
-            </div>
-        @endforeach
-    </div>
 </div>
 
-{{-- ============ 3 DESTINATION CARDS ============ --}}
-<div class="zw-dest-grid" id="tours-anchor">
-    @php
-        /*
-         * Destination cards.
-         *
-         * Two things were wrong here:
-         *   - the Nungwi card pointed at `tours/safari-blue.jpg`, which is a
-         *     mangrove-boardwalk photo: neither Nungwi nor Safari Blue. It now
-         *     uses the Nungwi turtle-sanctuary photo, which is genuinely there.
-         *   - a missing or unreadable file left a blank card showing only the
-         *     alt text. `$destImg` falls back to the hero beach photo, so a
-         *     card always renders something.
-         *
-         * NOTE: comments inside a PHP block must use PHP syntax. Laravel pulls
-         * these blocks out of the template before it strips Blade comments, so
-         * a Blade-style comment here survives into the compiled PHP and fatals
-         * the whole page with a parse error.
-         */
-        $destImg = function (string $key, string $fallback) {
-            $value = trim((string) \App\Models\Setting::get($key, ''));
-            $path  = $value !== '' ? $value : $fallback;
-
-            if (str_starts_with($path, 'http')) {
-                return $path;
-            }
-
-            // Settings may hold a path relative to storage/ or to public/.
-            $disk = public_path('storage/'.ltrim($path, '/'));
-
-            return is_file($disk) ? asset('storage/'.ltrim($path, '/')) : asset($path);
-        };
-
-        $destinations = [
-            ['tag' => 'Strandparadies', 'title' => 'Nungwi', 'text' => 'Weiße Strände &middot; Sonnenuntergänge &middot; Dhau-Boote', 'image' => $destImg('hero_image_1', 'tours/nord-sansibar.jpg'), 'href' => route('tours.index')],
-            ['tag' => 'Weltkulturerbe', 'title' => 'Stone Town', 'text' => 'Gewürzmärkte &middot; Altstadtgassen &middot; Geschichte', 'image' => $destImg('about_image', 'tours/stone-town.jpg'), 'href' => route('tours.index')],
-            ['tag' => 'Riff &amp; Meer', 'title' => 'Mnemba', 'text' => 'Schnorcheln &middot; Korallenriff &middot; Klares Wasser', 'image' => $destImg('hero_image_2', 'tours/mnemba.jpg'), 'href' => route('tours.index')],
-        ];
-    @endphp
-    @foreach ($destinations as $dest)
-        <a href="{{ $dest['href'] }}" data-reveal style="transition-delay:{{ $loop->index * 0.08 }}s;" class="zw-dest">
-            <img src="{{ $dest['image'] }}" alt="{{ $dest['title'] }} auf Sansibar" loading="lazy" decoding="async"
-                 onerror="this.onerror=null;this.src='{{ asset('images/harry-mit-gaesten.jpg') }}';">
-            <div class="zw-dest-scrim"></div>
-            <div class="zw-dest-tint"></div>
-            <div class="zw-dest-body text-white">
-                <span class="text-[10px] font-bold uppercase tracking-[0.25em] drop-shadow" style="color:var(--zanzibar-secondary);">{!! $dest['tag'] !!}</span>
-                <h3 class="zw-h3 font-heading mt-2 font-bold drop-shadow-md">{{ $dest['title'] }}</h3>
-                <p class="mt-2 text-xs text-white/80 drop-shadow sm:text-[13px]">{!! $dest['text'] !!}</p>
-                <span class="zw-dest-link mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-white">
-                    Entdecken
-                    <svg class="size-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                </span>
-            </div>
-        </a>
-    @endforeach
-</div>
-
-{{-- ============ INTRO STATEMENT ============ --}}
-<section class="zw-sec bg-white">
-    <div data-reveal class="mx-auto max-w-3xl px-5 text-center sm:px-6 lg:px-8">
-        <span class="zw-eyebrow mx-auto inline-block text-xs font-semibold uppercase tracking-widest sm:text-sm" style="color:var(--zanzibar-primary);">Ihr Sansibar-Partner</span>
-        <h2 class="zw-h2 mt-6 text-balance font-heading font-semibold" style="color:var(--zanzibar-accent);">
-            Ihr maßgeschneidertes Sansibar-Erlebnis &ndash; <em class="not-italic" style="font-style:italic; color:var(--zanzibar-primary);">persönlich geplant auf Deutsch</em>
-        </h2>
-        <p class="zw-lead mx-auto mt-6 max-w-2xl text-[#0F172A]/60">
-            Harry kennt Sansibar wie seine Westentasche. Vom Sonnenaufgang am Strand von Nungwi über die Safari-Blue-Bootstour bis zu den historischen Gassen Stone Towns und den Gewürzfarmen Sansibars &ndash; jede Tour wird auf Sie zugeschnitten. Keine Pauschalreisen, keine Kompromisse.
-        </p>
-    </div>
-</section>
-
-{{-- ============ FEATURED TOURS ============ --}}
-<section class="zw-sec" style="background-color:var(--zanzibar-bg);">
-    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <div class="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end sm:gap-6">
-            <div>
-                <span class="zw-eyebrow inline-block text-xs font-semibold uppercase tracking-widest sm:text-sm" style="color:var(--zanzibar-primary);">Beliebte Reisen</span>
-                <h2 class="zw-h2 mt-6 font-heading font-semibold" style="color:var(--zanzibar-accent);">Unsere meistgebuchten <em class="not-italic" style="font-style:italic; color:var(--zanzibar-primary);">Touren</em></h2>
-            </div>
-            <div class="flex shrink-0 items-center gap-4">
-                <a href="{{ route('tours.index') }}" class="zw-link-sweep inline-flex items-center gap-2 border-b border-black/20 pb-0.5 text-xs font-bold uppercase tracking-widest" style="color:var(--zanzibar-accent);">
-                    Alle Reisen
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                </a>
-                <div class="zw-carousel-nav" id="zw-tours-nav" hidden>
-                    <button type="button" class="zw-carousel-btn" data-tours-prev aria-label="Vorherige Touren">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>
-                    </button>
-                    <button type="button" class="zw-carousel-btn" data-tours-next aria-label="Nächste Touren">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                    </button>
-                </div>
+{{-- ═══════════════ ABOUT / WHY HARRY ═══════════════ --}}
+<section class="lg-sec">
+    <div class="lg-wrap hm-about">
+        <div data-reveal="left" class="hm-about-media">
+            <picture>
+                <source srcset="{{ asset('images/about-harry-polaroid.webp') }}" type="image/webp">
+                <img src="{{ asset('images/about-harry-polaroid.png') }}" alt="Harry, deutschsprachiger Reiseleiter, an einem Strand auf Sansibar" width="483" height="269" loading="lazy" decoding="async">
+            </picture>
+            <div class="hm-stamp" aria-hidden="true">
+                <svg class="ring absolute inset-0" viewBox="0 0 120 120">
+                    <defs><path id="hm-circle" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs>
+                    <text font-size="10.5" font-weight="600" letter-spacing="2.6" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif">
+                        <textPath href="#hm-circle">KARIBU SANSIBAR · POLE POLE · KARIBU ·</textPath>
+                    </text>
+                </svg>
+                <svg class="absolute left-1/2 top-1/2 size-9 -translate-x-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
             </div>
         </div>
 
-        @if ($featuredTours->isNotEmpty())
-            <div data-reveal class="zw-carousel mt-10 sm:mt-12" id="zw-tours-carousel"
-                 aria-roledescription="Karussell" aria-label="Beliebte Sansibar Touren">
-                <div class="zw-carousel-track" id="zw-tours-track">
-                    @foreach ($featuredTours as $tour)
-                        <div class="zw-carousel-item"><x-tour-card :tour="$tour" /></div>
-                    @endforeach
+        <div data-reveal="right">
+            <span class="lg-eyebrow">Ihr Sansibar-Partner</span>
+            <h2 class="lg-title">Ihr maßgeschneidertes Sansibar-Erlebnis &ndash; persönlich geplant auf Deutsch</h2>
+            <p class="lg-lead mt-4">Jambo! Ich bin Harry, auf Sansibar geboren und aufgewachsen. Gemeinsam mit meinem Team organisiere ich private, deutschsprachige Touren und zeige Ihnen nicht nur die bekannten Sehenswürdigkeiten, sondern auch das Leben, die Kultur und die Menschen unserer Insel.</p>
+
+            <div class="hm-feats">
+                @foreach ([
+                    ['t' => 'Deutschsprachig', 'd' => 'Persönliche Beratung und Begleitung auf Deutsch durch Harry und sein Team.', 'i' => '<path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.97-4.03 9-9 9-1.5 0-2.9-.37-4.14-1.02L3 21l1.02-3.86A8.96 8.96 0 0 1 3 12c0-4.97 4.03-9 9-9s9 4.03 9 9Z"/>'],
+                    ['t' => 'Maßgeschneidert', 'd' => 'Individuelle Touren statt Pauschalprogramm – abgestimmt auf Ihre Wünsche.', 'i' => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'],
+                    ['t' => 'Sicher & zuverlässig', 'd' => 'Lokale Erfahrung, persönliche Betreuung und sorgfältige Organisation.', 'i' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>'],
+                    ['t' => 'Lokal & respektvoll', 'd' => 'Lokale Guides und Fahrer, respektvoller Umgang mit Natur und Menschen.', 'i' => '<path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/>'],
+                ] as $f)
+                    <div class="hm-feat">
+                        <svg class="hm-feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $f['i'] !!}</svg>
+                        <h3>{{ $f['t'] }}</h3>
+                        <p>{{ $f['d'] }}</p>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="mt-9 flex flex-wrap items-center gap-6 border-t pt-7" style="border-color:var(--lg-line);">
+                <a href="{{ route('about') }}" class="lg-btn lg-btn-lime">Mehr über Harry</a>
+                <div class="flex items-center gap-3">
+                    <x-star-rating rating="5" size="size-4" />
+                    <span class="text-sm" style="color:var(--lg-text);">Bewertungen unserer Gäste<br>auf Google &amp; TripAdvisor</span>
                 </div>
             </div>
-            <div class="zw-carousel-dots" id="zw-tours-dots" hidden></div>
+        </div>
+    </div>
+</section>
+
+{{-- ═══════════════ DESTINATIONS ═══════════════ --}}
+<section class="lg-sec lg-sky" id="tours-anchor">
+    <div class="lg-wrap">
+        <div class="lg-head-c" data-reveal>
+            <span class="lg-eyebrow">Orte, die Sie erleben werden</span>
+            <h2 class="lg-title">Sansibars schönste Orte entdecken</h2>
+        </div>
+        @php
+            $destinations = [
+                ['title' => 'Nungwi', 'text' => 'Weiße Strände · Sonnenuntergänge · Dhau-Boote', 'image' => $img('hero_image_1', 'tours/nord-sansibar.jpg')],
+                ['title' => 'Stone Town', 'text' => 'Gewürzmärkte · Altstadtgassen · Geschichte', 'image' => $img('about_image', 'tours/stone-town.jpg')],
+                ['title' => 'Mnemba', 'text' => 'Schnorcheln · Korallenriff · Klares Wasser', 'image' => $img('hero_image_2', 'tours/mnemba.jpg')],
+                ['title' => 'Jozani Forest', 'text' => 'Regenwald · Rote Stummelaffen · Mangroven', 'image' => $img(null, 'tours/jozani.jpg')],
+            ];
+        @endphp
+        <div class="hm-dest-grid">
+            @foreach ($destinations as $dest)
+                <a href="{{ route('tours.index') }}" class="hm-dest" data-reveal style="transition-delay:{{ $loop->index * .08 }}s;">
+                    <img src="{{ $dest['image'] }}" alt="{{ $dest['title'] }} auf Sansibar" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
+                    <span class="hm-dest-go" aria-hidden="true"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+                    <div class="hm-dest-body">
+                        <h3>{{ $dest['title'] }}</h3>
+                        <p>{{ $dest['text'] }}</p>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+        <div class="mt-11 text-center">
+            <a href="{{ route('tours.index') }}" class="lg-btn lg-btn-teal">Alle Touren ansehen</a>
+        </div>
+    </div>
+</section>
+
+{{-- ═══════════════ SERVICES + PROMO ═══════════════ --}}
+<section class="lg-sec">
+    <div class="lg-wrap hm-serv">
+        <div data-reveal="left">
+            <span class="lg-eyebrow">Für eine entspannte Reise</span>
+            <h2 class="lg-title">Rundum gut betreut auf Sansibar</h2>
+            <div class="hm-serv-grid">
+                @foreach ([
+                    ['t' => 'Abholung vom Hotel', 'd' => 'Wir holen Sie direkt an Ihrer Unterkunft ab und bringen Sie wieder zurück.', 'i' => '<path d="M5 17h14M6 17V9.5L8.5 5h7L18 9.5V17M6 17v2M18 17v2M6 12h12"/><circle cx="8.5" cy="14.5" r=".8"/><circle cx="15.5" cy="14.5" r=".8"/>'],
+                    ['t' => 'Deutschsprachige Begleitung', 'd' => 'Harry oder ein deutschsprachiges Teammitglied ist den ganzen Tag dabei.', 'i' => '<circle cx="12" cy="8" r="4"/><path d="M4 21v-1a7 7 0 0 1 14 0v1"/><path d="M19 3.5c1.2.9 2 2.3 2 4s-.8 3.1-2 4"/>'],
+                    ['t' => 'Private Touren', 'd' => 'Keine großen Gruppen – Ihr eigenes Tempo, Ihre eigenen Pausen.', 'i' => '<circle cx="9" cy="8" r="3.5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M3 20v-.5A6 6 0 0 1 15 19.5V20M15 15.5A4.5 4.5 0 0 1 21.5 19.5V20"/>'],
+                    ['t' => 'Flexible Planung', 'd' => 'Programm, Dauer und Startzeit planen wir gemeinsam nach Ihren Wünschen.', 'i' => '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="m9 15 2 2 4-4"/>'],
+                    ['t' => 'Beratung per WhatsApp', 'd' => 'Schnelle, persönliche Antworten – vor und während Ihrer Reise.', 'i' => '<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10h7M8.5 13.5h4.5"/>'],
+                    ['t' => 'Lokale Partner', 'd' => 'Wir arbeiten mit Fahrern, Bootsleuten und Guides von der Insel.', 'i' => '<path d="M3 20h18M5 20V10l7-6 7 6v10"/><path d="M10 20v-5h4v5"/>'],
+                ] as $s)
+                    <div class="hm-serv-card">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $s['i'] !!}</svg>
+                        <h3>{{ $s['t'] }}</h3>
+                        <p>{{ $s['d'] }}</p>
+                    </div>
+                @endforeach
+            </div>
+        </div>
+
+        <div data-reveal="right" class="hm-promo">
+            <img src="{{ $img('cta_image', 'tours/jozani.jpg') }}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
+            <div>
+                <span class="lg-eyebrow" style="color:rgba(255,255,255,.85);">Ganz nach Ihren Wünschen</span>
+                <div class="hm-promo-big mt-3">Ihre Tour,<br>Ihr Tempo</div>
+                <div class="hm-promo-badge">Unver&shy;bindlich<br><span style="font-size:.8rem; font-family:'Plus Jakarta Sans',sans-serif; font-weight:600;">anfragen</span></div>
+            </div>
+            <div>
+                <p class="mx-auto max-w-xs text-sm leading-relaxed text-white/85">Kein Standardprogramm: Wir planen Ihren Tag auf Sansibar gemeinsam mit Ihnen &ndash; kostenlos und unverbindlich.</p>
+                <a href="{{ route('contact') }}" class="lg-btn lg-btn-lime mt-5" data-zw-track="enquiry_click" data-zw-label="home-promo">Tour planen</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{{-- ═══════════════ MOST BOOKED TOURS (bento) ═══════════════ --}}
+<section class="lg-sec" style="padding-top:0;">
+    <div class="lg-wrap">
+        <div class="lg-head-c" data-reveal>
+            <span class="lg-eyebrow">Beliebte Reisen</span>
+            <h2 class="lg-title">Unsere meistgebuchten Touren</h2>
+        </div>
+
+        @if ($bentoTours->isNotEmpty())
+            <div class="hm-bento hm-bento--{{ $bentoTours->count() }}">
+                @foreach ($bentoTours as $tour)
+                    @php
+                        $price = $tour->price_hidden ? null : number_format((float) $tour->price_from, 0, ',', '.');
+                        $cur = $tour->currency === 'EUR' ? '€' : $tour->currency;
+                    @endphp
+                    <a href="{{ route('tours.show', $tour->slug) }}" class="hm-tour" data-reveal style="transition-delay:{{ min($loop->index, 5) * .06 }}s;">
+                        <img src="{{ $tour->featured_image_url }}" alt="{{ $tour->title }}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
+                        @if ($tour->is_featured)<span class="hm-tour-tag">Beliebt</span>@endif
+                        <div class="hm-tour-body">
+                            <h3>{{ $tour->title }}</h3>
+                            <ul>
+                                <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>{{ $price ? 'Ab '.$price.' '.$cur.' p. P.' : 'Preis auf Anfrage' }}</li>
+                                @if ($tour->duration_label)<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>{{ $tour->duration_label }}</li>@endif
+                                @if ($tour->category)<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/></svg>{{ $tour->category->name }}</li>@endif
+                            </ul>
+                        </div>
+                    </a>
+                @endforeach
+            </div>
         @else
-            <p class="mt-12 text-center text-[#0F172A]/60">Bald finden Sie hier unsere Touren.</p>
+            <p class="mt-10 text-center" style="color:var(--lg-text);">Bald finden Sie hier unsere Touren.</p>
         @endif
 
-        <div class="zw-cta-row mt-12 sm:mt-14">
-            <a href="{{ route('tours.index') }}" class="zw-cta zw-cta-solid">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 20l-5.4-2.7A1 1 0 0 1 3 16.4V5.6a1 1 0 0 1 1.4-.9L9 7m0 13 6-3m-6 3V7m6 10 4.6 2.3a1 1 0 0 0 1.4-.9V7.6a1 1 0 0 0-.6-.9L15 4m0 13V4m0 0L9 7"/></svg>
-                Alle Sansibar Touren ansehen
-            </a>
-            <a href="{{ route('safaris.redirect') }}" class="zw-cta zw-cta-outline">
-                Tansania Safaris
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-            </a>
+        <div class="zw-cta-row mt-11">
+            <a href="{{ route('tours.index') }}" class="lg-btn lg-btn-teal">Alle Sansibar Touren ansehen</a>
+            <a href="{{ route('safaris.redirect') }}" class="lg-btn lg-btn-line">Tansania Safaris</a>
         </div>
     </div>
 </section>
 
-{{-- ============ WARUM WIR (bio + 4-icon feature grid) ============ --}}
-<section class="zw-sec relative overflow-hidden text-white" style="background-color:var(--zanzibar-primary);">
-    <div class="relative mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-2 lg:gap-14">
-            <div data-reveal="left">
-                <span class="zw-eyebrow inline-block text-xs font-semibold uppercase tracking-widest text-white/60 sm:text-sm">Warum wir</span>
-                <h2 class="zw-h2 mt-6 font-heading font-semibold">
-                    Der Unterschied,<br>den Sie <em class="not-italic" style="font-style:italic; color:var(--zanzibar-secondary);">spüren werden</em>
-                </h2>
-                <p class="zw-lead mt-5 max-w-lg text-white/70">
-                    Jambo! Ich bin Harry, auf Sansibar geboren und aufgewachsen. Gemeinsam mit meinem Team organisiere ich private, deutschsprachige Touren und Ausflüge auf Sansibar. Wir zeigen Ihnen nicht nur die bekannten Sehenswürdigkeiten, sondern auch das Leben, die Kultur und die Menschen unserer Insel.
-                </p>
-                <div class="mt-8">
-                    <a href="{{ route('about') }}" class="zw-btn inline-flex items-center gap-2 rounded-full px-7 py-3 text-xs font-bold uppercase tracking-widest" style="background-color:var(--zanzibar-secondary); color:var(--zanzibar-accent);">
-                        Mehr über Harry
-                        <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-                    </a>
-                </div>
-            </div>
+{{-- ═══════════════ GUEST REVIEWS ═══════════════ --}}
+@php
+    $testimonials = [
+        ['name' => 'Sabine & Markus', 'origin' => 'Österreich', 'tab' => 'Safari Blue', 'quote' => 'Harry hat uns Sansibar auf Deutsch so nahegebracht, wie es kein Reiseführer könnte. Safari Blue war der Höhepunkt unserer Flitterwochen.', 'tour' => 'Safari Blue & Nord-Sansibar Kombireise', 'source' => 'Google'],
+        ['name' => 'Familie Weber', 'origin' => 'Deutschland', 'tab' => 'Familie', 'quote' => 'Mit zwei Kindern war uns wichtig, dass alles reibungslos läuft. Harry hat jedes Detail durchdacht – von der Abholung bis zum letzten Sonnenuntergang.', 'tour' => 'Jozani Forest & Gewürztour', 'source' => 'TripAdvisor'],
+        ['name' => 'Thomas Keller', 'origin' => 'Schweiz', 'tab' => 'Schnorcheln', 'quote' => 'Persönlicher, authentischer und professioneller geht es nicht. Die Mnemba-Tour war eines der eindrücklichsten Erlebnisse meines Lebens.', 'tour' => 'Mnemba Island Schnorcheltour', 'source' => 'Google'],
+    ];
+@endphp
+<section class="hm-rev lg-sec">
+    <img class="bg" src="{{ $img('hero_image_3', 'tours/nord-sansibar.jpg') }}" alt="" aria-hidden="true" loading="lazy" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
+    <div class="lg-wrap">
+        <div class="lg-head-c" data-reveal>
+            <span class="lg-eyebrow" style="color:rgba(255,255,255,.8);">Echte Gäste &middot; Echte Erlebnisse</span>
+            <h2 class="lg-title" style="color:#fff;">Was unsere Gäste berichten</h2>
+        </div>
 
-            {{--
-                The artwork is a finished composition: a polaroid on a painted
-                navy card with a "Zanzibar Pole Pole" stamp, 483x269 (ratio 1.80).
-
-                It was previously given a fixed height with object-cover, which
-                demanded a ratio of roughly 1.32 and therefore cropped the sides
-                — slicing off the polaroid's white frame and cutting through the
-                stamp. Letting the image keep its own aspect ratio shows the
-                composition as it was designed.
-
-                width/height are declared so the browser reserves the space
-                before the file loads, which avoids a layout shift here.
-            --}}
-            <div data-reveal="right" class="zw-about-figure mx-auto w-full max-w-md">
+        <div class="hm-rev-grid">
+            <div class="hm-rev-photo" data-reveal="left">
                 <picture>
-                    <source srcset="{{ asset('images/about-harry-polaroid.webp') }}" type="image/webp">
-                    <img src="{{ asset('images/about-harry-polaroid.png') }}"
-                         alt="Harry, deutschsprachiger Reiseleiter, an einem Strand auf Sansibar"
-                         width="483" height="269"
-                         loading="lazy" decoding="async"
-                         class="zw-about-polaroid">
+                    <source srcset="{{ asset('images/harry-mit-gaesten.webp') }}" type="image/webp">
+                    <img src="{{ $fallbackImg }}" alt="Harry mit Gästen am Strand" loading="lazy">
                 </picture>
             </div>
-        </div>
 
-        <div data-reveal="zoom" class="zw-feature-grid mt-14 lg:mt-20">
-            @foreach ([
-                ['icon' => 'M5 8h14M5 8a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M9 12h6', 'title' => 'Deutschsprachig', 'text' => 'Persönliche Beratung und Betreuung auf Deutsch durch Harry und sein Team.'],
-                ['icon' => 'M4 21v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6M8 13V7a4 4 0 1 1 8 0v6', 'title' => 'Maßgeschneidert', 'text' => 'Individuelle Sansibar Touren statt Pauschalprogramm &ndash; abgestimmt auf Ihre Wünsche.'],
-                ['icon' => 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.5 12.5L7 11l1.4-1.4 2.1 2.1 4.6-4.6L16.5 8.5l-6 6Z', 'title' => 'Sicher &amp; Zuverlässig', 'text' => 'Lokale Erfahrung, persönliche Betreuung und eine sorgfältige Organisation Ihrer Tour.'],
-                ['icon' => 'M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'title' => 'Lokal &amp; respektvoll', 'text' => 'Wir arbeiten mit lokalen Guides und Fahrern und achten auf einen respektvollen Umgang mit Natur, Tieren und lokalen Gemeinschaften.'],
-            ] as $f)
-                <div class="zw-feature">
-                    <div class="mx-auto flex size-12 items-center justify-center rounded-2xl sm:size-14" style="background-color:rgba(212,160,23,.15);">
-                        <svg class="size-5 sm:size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color:var(--zanzibar-secondary);"><path d="{{ $f['icon'] }}"/></svg>
+            <div data-reveal="right" id="hm-reviews">
+                <div class="hm-rev-tabs" role="tablist">
+                    @foreach ($testimonials as $i => $t)
+                        <button type="button" role="tab" class="hm-rev-tab {{ $i === 0 ? 'is-on' : '' }}" data-rev="{{ $i }}" aria-selected="{{ $i === 0 ? 'true' : 'false' }}">
+                            {{ $t['tab'] }}
+                            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
+                        </button>
+                    @endforeach
+                </div>
+                @foreach ($testimonials as $i => $t)
+                    <div class="hm-rev-panel {{ $i === 0 ? 'is-on' : '' }}" data-rev-panel="{{ $i }}" role="tabpanel">
+                        <x-star-rating rating="5" size="size-4" />
+                        <h3>{{ $t['tour'] }}</h3>
+                        <blockquote>&bdquo;{{ $t['quote'] }}&ldquo;</blockquote>
+                        <div class="mt-7 flex items-center gap-4">
+                            <span class="hm-rev-ava">{{ mb_strtoupper(mb_substr($t['name'], 0, 1)) }}</span>
+                            <div>
+                                <div class="text-lg" style="font-family:'Gloock',Georgia,serif;">{{ $t['name'] }}</div>
+                                <div class="text-sm text-white/70">{{ $t['origin'] }} &middot; via {{ $t['source'] }}</div>
+                            </div>
+                        </div>
                     </div>
-                    <h4 class="font-heading mt-4 text-base font-bold text-white sm:text-lg">{!! $f['title'] !!}</h4>
-                    <p class="mt-2 text-xs leading-relaxed text-white/60">{!! $f['text'] !!}</p>
-                </div>
-            @endforeach
+                @endforeach
+                <a href="{{ route('reviews.index') }}" class="lg-btn lg-btn-lime mt-9">Alle Bewertungen lesen</a>
+            </div>
         </div>
     </div>
 </section>
 
-{{-- ============ GALLERY TEASER ============ --}}
-<section class="zw-sec bg-white">
-    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <div class="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end sm:gap-6">
-            <div>
-                <span class="zw-eyebrow inline-block text-xs font-semibold uppercase tracking-widest sm:text-sm" style="color:var(--zanzibar-primary);">Impressionen</span>
-                <h2 class="zw-h2 mt-6 font-heading font-semibold" style="color:var(--zanzibar-accent);">Sansibar in Bildern</h2>
-            </div>
-            <a href="{{ route('gallery') }}" class="zw-link-sweep shrink-0 text-sm font-semibold" style="color:var(--zanzibar-primary);">Ganze Galerie ansehen &rarr;</a>
-        </div>
-
-        {{-- 2 cols on phones, 4 on desktop; the lead image spans 2x2 so the
-             grid stays perfectly filled at both sizes (no orphan gaps). --}}
-        <div class="mt-10 grid grid-cols-2 gap-3 sm:mt-12 sm:gap-4 lg:grid-cols-4">
-            @php
-                $teaserImages = [
-                    ['label' => 'Kendwa Sandbank', 'src' => \App\Models\Setting::get('hero_image_1', 'tours/safari-blue.jpg')],
-                    ['label' => 'Safari Blue Tour', 'src' => \App\Models\Setting::get('hero_image_2', 'tours/mnemba.jpg')],
-                    ['label' => 'Nord-Sansibar', 'src' => \App\Models\Setting::get('hero_image_3', 'tours/nord-sansibar.jpg')],
-                    ['label' => 'Stone Town', 'src' => \App\Models\Setting::get('about_image', 'tours/stone-town.jpg')],
-                    ['label' => 'Jozani Regenwald', 'src' => \App\Models\Setting::get('cta_image', 'tours/jozani.jpg')],
-                ];
-            @endphp
-            @foreach ($teaserImages as $i => $img)
-                <div data-reveal style="transition-delay:{{ min($i, 4) * 0.06 }}s;" class="zw-media-zoom overflow-hidden rounded-xl sm:rounded-2xl {{ $i === 0 ? 'col-span-2 row-span-2' : '' }}">
-                    <img src="{{ asset('storage/'.$img['src']) }}" alt="{{ $img['label'] }} – Sansibar" loading="lazy" decoding="async" class="aspect-square size-full object-cover"
-                         onerror="this.onerror=null;this.src='{{ asset('images/harry-mit-gaesten.jpg') }}';">
-                </div>
-            @endforeach
-        </div>
-    </div>
-</section>
-
-{{-- ============ TESTIMONIALS ============ --}}
-<section class="zw-sec" style="background-color:var(--zanzibar-sand);">
-    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <div class="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end sm:gap-6">
-            <div>
-                <span class="zw-eyebrow inline-block text-xs font-semibold uppercase tracking-widest sm:text-sm" style="color:var(--zanzibar-primary);">Echte Gäste &middot; Echte Erlebnisse</span>
-                <h2 class="zw-h2 mt-6 font-heading font-semibold" style="color:var(--zanzibar-accent);">Was unsere Gäste <em class="not-italic" style="font-style:italic; color:var(--zanzibar-primary);">berichten</em></h2>
-            </div>
-            <div class="shrink-0 text-left sm:text-right">
-                <div class="flex items-center gap-2 sm:justify-end">
-                    <x-star-rating rating="4.9" size="size-4" />
-                    <span class="font-heading text-2xl font-bold" style="color:var(--zanzibar-accent);">4,9/5</span>
-                </div>
-                <div class="mt-0.5 text-xs text-[#0F172A]/50">Bewertungen unserer Gäste auf Google &amp; TripAdvisor</div>
-            </div>
-        </div>
-
-        <div class="mt-10 grid grid-cols-1 gap-6 sm:mt-14 sm:grid-cols-2 lg:grid-cols-3">
-            @php
-                $testimonials = [
-                    ['name' => 'Sabine & Markus', 'origin' => 'Österreich', 'quote' => 'Harry hat uns Sansibar auf Deutsch so nahegebracht, wie es kein Reiseführer könnte. Safari Blue war der Höhepunkt unserer Flitterwochen.', 'rating' => 5, 'tour' => 'Safari Blue & Nord-Sansibar Kombireise'],
-                    ['name' => 'Familie Weber', 'origin' => 'Deutschland', 'quote' => 'Mit zwei Kindern war uns wichtig, dass alles reibungslos läuft. Harry hat jedes Detail durchdacht – von der Abholung bis zum letzten Sonnenuntergang.', 'rating' => 5, 'tour' => 'Jozani Forest & Gewürztour'],
-                    ['name' => 'Thomas Keller', 'origin' => 'Schweiz', 'quote' => 'Persönlicher, authentischer und professioneller geht es nicht. Die Mnemba-Tour war eines der eindrücklichsten Erlebnisse meines Lebens.', 'rating' => 5, 'tour' => 'Mnemba Island Schnorcheltour'],
-                ];
-            @endphp
-            @foreach ($testimonials as $i => $t)
-                <figure data-reveal style="transition-delay:{{ $i * 0.08 }}s;" class="zw-card-lift relative flex h-full flex-col gap-4 rounded-2xl bg-white p-6 shadow-[0_2px_20px_rgba(0,0,0,0.05)] sm:p-8">
-                    <span class="font-heading pointer-events-none absolute right-6 top-4 text-7xl font-bold leading-none opacity-15" style="color:var(--zanzibar-secondary);">&rdquo;</span>
-                    <x-star-rating :rating="$t['rating']" size="size-3.5" />
-                    <blockquote class="flex-1 text-balance text-sm italic leading-relaxed text-[#0F172A]/70">&bdquo;{{ $t['quote'] }}&ldquo;</blockquote>
-                    <p class="text-[11px] font-semibold uppercase tracking-wide" style="color:var(--zanzibar-primary);">{{ $t['tour'] }}</p>
-                    <figcaption class="flex items-center gap-3 border-t border-black/10 pt-4">
-                        <span class="flex size-11 shrink-0 items-center justify-center rounded-full font-heading text-lg font-bold text-white" style="background-color:var(--zanzibar-primary);">{{ mb_strtoupper(mb_substr($t['name'], 0, 1)) }}</span>
-                        <span class="min-w-0 flex-1">
-                            <p class="font-heading truncate font-bold leading-none" style="color:var(--zanzibar-accent);">{{ $t['name'] }}</p>
-                            <p class="mt-1 text-xs text-[#0F172A]/50">{{ $t['origin'] }}</p>
-                        </span>
-                        <span class="shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold" style="background-color:#f8f9fa; border-color:#e8e8e8; color:{{ $i % 2 === 0 ? '#4285f4' : '#00a680' }};">{{ $i % 2 === 0 ? 'Google' : 'TripAdvisor' }}</span>
-                    </figcaption>
-                </figure>
-            @endforeach
-        </div>
-    </div>
-</section>
-
-{{-- ============ LATEST BLOG ============ --}}
+{{-- ═══════════════ BLOG ═══════════════ --}}
 @if ($latestPosts->isNotEmpty())
-<section class="zw-sec" style="background-color:var(--zanzibar-bg);">
-    <div class="mx-auto max-w-7xl px-5 sm:px-6 lg:px-8">
-        <div class="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end sm:gap-6">
+<section class="lg-sec">
+    <div class="lg-wrap">
+        <div class="grid grid-cols-1 items-end gap-5 lg:grid-cols-2" data-reveal>
             <div>
-                <span class="zw-eyebrow inline-block text-xs font-semibold uppercase tracking-widest sm:text-sm" style="color:var(--zanzibar-primary);">Vom Blog</span>
-                <h2 class="zw-h2 mt-6 font-heading font-semibold" style="color:var(--zanzibar-accent);">Reisetipps &amp; Insider-Wissen</h2>
+                <span class="lg-eyebrow">Vom Reiseblog</span>
+                <h2 class="lg-title">Reisetipps &amp; Insider-Wissen</h2>
             </div>
-            <a href="{{ route('blog.index') }}" class="zw-link-sweep inline-flex shrink-0 items-center gap-1 text-sm font-semibold" style="color:var(--zanzibar-primary);">Alle Artikel &rarr;</a>
+            <div class="lg:pl-10">
+                <p class="lg-lead">Visum, beste Reisezeit, die schönsten Strände: Harry teilt, was Sie vor und während Ihrer Sansibar-Reise wissen sollten.</p>
+                <a href="{{ route('blog.index') }}" class="mt-2 inline-block font-semibold underline underline-offset-4" style="color:var(--lg-teal);">Alle Artikel ansehen</a>
+            </div>
         </div>
-
-        <div class="mt-10 grid grid-cols-1 gap-6 sm:mt-12 sm:grid-cols-2 sm:gap-8 lg:grid-cols-3">
+        <div class="mt-11 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
             @foreach ($latestPosts as $post)
-                <div data-reveal style="transition-delay:{{ min($loop->index, 2) * 0.07 }}s;"><x-blog-card :post="$post" /></div>
+                <div data-reveal style="transition-delay:{{ min($loop->index, 2) * .07 }}s;"><x-blog-card :post="$post" /></div>
             @endforeach
         </div>
     </div>
 </section>
 @endif
 
-{{-- ============ FAQ ============ --}}
-<section id="faq" class="zw-sec scroll-mt-24 bg-white">
-    <div class="mx-auto max-w-3xl px-5 sm:px-6 lg:px-8">
-        <div class="text-center">
-            <span class="zw-eyebrow mx-auto inline-block text-xs font-semibold uppercase tracking-widest sm:text-sm" style="color:var(--zanzibar-primary);">Häufige Fragen</span>
-            <h2 class="zw-h2 mt-6 font-heading font-semibold" style="color:var(--zanzibar-accent);">Gut zu wissen</h2>
+{{-- ═══════════════ FAQ ═══════════════ --}}
+<section id="faq" class="lg-sec lg-sky scroll-mt-24">
+    <div class="lg-wrap hm-faq">
+        <div data-reveal="left">
+            <span class="lg-eyebrow">Häufige Fragen</span>
+            <h2 class="lg-title">Gut zu wissen vor Ihrer Reise</h2>
+            <p class="lg-lead mt-4">Ihre Frage ist nicht dabei? Harry antwortet Ihnen persönlich &ndash; meist noch am selben Tag.</p>
+            <div class="mt-7 flex flex-wrap gap-3">
+                <a href="{{ route('contact') }}" class="lg-btn lg-btn-teal">Frage stellen</a>
+                <a href="https://wa.me/{{ $whatsapp }}?text={{ $waText }}" target="_blank" rel="noopener noreferrer" class="lg-btn lg-btn-line" data-zw-track="whatsapp_click" data-zw-label="home-faq">WhatsApp</a>
+            </div>
         </div>
-
-        <x-faq-accordion :faqs="$homeFaqs" />
+        <div data-reveal="right">
+            @foreach ($homeFaqs as $faq)
+                <details {{ $loop->first ? 'open' : '' }}>
+                    <summary>{{ $faq['question'] }}<span class="pm" aria-hidden="true"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span></summary>
+                    <p>{{ $faq['answer'] }}</p>
+                </details>
+            @endforeach
+        </div>
     </div>
 </section>
 
-{{-- ============ CTA DOUBLE BLOCK (flush split images) ============ --}}
-<div class="grid grid-cols-1 lg:grid-cols-2">
-    <div data-reveal="left" class="zw-cta-block group">
-        <img src="{{ asset('storage/'.\App\Models\Setting::get('cta_image', 'tours/jozani.jpg')) }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover"
-             onerror="this.onerror=null;this.src='{{ asset('images/harry-mit-gaesten.jpg') }}';">
-        <div class="absolute inset-0" style="background:linear-gradient(135deg, color-mix(in srgb, var(--zanzibar-primary) 88%, transparent), rgba(26,26,26,.6));"></div>
-        <div class="relative z-10 text-white">
-            <span class="text-[10px] font-bold uppercase tracking-[0.3em]" style="color:var(--zanzibar-secondary);">Maßgeschneidert</span>
-            <h2 class="zw-h3 mt-3 font-heading font-bold">Planen Sie Ihre<br><em class="not-italic" style="font-style:italic; color:var(--zanzibar-secondary);">individuelle Tour</em></h2>
-            <p class="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-white/75">Kein Standardprogramm. Wir gestalten Ihre Sansibar-Reise nach Ihren Wünschen &ndash; unverbindlich und kostenlos.</p>
-            {{-- Wording per the brief: "Unverbindlich anfragen" is the main CTA
-                 site-wide. `px-6` + `whitespace-nowrap` keep the longer label on
-                 one line; `min-h-11` lets it grow instead of clipping if a
-                 translation gets longer still. --}}
-            <a href="{{ route('contact') }}"
-               data-zw-track="enquiry_click" data-zw-label="home-cta-block"
-               class="zw-btn zw-cta-btn mt-7"
-               style="background-color:var(--zanzibar-secondary); color:var(--zanzibar-accent);">
-                Unverbindlich anfragen
-            </a>
+{{-- ═══════════════ FINAL CTA ═══════════════ --}}
+<section class="lg-sec">
+    <div class="lg-wrap">
+        <div class="hm-cta" data-reveal="zoom">
+            <div>
+                <span class="lg-eyebrow" style="color:var(--lg-lime);">Bereit für Sansibar?</span>
+                <h2 class="lg-title" style="color:#fff;">Planen Sie jetzt Ihre private Tour &ndash; persönlich mit Harry</h2>
+                <p class="mt-4 max-w-xl text-white/80">Erzählen Sie uns, wann Sie auf der Insel sind und was Sie erleben möchten. Wir melden uns mit einem individuellen Vorschlag &ndash; unverbindlich und kostenlos.</p>
+                <div class="mt-8 flex flex-wrap gap-3">
+                    <a href="{{ route('contact') }}" class="lg-btn lg-btn-lime" data-zw-track="enquiry_click" data-zw-label="home-cta">Unverbindlich anfragen</a>
+                    <a href="https://wa.me/{{ $whatsapp }}?text={{ $waText }}" target="_blank" rel="noopener noreferrer" class="lg-btn lg-btn-ghost" data-zw-track="whatsapp_click" data-zw-label="home-cta">Harry auf WhatsApp schreiben</a>
+                </div>
+            </div>
+            <div class="hm-cta-imgs" aria-hidden="true">
+                <img src="{{ $img('hero_image_2', 'tours/mnemba.jpg') }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
+                <img src="{{ $img('about_image', 'tours/stone-town.jpg') }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
+            </div>
         </div>
     </div>
-
-    <div data-reveal="right" class="zw-cta-block group">
-        <img src="{{ asset('storage/'.\App\Models\Setting::get('hero_image_3', 'tours/nord-sansibar.jpg')) }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover"
-             onerror="this.onerror=null;this.src='{{ asset('images/harry-mit-gaesten.jpg') }}';">
-        <div class="absolute inset-0" style="background:linear-gradient(135deg, rgba(26,26,26,.82), color-mix(in srgb, var(--zanzibar-primary) 55%, transparent));"></div>
-        <div class="relative z-10 text-white">
-            <span class="text-[10px] font-bold uppercase tracking-[0.3em]" style="color:var(--zanzibar-secondary);">Direkt sprechen</span>
-            <h2 class="zw-h3 mt-3 font-heading font-bold">Sprechen Sie mit<br><em class="not-italic" style="font-style:italic; color:var(--zanzibar-secondary);">Ihrem Guide</em></h2>
-            <p class="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-white/75">Harry und sein Team stehen Ihnen persönlich per WhatsApp, E-Mail oder Telefon zur Verfügung.</p>
-            {{-- This was the only WhatsApp link on the site with no prefilled
-                 message, so it opened an empty chat and the guest had to start
-                 from scratch. Now matches the rest: WhatsApp green is kept
-                 deliberately because people recognise it instantly. --}}
-            <a data-zw-track="whatsapp_click" data-zw-label="home-cta-block"
-               href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}?text={{ rawurlencode('Hallo Harry, wir interessieren uns für eine private Tour auf Sansibar. Unser Hotel ist … und wir sind … Personen.') }}"
-               target="_blank" rel="noopener noreferrer"
-               class="zw-btn zw-cta-btn mt-7 text-white"
-               style="background-color:#25D366;">
-                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>
-                Harry auf WhatsApp schreiben
-            </a>
-        </div>
-    </div>
-</div>
-
-{{-- ============ NEWSLETTER ============ --}}
-@include('frontend.partials.newsletter')
+</section>
 
 @endsection
 
 @push('scripts')
 <script>
 (function () {
+    /* Quick inquiry → prefilled WhatsApp message */
     var form = document.getElementById('zw-quick-inquiry');
     if (form) {
         form.querySelectorAll('[data-qty-btn]').forEach(function (btn) {
             btn.addEventListener('click', function () {
-                var targetId = btn.getAttribute('data-target');
-                var input = document.getElementById(targetId);
-                var label = document.getElementById(targetId + '_label');
+                var id = btn.getAttribute('data-target');
+                var input = document.getElementById(id), label = document.getElementById(id + '_label');
                 if (!input || !label) return;
-                var min = targetId === 'qty_adults' ? 1 : 0;
+                var min = id === 'qty_adults' ? 1 : 0;
                 var val = parseInt(input.value, 10) || min;
                 val = btn.getAttribute('data-qty-btn') === '+' ? val + 1 : Math.max(min, val - 1);
-                input.value = val;
-                label.textContent = val;
+                input.value = val; label.textContent = val;
             });
         });
-
         form.addEventListener('submit', function (e) {
             e.preventDefault();
             var adults = document.getElementById('qty_adults').value || '2';
             var children = document.getElementById('qty_children').value || '0';
             var date = document.getElementById('qty_date').value;
-
             var lines = ['Hallo! Ich interessiere mich für eine Sansibar Tour.'];
             lines.push(adults + ' Erwachsene' + (parseInt(children, 10) > 0 ? ', ' + children + ' Kinder' : ''));
             if (date) lines.push('Reisedatum: ' + date);
-
-            var text = encodeURIComponent(lines.join(' '));
-            var number = form.getAttribute('data-whatsapp');
-            window.open('https://wa.me/' + number + '?text=' + text, '_blank', 'noopener');
+            window.open('https://wa.me/' + form.getAttribute('data-whatsapp') + '?text=' + encodeURIComponent(lines.join(' ')), '_blank', 'noopener');
         });
     }
 
-    /* Hero slide crossfade — only runs if 2+ slides are present */
-    var slides = Array.prototype.slice.call(document.querySelectorAll('.zw-hero-slide'));
-    if (slides.length > 1) {
-        var current = 0;
+    /* Hero crossfade (2+ slides) */
+    var slides = Array.prototype.slice.call(document.querySelectorAll('.hm-slide'));
+    if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        var cur = 0;
         setInterval(function () {
-            slides[current].classList.remove('is-active');
-            current = (current + 1) % slides.length;
-            slides[current].classList.add('is-active');
-            var numEl = document.getElementById('zw-hero-slide-num');
-            if (numEl) numEl.textContent = String(current + 1).padStart(2, '0');
-        }, 5500);
+            slides[cur].classList.remove('is-active');
+            cur = (cur + 1) % slides.length;
+            slides[cur].classList.add('is-active');
+        }, 6000);
     }
 
-    /* ── TOURS CAROUSEL ───────────────────────────────────────────────
-       Steps one card leftward, then rests. 4 cards visible on desktop,
-       2 on tablet, 1 on phone. Loops seamlessly via a cloned second set. */
-    (function () {
-        var viewport = document.getElementById('zw-tours-carousel');
-        var track    = document.getElementById('zw-tours-track');
-        var nav      = document.getElementById('zw-tours-nav');
-        var dotsWrap = document.getElementById('zw-tours-dots');
-        if (!viewport || !track) return;
-
-        var GAP = 24, DUR = 650, PAUSE = 1000;
-        var originals = Array.prototype.slice.call(track.children);
-        if (!originals.length) return;
-
-        var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var clones = [], perView = 3, cardW = 0, idx = 0, busy = false, timer = null;
-
-        function getPerView() {
-            /* Three cards on desktop, not four. At four the cards were narrow
-               enough that titles and excerpts truncated ("Halbtägig (ca. 4 Stunc",
-               "eines der..."). Three gives each card room to show its full
-               heading and a usable excerpt. Tablet and phone are unchanged. */
-            var w = window.innerWidth;
-            return w >= 1024 ? 3 : (w >= 640 ? 2 : 1);
-        }
-        function loops() { return originals.length > perView; }
-        function stepPx() { return cardW + GAP; }
-
-        function buildDots() {
-            if (!dotsWrap) return;
-            dotsWrap.innerHTML = '';
-            if (!loops()) { dotsWrap.hidden = true; return; }
-            dotsWrap.hidden = false;
-            originals.forEach(function (_, i) {
-                var b = document.createElement('button');
-                b.type = 'button';
-                b.className = 'zw-carousel-dot' + (i === 0 ? ' is-active' : '');
-                b.setAttribute('aria-label', 'Tour ' + (i + 1) + ' anzeigen');
-                b.addEventListener('click', function () { stop(); goTo(i); start(); });
-                dotsWrap.appendChild(b);
-            });
-        }
-        function syncDots() {
-            if (!dotsWrap || dotsWrap.hidden) return;
-            var active = ((idx % originals.length) + originals.length) % originals.length;
-            Array.prototype.forEach.call(dotsWrap.children, function (d, i) {
-                d.classList.toggle('is-active', i === active);
-            });
-        }
-
-        function setup() {
-            clones.forEach(function (c) { if (c.parentNode) c.parentNode.removeChild(c); });
-            clones = [];
-
-            perView = getPerView();
-            cardW = (viewport.clientWidth - GAP * (perView - 1)) / perView;
-            originals.forEach(function (c) { c.style.width = cardW + 'px'; });
-
-            if (loops()) {
-                originals.forEach(function (c) {
-                    var cl = c.cloneNode(true);
-                    cl.setAttribute('aria-hidden', 'true');
-                    cl.style.width = cardW + 'px';
-
-                    /* Carousel clones duplicate every tour card so the loop can
-                       wrap seamlessly. aria-hidden already hides them from
-                       screen readers, but their links stayed in the tab order,
-                       giving keyboard users 16 tab stops for 8 tours and
-                       presenting each tour URL to the page twice.
-                       Removing them from the tab order and from the
-                       accessibility tree keeps the visual loop identical while
-                       leaving exactly one reachable copy of each tour.
-                       The server-rendered HTML is unaffected: crawlers already
-                       receive 8 cards, since these clones are created in JS. */
-                    cl.querySelectorAll('a, button').forEach(function (el) {
-                        el.setAttribute('tabindex', '-1');
-                        el.setAttribute('aria-hidden', 'true');
-                    });
-
-                    track.appendChild(cl);
-                    clones.push(cl);
-                });
-            }
-
-            if (nav) nav.hidden = !loops();
-            idx = 0; busy = false;
-            track.style.transition = 'none';
-            track.style.transform = 'translateX(0)';
-            buildDots();
-        }
-
-        function goTo(target) {
-            if (busy || !loops()) return;
-            busy = true;
-            idx = target;
-            track.style.transition = 'transform ' + DUR + 'ms cubic-bezier(.25,.46,.45,.94)';
-            track.style.transform = 'translateX(' + (-idx * stepPx()) + 'px)';
-            syncDots();
-            setTimeout(function () {
-                if (idx >= originals.length) {          // landed in clone territory
-                    track.style.transition = 'none';
-                    idx = 0;
-                    track.style.transform = 'translateX(0)';
-                }
-                busy = false;
-            }, DUR + 30);
-        }
-
-        function next() { if (!busy && loops()) goTo(idx + 1); }
-
-        function prev() {
-            if (busy || !loops()) return;
-            if (idx === 0) {                            // jump to the clone set, then slide back
-                track.style.transition = 'none';
-                idx = originals.length;
-                track.style.transform = 'translateX(' + (-idx * stepPx()) + 'px)';
-                void track.offsetWidth;                 // force reflow so the next move animates
-            }
-            goTo(idx - 1);
-        }
-
-        function start() { if (reduceMotion || !loops()) return; stop(); timer = setInterval(next, DUR + PAUSE); }
-        function stop()  { clearInterval(timer); timer = null; }
-
-        if (nav) {
-            var p = nav.querySelector('[data-tours-prev]');
-            var n = nav.querySelector('[data-tours-next]');
-            if (p) p.addEventListener('click', function () { stop(); prev(); start(); });
-            if (n) n.addEventListener('click', function () { stop(); next(); start(); });
-        }
-
-        viewport.addEventListener('mouseenter', stop);
-        viewport.addEventListener('mouseleave', start);
-        viewport.addEventListener('focusin', stop);
-        viewport.addEventListener('focusout', start);
-        document.addEventListener('visibilitychange', function () {
-            document.hidden ? stop() : start();
+    /* Review tabs */
+    var rev = document.getElementById('hm-reviews');
+    if (rev) {
+        rev.addEventListener('click', function (e) {
+            var tab = e.target.closest('[data-rev]'); if (!tab) return;
+            var i = tab.getAttribute('data-rev');
+            rev.querySelectorAll('[data-rev]').forEach(function (t) { var on = t === tab; t.classList.toggle('is-on', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
+            rev.querySelectorAll('[data-rev-panel]').forEach(function (p) { p.classList.toggle('is-on', p.getAttribute('data-rev-panel') === i); });
         });
-
-        var rto;
-        window.addEventListener('resize', function () {
-            clearTimeout(rto);
-            rto = setTimeout(function () { stop(); setup(); start(); }, 200);
-        });
-
-        setup();
-        start();
-    })();
+    }
 })();
 </script>
 @endpush

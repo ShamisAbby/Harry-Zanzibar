@@ -55,7 +55,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Montserrat:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <!-- Organization / TravelAgency JSON-LD -->
     <script type="application/ld+json">
@@ -94,39 +94,42 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
+        /* ══════════════════════════════════════════════════════════════
+           DESIGN SYSTEM ("Letsgo"-style travel look)
+           Deep teal + fresh lime on airy sky-blue, elegant Gloock serif
+           headings with Plus Jakarta Sans body copy. The --zanzibar-*
+           names are kept because every view already reads them.
+           ══════════════════════════════════════════════════════════════ */
         :root {
-            --zanzibar-primary: {{ $colorPrimary }};
-            --zanzibar-primary-light: {{ $colorPrimaryLight }};
-            --zanzibar-secondary: {{ $colorSecondary }};
-            --zanzibar-secondary-light: {{ $colorSecondaryLight }};
-            --zanzibar-accent: {{ $colorAccent }};
-            --zanzibar-sand: {{ $colorSand }};
-            --zanzibar-bg: {{ \App\Models\Setting::get('color_bg', '#FAF8F1') }};
+            --lg-teal: #0d3a48;
+            --lg-teal-2: #134d5f;
+            --lg-lime: #d5e880;
+            --lg-lime-d: #c3d965;
+            --lg-sky: #dcf7ff;
+            --lg-sky-2: #ecfbff;
+            --lg-text: #4b5d66;
+            --lg-line: #e3edf1;
+            --lg-radius: 1rem;
+
+            --zanzibar-primary: var(--lg-teal);
+            --zanzibar-primary-light: var(--lg-teal-2);
+            --zanzibar-secondary: var(--lg-lime);
+            --zanzibar-secondary-light: #e6f1ad;
+            --zanzibar-accent: var(--lg-teal);
+            --zanzibar-sand: var(--lg-sky);
+            --zanzibar-bg: var(--lg-sky);
         }
 
         html { scroll-behavior: smooth; }
-        body { font-family: 'Montserrat', ui-sans-serif, system-ui, sans-serif; }
-        .font-heading { font-family: 'Cormorant Garamond', serif; }
-        .font-script { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; line-height: 1; }
+        body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; color: var(--lg-teal); }
+        .font-heading, .font-script { font-family: 'Gloock', Georgia, serif !important; font-weight: 400 !important; letter-spacing: -.01em; }
+        .font-heading em, .font-heading i, .font-script { font-style: normal !important; }
+        h1.font-heading, h2.font-heading { line-height: 1.12; }
 
-        /* ══ HORIZONTAL OVERFLOW GUARD ═══════════════════════════════
-           The reveal animations below slide elements 32px left/right before
-           they animate in, so anything sitting at the edge of the viewport
-           pushes the document 32px wider and the page gets a horizontal
-           scrollbar on mobile.
-
-           MUST be `clip`, not `hidden`. Per spec, `overflow-x: hidden` forces
-           the other axis to compute to `auto`, which turns the element into a
-           scroll container and silently breaks `position: sticky` — the
-           booking sidebar on the tour pages relies on it. `clip` blocks the
-           horizontal scroll without creating a scroll container.
-
-           Both html and body need it: the viewport takes its overflow from
-           html, so setting it on body alone does not reliably clip. */
+        /* Overflow guard (see git history for the reasoning: `clip`, not `hidden`,
+           so position:sticky keeps working). */
         html { overflow-x: clip; }
         body { overflow-x: clip; max-width: 100%; }
-
-        /* Media can still blow out a container on its own. */
         img, video, iframe, svg, canvas { max-width: 100%; }
         img, video { height: auto; }
 
@@ -136,263 +139,198 @@
         [data-reveal="left"].is-visible { transform: translateX(0); }
         [data-reveal="right"] { transform: translateX(32px); }
         [data-reveal="right"].is-visible { transform: translateX(0); }
-        [data-reveal="zoom"] { transform: scale(.92); }
+        [data-reveal="zoom"] { transform: scale(.94); }
         [data-reveal="zoom"].is-visible { transform: scale(1); }
 
-        /* Glassmorphism header: transparent over the hero, frosted-glass once scrolled */
-        #zw-header { background-color: rgba(15,23,42,0); backdrop-filter: blur(0px); }
-        #zw-header.is-scrolled { background-color: rgba(255,255,255,.72); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); box-shadow: 0 1px 24px rgba(15,23,42,.08); border-bottom: 1px solid rgba(255,255,255,.4); }
-        #zw-header.is-scrolled .zw-nav-link { color: var(--zanzibar-accent); }
-        #zw-header.is-scrolled .zw-brand-text { color: var(--zanzibar-accent); }
+        /* ── Shared building blocks ─────────────────────────────────── */
+        .lg-wrap { width: 100%; max-width: 80rem; margin: 0 auto; padding: 0 1.25rem; }
+        @media (min-width: 640px) { .lg-wrap { padding: 0 1.75rem; } }
+        @media (min-width: 1024px) { .lg-wrap { padding: 0 2rem; } }
+        .lg-sec { padding: clamp(4rem, 8vw, 7rem) 0; }
+        .lg-sky { background: var(--lg-sky); position: relative; isolation: isolate; }
+        /* Soft contour-line texture like the reference's map backgrounds */
+        .lg-sky::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .5; pointer-events: none;
+            background-image: radial-gradient(circle at 20% 30%, transparent 0 38px, rgba(13,58,72,.05) 39px 40px, transparent 41px 78px, rgba(13,58,72,.05) 79px 80px, transparent 81px),
+                              radial-gradient(circle at 80% 70%, transparent 0 58px, rgba(13,58,72,.05) 59px 60px, transparent 61px 118px, rgba(13,58,72,.05) 119px 120px, transparent 121px);
+            background-size: 420px 420px, 520px 520px; }
+        .lg-eyebrow, .zw-eyebrow { display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--lg-teal); }
+        .zw-eyebrow { padding-bottom: 0; }
+        .zw-eyebrow::after { display: none; }
+        .lg-title { font-family: 'Gloock', Georgia, serif; font-weight: 400; color: var(--lg-teal); font-size: clamp(2rem, 4.4vw, 3.15rem); line-height: 1.12; letter-spacing: -.01em; margin-top: .6rem; }
+        .lg-lead { color: var(--lg-text); font-size: clamp(.95rem, 1.4vw, 1.05rem); line-height: 1.75; }
+        .lg-head-c { text-align: center; max-width: 46rem; margin: 0 auto; }
 
-        /* Logo swap: white over the transparent hero header, full colour once
-           the header becomes solid. Both are stacked in the same grid cell so
-           the swap causes no layout shift. */
-        /* Sizes are set here, not with Tailwind height utilities: the build
-           purges classes that nothing used before, and `h-11` was absent from
-           the compiled CSS, so the logo fell back to its intrinsic 120px and
-           dominated the 72px header. Explicit CSS in this inline block always
-           ships. */
-        .zw-brand { display: grid; align-items: center; }
-        .zw-brand-logo {
-            grid-area: 1 / 1;
-            height: 38px;
-            width: auto;
-            transition: opacity .3s ease;
-        }
-        @media (min-width: 640px) { .zw-brand-logo { height: 44px; } }
-        .zw-brand-logo--dark { opacity: 0; }
-        #zw-header.is-scrolled .zw-brand-logo--light { opacity: 0; }
-        #zw-header.is-scrolled .zw-brand-logo--dark { opacity: 1; }
-
-        .zw-footer-logo { height: 44px; width: auto; }
-
-        /* ── Page hero band ───────────────────────────────────────────────
-           For pages that would otherwise open on a light background, where the
-           transparent header's white logo and navigation become unreadable.
-           Top padding clears the 72px fixed header. */
-        .zw-page-hero {
-            position: relative;
-            display: flex;
-            align-items: flex-end;
-            min-height: 20rem;
-            padding: 9rem 0 3rem;
-            overflow: hidden;
-            isolation: isolate;
-        }
-        @media (min-width: 768px) {
-            .zw-page-hero { min-height: 24rem; padding: 11rem 0 4rem; }
-        }
-        .zw-page-hero-img {
-            position: absolute; inset: 0; z-index: -2;
-            width: 100%; height: 100%;
-            object-fit: cover; object-position: center 40%;
-        }
-        /* Darkest at the top, where the header sits. */
-        .zw-page-hero-scrim {
-            position: absolute; inset: 0; z-index: -1;
-            background: linear-gradient(180deg, rgba(10,25,41,.74) 0%, rgba(10,25,41,.26) 42%, rgba(10,25,41,.58) 100%);
-        }
-        .zw-page-hero-tint {
-            position: absolute; inset: 0; z-index: -1;
-            background: linear-gradient(120deg, color-mix(in srgb, var(--zanzibar-accent) 38%, transparent), transparent 58%);
-        }
-        .zw-page-hero-inner { position: relative; width: 100%; }
-        .zw-page-hero-eyebrow {
-            display: inline-block;
-            font-size: .75rem; font-weight: 700;
-            letter-spacing: .22em; text-transform: uppercase;
-            color: var(--zanzibar-secondary);
-            margin-bottom: .75rem;
-        }
-        .zw-page-hero-title {
-            font-size: clamp(2rem, 5vw, 3.25rem);
-            font-weight: 600; line-height: 1.1;
-            color: #fff;
-            text-shadow: 0 2px 18px rgba(0,0,0,.35);
-        }
-        .zw-page-hero-sub {
-            margin-top: 1rem; max-width: 40rem;
-            font-size: 1.0625rem; line-height: 1.7;
-            color: rgba(255,255,255,.88);
-        }
-
-        .zw-drawer-logo { height: 34px; width: auto; }
-        #zw-header.is-scrolled .zw-brand-icon { color: var(--zanzibar-primary); }
-
-        /* Gentle floating motion for decorative hero icons */
-        @keyframes zw-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-14px) rotate(4deg); } }
-        @keyframes zw-float-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
-        .zw-floating { animation: zw-float 6s ease-in-out infinite; }
-        .zw-floating-slow { animation: zw-float-slow 8s ease-in-out infinite; }
-        .zw-floating-delay { animation-delay: 1.2s; }
-        .zw-floating-delay-2 { animation-delay: 2.4s; }
-
-        /* Hero scroll-cue bounce */
-        @keyframes zw-bounce { 0%, 100% { transform: translateY(0); opacity: .6; } 50% { transform: translateY(8px); opacity: 1; } }
-        .zw-bounce { animation: zw-bounce 2s ease-in-out infinite; }
-
-        @media (prefers-reduced-motion: reduce) { .zw-floating, .zw-floating-slow, .zw-bounce { animation: none; } }
-
-        /* Hide scrollbar on horizontal snap-scroll strips while staying scrollable */
-        .zw-scrollbar-hide { scrollbar-width: none; -ms-overflow-style: none; }
-        .zw-scrollbar-hide::-webkit-scrollbar { display: none; }
-
-        /* Hero: hand-written CSS (not Tailwind utilities) so full-viewport
-           sizing and the scroll-cue's bottom offset always work even before
-           a fresh asset build picks up newer utility classes. */
-        .zw-hero { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; height: 100vh; height: 100dvh; }
-        .zw-hero-scroll-cue { position: absolute; left: 50%; bottom: 1.75rem; transform: translateX(-50%); z-index: 20; }
-        @media (min-width: 640px) { .zw-hero-scroll-cue { bottom: 6rem; } }
-
-        /* Shared premium card hover: lift + deepen shadow */
-        .zw-card-lift { transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease; }
-        .zw-card-lift:hover { transform: translateY(-6px); box-shadow: 0 20px 40px -12px rgba(15,23,42,.18); }
-
-        /* ── CTA BUTTONS ──────────────────────────────────────────────
-           Hand-written pill buttons. Border widths and pill radii live
-           here rather than in Tailwind utilities so outline variants can
-           never render border-less regardless of the asset build. */
-        .zw-cta { display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
-                  padding: .9rem 2rem; min-height: 3rem; border-radius: 999px;
-                  border: 2px solid transparent; font-family: 'Montserrat', sans-serif;
-                  font-size: .72rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+        /* Buttons — the reference's signature shape: three small corners
+           and one generous bottom-right curve. */
+        .zw-cta, .lg-btn { display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+                  padding: .85rem 1.8rem; min-height: 3rem; border-radius: 6px 6px 26px 6px;
+                  border: 1.5px solid transparent; font-family: 'Plus Jakarta Sans', sans-serif;
+                  font-size: .92rem; font-weight: 600; letter-spacing: 0; text-transform: none;
                   text-decoration: none; cursor: pointer; white-space: nowrap; text-align: center;
-                  transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s ease,
-                              background-color .3s ease, border-color .3s ease, color .3s ease; }
-        .zw-cta:hover { transform: translateY(-3px); }
-        .zw-cta:active { transform: translateY(-1px); }
-        .zw-cta svg { width: 14px; height: 14px; flex: none; }
-
-        .zw-cta-solid   { background: var(--zanzibar-primary); border-color: var(--zanzibar-primary); color: #fff;
-                          box-shadow: 0 10px 26px -12px rgba(0,0,0,.55); }
-        .zw-cta-solid:hover { background: var(--zanzibar-accent); border-color: var(--zanzibar-accent);
-                          box-shadow: 0 18px 34px -14px rgba(0,0,0,.6); }
-
-        .zw-cta-gold    { background: var(--zanzibar-secondary); border-color: var(--zanzibar-secondary);
-                          color: var(--zanzibar-accent); box-shadow: 0 10px 26px -12px rgba(0,0,0,.45); }
-        .zw-cta-gold:hover { background: #fff; border-color: #fff; }
-
-        .zw-cta-outline { background: transparent; border-color: rgba(0,0,0,.22); color: var(--zanzibar-accent); }
-        .zw-cta-outline:hover { background: var(--zanzibar-accent); border-color: var(--zanzibar-accent); color: #fff; }
-
-        /* On light-on-dark sections */
-        .zw-cta-ghost   { background: transparent; border-color: rgba(255,255,255,.65); color: #fff; }
-        .zw-cta-ghost:hover { background: #fff; border-color: #fff; color: var(--zanzibar-accent); }
-
-        /* Stacked and full-width on phones, centred row from sm up. */
+                  transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s ease, background-color .25s ease, border-color .25s ease, color .25s ease; }
+        .zw-cta:hover, .lg-btn:hover { transform: translateY(-2px); }
+        .zw-cta svg, .lg-btn svg { width: 15px; height: 15px; flex: none; }
+        .zw-cta-gold, .lg-btn-lime { background: var(--lg-lime); border-color: var(--lg-lime); color: var(--lg-teal); }
+        .zw-cta-gold:hover, .lg-btn-lime:hover { background: var(--lg-lime-d); border-color: var(--lg-lime-d); box-shadow: 0 12px 24px -14px rgba(13,58,72,.55); }
+        .zw-cta-solid, .lg-btn-teal { background: var(--lg-teal); border-color: var(--lg-teal); color: #fff; }
+        .zw-cta-solid:hover, .lg-btn-teal:hover { background: var(--lg-teal-2); border-color: var(--lg-teal-2); box-shadow: 0 12px 24px -14px rgba(13,58,72,.7); }
+        .zw-cta-outline, .lg-btn-line { background: transparent; border-color: rgba(13,58,72,.28); color: var(--lg-teal); }
+        .zw-cta-outline:hover, .lg-btn-line:hover { background: var(--lg-teal); border-color: var(--lg-teal); color: #fff; }
+        .zw-cta-ghost, .lg-btn-ghost { background: transparent; border-color: rgba(255,255,255,.7); color: #fff; }
+        .zw-cta-ghost:hover, .lg-btn-ghost:hover { background: #fff; border-color: #fff; color: var(--lg-teal); }
         .zw-cta-row { display: flex; flex-direction: column; align-items: stretch; gap: .75rem; }
-        @media (min-width: 640px) {
-            .zw-cta-row { flex-direction: row; align-items: center; justify-content: center; gap: 1rem; }
-            .zw-cta-row > .zw-cta { flex: 0 0 auto; }
-        }
+        @media (min-width: 640px) { .zw-cta-row { flex-direction: row; align-items: center; justify-content: center; gap: 1rem; } .zw-cta-row > .zw-cta { flex: 0 0 auto; } }
+        /* Older one-off buttons across the views pick up the same shape */
+        .zw-btn { transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s ease, background-color .25s ease; border-radius: 6px 6px 22px 6px !important; letter-spacing: .02em !important; }
+        .zw-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -14px rgba(13,58,72,.55); }
+        .zw-cta-btn { border-radius: 6px 6px 22px 6px !important; text-transform: none !important; letter-spacing: 0 !important; font-size: .9rem !important; font-weight: 600 !important; }
 
-        /* ── TOUR CARD ────────────────────────────────────────────────
-           Hand-written so the card renders identically on every page
-           that uses the tour-card component, independent of the
-           Tailwind build. */
-        .zw-tc { display: flex; flex-direction: column; height: 100%; overflow: hidden;
-                 background: #fff; border-radius: 1rem; box-shadow: 0 2px 20px rgba(0,0,0,.08);
-                 transition: transform .4s cubic-bezier(.25,.46,.45,.94), box-shadow .4s ease; }
-        .zw-tc:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(0,0,0,.14); }
-
-        .zw-tc-media { position: relative; height: 15rem; flex: none; overflow: hidden;
-                       background: color-mix(in srgb, var(--zanzibar-primary) 8%, #fff); }
-        .zw-tc-media img { width: 100%; height: 100%; object-fit: cover; display: block;
-                           transition: transform .6s ease; }
-        .zw-tc:hover .zw-tc-media img { transform: scale(1.06); }
-
-        .zw-tc-price-tag { position: absolute; top: .875rem; left: .875rem; z-index: 2;
-                           padding: .35rem .85rem; border-radius: 999px; font-size: .75rem;
-                           font-weight: 700; color: #fff; background: var(--zanzibar-accent); white-space: nowrap; }
-        .zw-tc-price-tag span { color: var(--zanzibar-secondary); }
-        .zw-tc-badge { position: absolute; top: .875rem; right: .875rem; z-index: 2;
-                       padding: .3rem .75rem; border-radius: 999px; font-size: .7rem; font-weight: 700;
-                       background: var(--zanzibar-secondary); color: var(--zanzibar-accent); }
-
-        .zw-tc-body { display: flex; flex-direction: column; flex: 1 1 auto; padding: 1.375rem 1.5rem; }
-        .zw-tc-meta { display: flex; align-items: center; gap: .875rem; margin-bottom: .625rem; min-height: 1rem; }
-        .zw-tc-cat { font-size: .625rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase;
-                     color: var(--zanzibar-primary); white-space: nowrap; }
-        .zw-tc-dur { display: inline-flex; align-items: center; gap: .3rem; font-size: .6875rem;
-                     color: rgba(15,23,42,.5); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .zw-tc-dur svg { width: 12px; height: 12px; flex: none; }
-
-        .zw-tc-title { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 700;
-                       line-height: 1.25; color: var(--zanzibar-accent); }
-        .zw-tc-title a { color: inherit; text-decoration: none; transition: color .25s ease; }
-        .zw-tc:hover .zw-tc-title a { color: var(--zanzibar-primary); }
-
-        .zw-tc-excerpt { margin-top: .5rem; font-size: .8125rem; line-height: 1.6; color: rgba(15,23,42,.55);
-                         display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-
-        .zw-tc-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: .75rem;
-                      margin-top: auto; padding-top: 1rem; border-top: 1px solid rgba(0,0,0,.07); }
-        .zw-tc-from { font-size: .625rem; letter-spacing: .06em; text-transform: uppercase; color: rgba(15,23,42,.45); }
-        .zw-tc-amount { font-family: 'Cormorant Garamond', serif; font-size: 1.65rem; font-weight: 700;
-                        line-height: 1.1; color: var(--zanzibar-primary); }
-        .zw-tc-amount small { font-family: 'Montserrat', sans-serif; font-size: .7rem; font-weight: 500;
-                              color: rgba(15,23,42,.45); margin-left: .1rem; }
-
-        .zw-tc-btn { display: inline-flex; align-items: center; gap: .4rem; flex: none;
-                     padding: .55rem 1.1rem; border: 1.5px solid rgba(0,0,0,.12); border-radius: 999px;
-                     font-size: .6875rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-                     color: var(--zanzibar-accent); text-decoration: none; white-space: nowrap;
-                     transition: background .25s ease, border-color .25s ease, color .25s ease; }
-        .zw-tc-btn svg { width: 12px; height: 12px; flex: none; }
-        .zw-tc-btn:hover, .zw-tc:hover .zw-tc-btn { background: var(--zanzibar-primary);
-                     border-color: var(--zanzibar-primary); color: #fff; }
-
-        .prose h2 { font-family: 'Playfair Display', serif; margin-top: 1.75rem; font-size: 1.25rem; font-weight: 600; }
-        .prose p { margin-bottom: 1rem; line-height: 1.75; }
-        .prose ul { margin-bottom: 1rem; list-style: disc; padding-left: 1.25rem; }
-        .prose li { margin-bottom: .25rem; }
-
-        /* ---- Site-wide luxury motion system ---- */
-
-        /* Whole-page fade transition: fades in on load, fades out just before
-           navigating away so every route change feels like one continuous,
-           considered motion instead of a hard cut. */
-        body { opacity: 0; transition: opacity .38s cubic-bezier(.4,0,.2,1); }
-        body.zw-loaded { opacity: 1; }
-        body.zw-leaving { opacity: 0; }
-        @media (prefers-reduced-motion: reduce) {
-            body { opacity: 1; transition: none; }
-        }
-        /* Safety net: .zw-loaded is added by JS. Without this, a blocked or
-           failed script leaves every page as a blank white screen. */
-        @media (scripting: none) {
-            body { opacity: 1; transition: none; }
-        }
-
-        /* Parallax hero media: a background image/element that drifts slower
-           than scroll for a subtle sense of depth. JS updates --zw-parallax-y. */
-        [data-parallax] { transform: translateY(calc(var(--zw-parallax-y, 0) * 1px)); will-change: transform; }
-        @media (prefers-reduced-motion: reduce) {
-            [data-parallax] { transform: none !important; }
-        }
-
-        /* Refined hover sweep for inline text links */
+        .zw-card-lift { transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease; }
+        .zw-card-lift:hover { transform: translateY(-6px); box-shadow: 0 22px 44px -18px rgba(13,58,72,.3); }
         .zw-link-sweep { position: relative; }
-        .zw-link-sweep::after {
-            content: ''; position: absolute; left: 0; right: 100%; bottom: -2px; height: 1px;
-            background: currentColor; transition: right .32s cubic-bezier(.16,1,.3,1);
-        }
+        .zw-link-sweep::after { content: ''; position: absolute; left: 0; right: 100%; bottom: -2px; height: 1px; background: currentColor; transition: right .32s cubic-bezier(.16,1,.3,1); }
         .zw-link-sweep:hover::after { right: 0; }
-
-        /* Primary CTA hover: gentle lift + soft glow, no bounce */
-        .zw-btn { transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s ease, opacity .3s ease; }
-        .zw-btn:hover { transform: translateY(-3px); box-shadow: 0 14px 28px -10px rgba(15,23,42,.28); }
-        .zw-btn:active { transform: translateY(-1px); }
-
-        /* Image zoom-on-hover for hero/media panels */
         .zw-media-zoom { overflow: hidden; }
         .zw-media-zoom img { transition: transform .7s cubic-bezier(.16,1,.3,1); }
         .zw-media-zoom:hover img { transform: scale(1.06); }
+        .zw-scrollbar-hide { scrollbar-width: none; -ms-overflow-style: none; }
+        .zw-scrollbar-hide::-webkit-scrollbar { display: none; }
+        @keyframes zw-float { 0%, 100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(-12px) rotate(3deg); } }
+        @keyframes zw-float-slow { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .zw-floating { animation: zw-float 6s ease-in-out infinite; }
+        .zw-floating-slow { animation: zw-float-slow 8s ease-in-out infinite; }
+        .zw-floating-delay { animation-delay: 1.2s; } .zw-floating-delay-2 { animation-delay: 2.4s; }
+        @keyframes zw-bounce { 0%, 100% { transform: translateY(0); opacity: .6; } 50% { transform: translateY(8px); opacity: 1; } }
+        .zw-bounce { animation: zw-bounce 2s ease-in-out infinite; }
+        @keyframes lg-spin { to { transform: rotate(360deg); } }
+        @media (prefers-reduced-motion: reduce) { .zw-floating, .zw-floating-slow, .zw-bounce, .lg-spin { animation: none !important; } }
 
-        /* Section eyebrow underline accent, used across page headers */
-        .zw-eyebrow { position: relative; padding-bottom: .5rem; }
-        .zw-eyebrow::after { content: ''; position: absolute; left: 0; bottom: 0; width: 2.5rem; height: 2px; background: var(--zanzibar-secondary); border-radius: 999px; }
+        /* ── HEADER ─────────────────────────────────────────────────── */
+        .lg-topbar { background: transparent; border-bottom: 1px solid rgba(255,255,255,.14); color: rgba(255,255,255,.88); font-size: .78rem;
+                     max-height: 2.6rem; overflow: hidden; transition: max-height .3s ease, opacity .3s ease, border-color .3s ease; }
+        .lg-topbar a { color: inherit; text-decoration: none; }
+        .lg-topbar a:hover { color: var(--lg-lime); }
+        #zw-header.is-scrolled .lg-topbar { max-height: 0; opacity: 0; border-color: transparent; }
+        #zw-header { background-color: rgba(13,58,72,0); transition: background-color .3s ease, box-shadow .3s ease; }
+        #zw-header.is-scrolled { background-color: rgba(255,255,255,.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 6px 24px -12px rgba(13,58,72,.25); }
+        /* Pages that don't open on a dark photo hero get the solid header from the start */
+        #zw-header.is-solid { background-color: #fff; box-shadow: 0 6px 24px -14px rgba(13,58,72,.25); }
+        #zw-header.is-solid .lg-topbar { background: var(--lg-teal); border-color: transparent; }
+        #zw-header.is-solid .lg-nav-link { color: var(--lg-teal); }
+        #zw-header.is-solid .lg-nav-link:hover, #zw-header.is-solid .lg-nav-link.is-active { color: #3f7d8f; }
+        #zw-header.is-solid .zw-brand-logo--light { opacity: 0; }
+        #zw-header.is-solid .zw-brand-logo--dark { opacity: 1; }
+        #zw-header.is-solid .lg-burger { color: var(--lg-teal); }
+        @media (min-width: 1024px) { body.lg-solid-page main { padding-top: 2.5rem; } }
+        .lg-nav-link { position: relative; display: inline-flex; align-items: center; gap: .3rem; height: 2.4rem; padding: 0 .85rem;
+                       font-size: .9rem; font-weight: 500; color: rgba(255,255,255,.92); text-decoration: none; transition: color .2s ease; }
+        .lg-nav-link:hover, .lg-nav-link.is-active { color: var(--lg-lime); }
+        .lg-nav-link.is-active::after { content: ''; position: absolute; left: .85rem; right: .85rem; bottom: .2rem; height: 1.5px; background: currentColor; }
+        #zw-header.is-scrolled .lg-nav-link { color: var(--lg-teal); }
+        #zw-header.is-scrolled .lg-nav-link:hover, #zw-header.is-scrolled .lg-nav-link.is-active { color: #3f7d8f; }
+        .lg-dd { position: absolute; left: 0; top: 100%; min-width: 14rem; padding: .5rem; border-radius: .8rem; background: #fff;
+                 box-shadow: 0 18px 40px -16px rgba(13,58,72,.35); opacity: 0; visibility: hidden; transform: translateY(6px); transition: all .18s ease; }
+        .group:hover > .lg-dd, .group:focus-within > .lg-dd { opacity: 1; visibility: visible; transform: translateY(0); }
+        .lg-dd a { display: block; padding: .6rem .8rem; border-radius: .55rem; font-size: .88rem; color: var(--lg-teal); text-decoration: none; }
+        .lg-dd a:hover { background: var(--lg-sky); }
+        .lg-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem; border-radius: 6px 6px 16px 6px;
+                       background: var(--lg-lime); color: var(--lg-teal); transition: background-color .2s ease; }
+        .lg-icon-btn:hover { background: var(--lg-lime-d); }
+        .lg-burger { color: #fff; }
+        #zw-header.is-scrolled .lg-burger { color: var(--lg-teal); }
+
+        /* Logo swap: white over the hero, colour once the header is solid. */
+        .zw-brand { display: grid; align-items: center; }
+        .zw-brand-logo { grid-area: 1 / 1; height: 40px; width: auto; transition: opacity .3s ease; }
+        @media (min-width: 640px) { .zw-brand-logo { height: 46px; } }
+        .zw-brand-logo--dark { opacity: 0; }
+        #zw-header.is-scrolled .zw-brand-logo--light { opacity: 0; }
+        #zw-header.is-scrolled .zw-brand-logo--dark { opacity: 1; }
+        .zw-drawer-logo { height: 34px; width: auto; }
+        .zw-footer-logo { height: 46px; width: auto; }
+
+        /* ── PAGE HERO (inner pages) ────────────────────────────────── */
+        .zw-page-hero { position: relative; display: flex; align-items: center; min-height: 22rem; padding: 10.5rem 0 4.5rem; overflow: hidden; isolation: isolate; text-align: center; }
+        @media (min-width: 768px) { .zw-page-hero { min-height: 27rem; padding: 12rem 0 5.5rem; } }
+        .zw-page-hero-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
+        .zw-page-hero-scrim { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(13,58,72,.82) 0%, rgba(13,58,72,.55) 50%, rgba(13,58,72,.78) 100%); }
+        .zw-page-hero-tint { display: none; }
+        .zw-page-hero-inner { position: relative; width: 100%; }
+        .zw-page-hero-eyebrow { display: inline-block; margin-bottom: .9rem; font-size: .74rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--lg-lime); }
+        .zw-page-hero-title { font-family: 'Gloock', Georgia, serif !important; font-weight: 400 !important; font-size: clamp(2.1rem, 5.4vw, 3.6rem); line-height: 1.1; color: #fff; }
+        .zw-page-hero-sub { margin: 1.1rem auto 0; max-width: 42rem; font-size: 1.02rem; line-height: 1.75; color: rgba(255,255,255,.86); }
+        .zw-page-hero-inner > .flex, .zw-page-hero-inner > div { justify-content: center; }
+
+        /* ── TOUR CARD (x-tour-card) ────────────────────────────────── */
+        .zw-tc { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: #fff; border-radius: var(--lg-radius);
+                 border: 1px solid var(--lg-line); box-shadow: 0 1px 2px rgba(13,58,72,.04); transition: transform .4s cubic-bezier(.16,1,.3,1), box-shadow .4s ease; }
+        .zw-tc:hover { transform: translateY(-6px); box-shadow: 0 24px 48px -22px rgba(13,58,72,.38); }
+        .zw-tc-media { position: relative; height: 15rem; flex: none; overflow: hidden; background: var(--lg-sky); }
+        .zw-tc-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s cubic-bezier(.16,1,.3,1); }
+        .zw-tc:hover .zw-tc-media img { transform: scale(1.06); }
+        .zw-tc-media::after { content: ''; position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(to top, rgba(13,58,72,.55), transparent); pointer-events: none; }
+        .zw-tc-price-tag { position: absolute; left: .9rem; bottom: .9rem; z-index: 2; padding: .38rem .8rem; border-radius: 5px 5px 14px 5px;
+                           font-size: .74rem; font-weight: 700; color: var(--lg-teal); background: var(--lg-lime); white-space: nowrap; }
+        .zw-tc-price-tag span { color: var(--lg-teal); }
+        .zw-tc-badge { position: absolute; top: .9rem; right: .9rem; z-index: 2; padding: .3rem .7rem; border-radius: 999px; font-size: .7rem; font-weight: 700; background: #fff; color: var(--lg-teal); }
+        .zw-tc-body { display: flex; flex-direction: column; flex: 1 1 auto; padding: 1.3rem 1.4rem 1.4rem; }
+        .zw-tc-meta { display: flex; align-items: center; gap: .9rem; margin-bottom: .6rem; min-height: 1rem; }
+        .zw-tc-cat { font-size: .68rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #3f7d8f; white-space: nowrap; }
+        .zw-tc-dur { display: inline-flex; align-items: center; gap: .3rem; font-size: .76rem; color: var(--lg-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .zw-tc-dur svg { width: 13px; height: 13px; flex: none; }
+        .zw-tc-title { font-family: 'Gloock', Georgia, serif; font-weight: 400; font-size: 1.32rem; line-height: 1.25; color: var(--lg-teal); }
+        .zw-tc-title a { color: inherit; text-decoration: none; }
+        .zw-tc-excerpt { margin-top: .5rem; font-size: .86rem; line-height: 1.6; color: var(--lg-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .zw-tc-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: .75rem; margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--lg-line); }
+        .zw-tc-from { font-size: .66rem; letter-spacing: .08em; text-transform: uppercase; color: #7d8d94; }
+        .zw-tc-amount { font-family: 'Gloock', Georgia, serif; font-size: 1.55rem; line-height: 1.1; color: var(--lg-teal); }
+        .zw-tc-amount small { font-family: 'Plus Jakarta Sans', sans-serif; font-size: .72rem; font-weight: 500; color: #7d8d94; margin-left: .15rem; }
+        .zw-tc-btn { display: inline-flex; align-items: center; gap: .4rem; flex: none; padding: .55rem 1rem; border-radius: 5px 5px 16px 5px;
+                     background: var(--lg-teal); font-size: .78rem; font-weight: 600; color: #fff; text-decoration: none; white-space: nowrap; transition: background-color .25s ease, color .25s ease; }
+        .zw-tc-btn svg { width: 12px; height: 12px; flex: none; }
+        .zw-tc-btn:hover, .zw-tc:hover .zw-tc-btn { background: var(--lg-lime); color: var(--lg-teal); }
+
+        .prose h2 { font-family: 'Gloock', Georgia, serif; font-weight: 400; margin-top: 1.9rem; font-size: 1.5rem; color: var(--lg-teal); }
+        .prose h3 { font-family: 'Gloock', Georgia, serif; font-weight: 400; margin-top: 1.5rem; font-size: 1.2rem; color: var(--lg-teal); }
+        .prose p { margin-bottom: 1rem; line-height: 1.8; color: var(--lg-text); }
+        .prose ul { margin-bottom: 1rem; list-style: disc; padding-left: 1.25rem; color: var(--lg-text); }
+        .prose li { margin-bottom: .3rem; }
+        .prose a { color: #2b6b7e; text-decoration: underline; text-underline-offset: 2px; }
+
+        /* Forms on the public pages */
+        main input[type="text"], main input[type="email"], main input[type="tel"], main input[type="number"], main input[type="date"],
+        main select, main textarea { border-radius: .65rem; }
+        main input:focus, main select:focus, main textarea:focus { outline: none; border-color: var(--lg-teal) !important; box-shadow: 0 0 0 3px rgba(13,58,72,.12); }
+
+        /* ── FOOTER ─────────────────────────────────────────────────── */
+        .lg-foot { display: grid; grid-template-columns: 1fr; background: var(--lg-teal); color: rgba(255,255,255,.82); }
+        @media (min-width: 1024px) { .lg-foot { grid-template-columns: minmax(0, 30%) minmax(0, 1fr); } }
+        .lg-foot-media { position: relative; display: none; min-height: 100%; overflow: hidden; }
+        .lg-foot-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        @media (min-width: 1024px) { .lg-foot-media { display: block; } }
+        .lg-foot-main { position: relative; overflow: hidden; padding: 4rem 1.25rem 2rem; }
+        @media (min-width: 640px) { .lg-foot-main { padding: 4.5rem 2.5rem 2rem; } }
+        @media (min-width: 1280px) { .lg-foot-main { padding: 4.5rem 4.5rem 2rem; } }
+        .lg-foot-word { position: absolute; left: 1rem; bottom: -2.5rem; z-index: 0; font-family: 'Gloock', Georgia, serif; font-size: clamp(6rem, 17vw, 15rem);
+                        line-height: 1; color: rgba(255,255,255,.035); white-space: nowrap; pointer-events: none; user-select: none; }
+        .lg-foot-main > *:not(.lg-foot-word) { position: relative; z-index: 1; }
+        .lg-foot h3 { font-family: 'Gloock', Georgia, serif; font-weight: 400; font-size: 1.35rem; color: #fff; }
+        .lg-foot a { color: rgba(255,255,255,.8); text-decoration: none; transition: color .2s ease; }
+        .lg-foot a:hover { color: var(--lg-lime); }
+        .lg-foot-ico { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.3rem; height: 2.3rem; border-radius: 6px 6px 14px 6px; background: var(--lg-lime); color: var(--lg-teal); }
+        .lg-news input { width: 100%; height: 3rem; padding: 0 1rem; border: 0; border-radius: 6px; background: #fff; color: var(--lg-teal); font: inherit; font-size: .9rem; }
+        .lg-news input:focus { outline: 3px solid rgba(213,232,128,.55); }
+        .lg-social { display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); }
+        .lg-social:hover { background: var(--lg-lime); border-color: var(--lg-lime); color: var(--lg-teal) !important; }
+
+        /* Whole-page fade on navigation */
+        body { opacity: 0; transition: opacity .38s cubic-bezier(.4,0,.2,1); }
+        body.zw-loaded { opacity: 1; }
+        body.zw-leaving { opacity: 0; }
+        @media (prefers-reduced-motion: reduce) { body { opacity: 1; transition: none; } }
+        @media (scripting: none) { body { opacity: 1; transition: none; } }
+        [data-parallax] { transform: translateY(calc(var(--zw-parallax-y, 0) * 1px)); will-change: transform; }
+        @media (prefers-reduced-motion: reduce) { [data-parallax] { transform: none !important; } }
     </style>
 
     {{-- Second safety net for browsers without `@media (scripting: none)`. --}}
@@ -408,79 +346,103 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/favicon-16x16.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('site.webmanifest') }}">
-    <meta name="theme-color" content="#1B3A5C">
+    <meta name="theme-color" content="#0d3a48">
 
 </head>
-<body class="bg-white text-[#0F172A] antialiased" style="color:var(--zanzibar-accent);">
+<body class="bg-white antialiased">
 
 <!-- ============ HEADER ============ -->
-<header id="zw-header" class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
-    <div class="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-8">
+@php
+    $contactEmail = \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com');
+    $contactPhone = \App\Models\Setting::get('contact_phone', '+255 628 256 724');
+    $navActive = fn (string ...$names) => request()->routeIs(...$names) ? 'is-active' : '';
+@endphp
+<header id="zw-header" class="fixed inset-x-0 top-0 z-50">
+    <div class="lg-topbar hidden lg:block">
+        <div class="lg-wrap flex h-10 items-center justify-between gap-6">
+            <div class="flex items-center gap-6">
+                <a href="mailto:{{ $contactEmail }}" class="inline-flex items-center gap-2">
+                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+                    {{ $contactEmail }}
+                </a>
+                <a href="tel:+{{ $whatsapp }}" class="inline-flex items-center gap-2">
+                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg>
+                    {{ $contactPhone }}
+                </a>
+            </div>
+            <p class="hidden xl:block">Private Touren auf Deutsch &ndash; <a href="{{ route('contact') }}" class="font-semibold underline underline-offset-2">jetzt unverbindlich anfragen</a></p>
+            <div class="flex items-center gap-4">
+                <a href="{{ route('reviews.index') }}">Gästebewertungen</a>
+                <a href="{{ route('blog.index') }}">Reiseblog</a>
+                <a href="{{ route('gallery') }}">Galerie</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="lg-wrap flex h-[4.5rem] items-center justify-between gap-4">
         <a href="{{ route('home') }}" class="zw-brand leading-tight" aria-label="{{ $siteName }} – Startseite">
-            {{-- Two files rather than a CSS filter: the mark is multi-colour, so
-                 filtering it to white would flatten the palm, sun and sea. The
-                 white version shows over the hero, the full-colour one once the
-                 header turns solid on scroll. --}}
-            <img src="{{ asset('images/logo-white.png') }}" srcset="{{ asset('images/logo-white.png') }} 1x"
-                 alt="{{ $siteName }}" class="zw-brand-logo zw-brand-logo--light" width="350" height="120" fetchpriority="high">
-            <img src="{{ asset('images/logo.png') }}" srcset="{{ asset('images/logo@2x.png') }} 2x"
-                 alt="" aria-hidden="true" class="zw-brand-logo zw-brand-logo--dark" width="350" height="120">
+            <img src="{{ asset('images/logo-white.png') }}" alt="{{ $siteName }}" class="zw-brand-logo zw-brand-logo--light" width="350" height="120" fetchpriority="high">
+            <img src="{{ asset('images/logo.png') }}" srcset="{{ asset('images/logo@2x.png') }} 2x" alt="" aria-hidden="true" class="zw-brand-logo zw-brand-logo--dark" width="350" height="120">
         </a>
 
-        <nav class="hidden items-center gap-1 lg:flex">
-            <a href="{{ route('home') }}" class="zw-nav-link inline-flex h-9 items-center px-4 text-sm font-medium text-white/90 transition-colors hover:text-white">Home</a>
-            <a href="{{ route('about') }}" class="zw-nav-link inline-flex h-9 items-center px-4 text-sm font-medium text-white/90 transition-colors hover:text-white">Über Harry</a>
-
+        <nav class="hidden items-center lg:flex" aria-label="Hauptnavigation">
+            <a href="{{ route('home') }}" class="lg-nav-link {{ $navActive('home') }}">Home</a>
+            <a href="{{ route('about') }}" class="lg-nav-link {{ $navActive('about') }}">Über Harry</a>
             <div class="group relative">
-                <button type="button" class="zw-nav-link inline-flex h-9 items-center gap-1 px-4 text-sm font-medium text-white/90 transition-colors hover:text-white">
+                <a href="{{ route('tours.index') }}" class="lg-nav-link {{ $navActive('tours.*') }}">
                     Sansibar Touren
                     <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
-                </button>
-                <div class="invisible absolute left-0 top-full w-56 rounded-xl border border-black/5 bg-white p-2 opacity-0 shadow-xl transition-all duration-150 group-hover:visible group-hover:opacity-100">
-                    <a href="{{ route('tours.index') }}" class="block rounded-lg px-3 py-2 text-sm text-[#0F172A] hover:bg-black/5">Alle Touren</a>
-                    <a href="{{ route('tours.dayTrips') }}" class="block rounded-lg px-3 py-2 text-sm text-[#0F172A] hover:bg-black/5">Tagesausflüge</a>
-                    <a href="{{ route('tours.multiDay') }}" class="block rounded-lg px-3 py-2 text-sm text-[#0F172A] hover:bg-black/5">Mehrtagestouren</a>
+                </a>
+                <div class="lg-dd">
+                    <a href="{{ route('tours.index') }}">Alle Touren</a>
+                    <a href="{{ route('tours.dayTrips') }}">Tagesausflüge</a>
+                    <a href="{{ route('tours.multiDay') }}">Mehrtagestouren</a>
                 </div>
             </div>
-
-            <a href="{{ route('safaris.redirect') }}" class="zw-nav-link inline-flex h-9 items-center px-4 text-sm font-medium text-white/90 transition-colors hover:text-white">Tansania Safaris</a>
-            <a href="{{ route('contact') }}" class="zw-nav-link inline-flex h-9 items-center px-4 text-sm font-medium text-white/90 transition-colors hover:text-white">Kontakt</a>
+            <a href="{{ route('safaris.redirect') }}" class="lg-nav-link">Tansania Safaris</a>
+            <a href="{{ route('blog.index') }}" class="lg-nav-link {{ $navActive('blog.*') }}">Blog</a>
+            <a href="{{ route('contact') }}" class="lg-nav-link {{ $navActive('contact') }}">Kontakt</a>
         </nav>
 
-        <div class="hidden items-center justify-self-end gap-3 lg:flex">
-            <a href="{{ route('wishlist.index') }}" class="zw-nav-link flex size-9 items-center justify-center rounded-full text-white/90 transition-colors hover:text-white" aria-label="Wunschliste">
-                <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.6Z"/></svg>
+        <div class="hidden items-center gap-2.5 lg:flex">
+            <a href="{{ route('contact') }}" class="lg-btn lg-btn-lime" style="min-height:2.6rem; padding:.55rem 1.3rem; font-size:.86rem;">Unverbindlich anfragen</a>
+            <a href="{{ route('wishlist.index') }}" class="lg-icon-btn" aria-label="Wunschliste">
+                <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.6Z"/></svg>
             </a>
-            <a href="{{ route('tours.index') }}" class="zw-btn rounded-full px-6 py-2.5 text-sm font-semibold text-white shadow-lg" style="background-color:var(--zanzibar-primary);">Touren entdecken</a>
         </div>
 
-        <button id="zw-burger" type="button" class="flex size-10 items-center justify-center rounded-full text-white lg:hidden" aria-label="Menü öffnen">
-            <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <button id="zw-burger" type="button" class="lg-burger flex size-11 items-center justify-center rounded-lg lg:hidden" aria-label="Menü öffnen">
+            <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M10 17h10"/></svg>
         </button>
     </div>
 </header>
 
 <!-- Mobile drawer -->
-<div id="zw-drawer-overlay" class="fixed inset-0 z-[60] hidden bg-black/50"></div>
-<div id="zw-drawer" class="fixed inset-y-0 right-0 z-[70] w-80 max-w-[85vw] translate-x-full bg-white shadow-2xl transition-transform duration-300">
-    <div class="flex items-center justify-between border-b border-black/10 px-5 py-4">
-        {{-- Drawer sits on a white panel, so the full-colour logo is used. --}}
+<div id="zw-drawer-overlay" class="fixed inset-0 z-[60] hidden bg-[#0d3a48]/50"></div>
+<div id="zw-drawer" class="fixed inset-y-0 right-0 z-[70] flex w-80 max-w-[85vw] translate-x-full flex-col bg-white shadow-2xl transition-transform duration-300">
+    <div class="flex items-center justify-between border-b px-5 py-4" style="border-color:var(--lg-line);">
         <img src="{{ asset('images/logo.png') }}" alt="{{ $siteName }}" class="zw-drawer-logo" width="350" height="120">
         <button id="zw-drawer-close" type="button" class="flex size-9 items-center justify-center rounded-full hover:bg-black/5" aria-label="Menü schließen">
             <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
     </div>
-    <nav class="flex flex-col gap-1 overflow-y-auto p-4">
-        <a href="{{ route('home') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Home</a>
-        <a href="{{ route('about') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Über Harry</a>
-        <a href="{{ route('tours.index') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Alle Touren</a>
-        <a href="{{ route('tours.dayTrips') }}" class="ml-3 rounded-lg px-3 py-2 text-sm text-[#0F172A]/70 hover:bg-black/5">Tagesausflüge</a>
-        <a href="{{ route('tours.multiDay') }}" class="ml-3 rounded-lg px-3 py-2 text-sm text-[#0F172A]/70 hover:bg-black/5">Mehrtagestouren</a>
-        <a href="{{ route('safaris.redirect') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Tansania Safaris</a>
-        <a href="{{ route('wishlist.index') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Wunschliste</a>
-        <a href="{{ route('contact') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium hover:bg-black/5">Kontakt</a>
-        <a href="{{ route('tours.index') }}" class="mt-4 rounded-full px-6 py-3 text-center text-sm font-semibold text-white" style="background-color:var(--zanzibar-primary);">Touren entdecken</a>
+    <nav class="flex flex-1 flex-col gap-0.5 overflow-y-auto p-4 text-[15px]" style="color:var(--lg-teal);">
+        <a href="{{ route('home') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Home</a>
+        <a href="{{ route('about') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Über Harry</a>
+        <a href="{{ route('tours.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Alle Touren</a>
+        <a href="{{ route('tours.dayTrips') }}" class="ml-3 rounded-lg px-3 py-2 text-sm hover:bg-[#dcf7ff]" style="color:var(--lg-text);">Tagesausflüge</a>
+        <a href="{{ route('tours.multiDay') }}" class="ml-3 rounded-lg px-3 py-2 text-sm hover:bg-[#dcf7ff]" style="color:var(--lg-text);">Mehrtagestouren</a>
+        <a href="{{ route('safaris.redirect') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Tansania Safaris</a>
+        <a href="{{ route('blog.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Blog</a>
+        <a href="{{ route('reviews.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Gästebewertungen</a>
+        <a href="{{ route('wishlist.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Wunschliste</a>
+        <a href="{{ route('contact') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Kontakt</a>
+        <a href="{{ route('contact') }}" class="lg-btn lg-btn-lime mt-5">Unverbindlich anfragen</a>
     </nav>
+    <div class="border-t px-5 py-4 text-sm" style="border-color:var(--lg-line); color:var(--lg-text);">
+        <a href="tel:+{{ $whatsapp }}" class="block">{{ $contactPhone }}</a>
+        <a href="mailto:{{ $contactEmail }}" class="mt-1 block">{{ $contactEmail }}</a>
+    </div>
 </div>
 
 <!-- ============ MAIN ============ -->
@@ -489,78 +451,146 @@
 </main>
 
 <!-- ============ FOOTER ============ -->
-<footer class="relative text-white/80" style="background-color:var(--zanzibar-accent);">
-    <div class="absolute inset-x-0 top-0 h-[3px]" style="background:linear-gradient(to right, var(--zanzibar-primary), var(--zanzibar-secondary), var(--zanzibar-primary));"></div>
-    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-            <div>
-                <a href="{{ route('home') }}" class="inline-block" aria-label="{{ $siteName }} – Startseite">
-                    {{-- White version: the footer background is the dark accent colour. --}}
-                    <img src="{{ asset('images/logo-white.png') }}" alt="{{ $siteName }}"
-                         class="zw-footer-logo" width="350" height="120" loading="lazy" decoding="async">
-                </a>
-                <p class="mt-4 max-w-xs text-sm leading-relaxed text-white/60">{{ $defaultDescription }}</p>
-                <div class="mt-6 flex items-center gap-1" style="color:var(--zanzibar-secondary);">
-                    @for ($i = 0; $i < 5; $i++)
-                        <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg>
-                    @endfor
-                    <span class="ml-2 text-sm text-white/60">Bewertungen unserer Gäste auf Google &amp; TripAdvisor</span>
-                </div>
-                <div class="mt-6 flex gap-3">
-                    @if (\App\Models\Setting::get('social_instagram'))
-                        <a href="{{ \App\Models\Setting::get('social_instagram') }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="flex size-10 items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:text-[color:var(--zanzibar-accent)]" style="--tw-hover-bg:var(--zanzibar-secondary);" onmouseover="this.style.background='var(--zanzibar-secondary)';this.style.borderColor='var(--zanzibar-secondary)';" onmouseout="this.style.background='';this.style.borderColor='';">
-                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
-                        </a>
-                    @endif
-                    @if (\App\Models\Setting::get('social_facebook'))
-                        <a href="{{ \App\Models\Setting::get('social_facebook') }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="flex size-10 items-center justify-center rounded-full border border-white/20 text-white/70 transition-colors hover:text-[color:var(--zanzibar-accent)]" onmouseover="this.style.background='var(--zanzibar-secondary)';this.style.borderColor='var(--zanzibar-secondary)';" onmouseout="this.style.background='';this.style.borderColor='';">
-                            <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3Z"/></svg>
-                        </a>
-                    @endif
-                </div>
-            </div>
+@php
+    $footerImg = trim((string) \App\Models\Setting::get('cta_image', ''));
+    $footerImgSrc = $footerImg !== '' && is_file(public_path('storage/'.ltrim($footerImg, '/')))
+        ? asset('storage/'.ltrim($footerImg, '/'))
+        : asset('images/harry-mit-gaesten.jpg');
+    $footerTours = \App\Models\Tour::active()->featured()->orderBy('order')->take(5)->get(['title', 'slug']);
+@endphp
+<footer class="lg-foot" id="newsletter">
+    <div class="lg-foot-media" aria-hidden="true">
+        <img src="{{ $footerImgSrc }}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ asset('images/harry-mit-gaesten.jpg') }}';">
+    </div>
 
+    <div class="lg-foot-main">
+        <span class="lg-foot-word" aria-hidden="true">Sansibar</span>
+
+        {{-- Newsletter --}}
+        <div class="grid grid-cols-1 items-center gap-6 border-b border-white/10 pb-10 xl:grid-cols-2 xl:gap-10">
             <div>
-                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider" style="color:var(--zanzibar-secondary);">Schnellzugriff</h3>
-                <ul class="mt-4 space-y-3 text-sm">
-                    <li><a href="{{ route('home') }}" class="text-white/60 hover:text-white">Home</a></li>
-                    <li><a href="{{ route('about') }}" class="text-white/60 hover:text-white">Über Harry</a></li>
-                    <li><a href="{{ route('tours.index') }}" class="text-white/60 hover:text-white">Sansibar Touren</a></li>
-                    <li><a href="{{ route('safaris.redirect') }}" class="text-white/60 hover:text-white">Tansania Safaris</a></li>
-                    <li><a href="{{ route('blog.index') }}" class="text-white/60 hover:text-white">Blog</a></li>
-                    <li><a href="{{ route('contact') }}" class="text-white/60 hover:text-white">Kontakt</a></li>
+                <span class="lg-eyebrow" style="color:rgba(255,255,255,.75);">Unser Newsletter</span>
+                <h2 class="mt-3 text-[1.6rem] leading-tight text-white sm:text-[1.85rem]" style="font-family:'Gloock',Georgia,serif;">Reisetipps &amp; Neuigkeiten von der Gewürzinsel &ndash; direkt in Ihr Postfach.</h2>
+            </div>
+            <div>
+                @if (session('newsletter_success'))
+                    <div class="flex items-center gap-3 rounded-lg bg-white/10 px-5 py-4 text-sm font-medium text-white">
+                        <svg class="size-5 shrink-0" style="color:var(--lg-lime);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+                        {{ session('newsletter_success') }}
+                    </div>
+                @else
+                    <form action="{{ route('newsletter.store') }}" method="POST" class="lg-news">
+                        @csrf
+                        @include('partials.antispam')
+                        <div class="flex flex-col gap-3 sm:flex-row">
+                            <input type="email" name="email" placeholder="Ihre E-Mail-Adresse" aria-label="E-Mail-Adresse" required>
+                            <button type="submit" class="lg-btn lg-btn-lime shrink-0" style="min-height:3rem;">Anmelden</button>
+                        </div>
+                        @error('email')
+                            <p class="mt-2 text-xs" style="color:var(--lg-lime);">{{ $message }}</p>
+                        @enderror
+                        <p class="mt-3 text-xs text-white/60">Kein Spam, jederzeit abmeldbar. Mit der Anmeldung akzeptieren Sie unsere <a href="{{ route('legal.datenschutz') }}" class="underline underline-offset-2">Datenschutzerklärung</a>.</p>
+                    </form>
+                @endif
+            </div>
+        </div>
+
+        {{-- Link columns --}}
+        <div class="grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 xl:grid-cols-[.85fr_.85fr_1.5fr_1.1fr]">
+            <div>
+                <h3>Information</h3>
+                <ul class="mt-5 space-y-3 text-[15px]">
+                    <li><a href="{{ route('about') }}">Über Harry</a></li>
+                    <li><a href="{{ route('tours.index') }}">Sansibar Touren</a></li>
+                    <li><a href="{{ route('tours.dayTrips') }}">Tagesausflüge</a></li>
+                    <li><a href="{{ route('tours.multiDay') }}">Mehrtagestouren</a></li>
+                    <li><a href="{{ route('safaris.redirect') }}">Tansania Safaris</a></li>
+                    <li><a href="{{ route('blog.index') }}">Reiseblog</a></li>
                 </ul>
             </div>
-
             <div>
-                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider" style="color:var(--zanzibar-secondary);">Beliebte Touren</h3>
-                <ul class="mt-4 space-y-3 text-sm">
-                    @php $footerTours = \App\Models\Tour::active()->featured()->orderBy('order')->take(5)->get(['title', 'slug']); @endphp
+                <h3>Hilfe</h3>
+                <ul class="mt-5 space-y-3 text-[15px]">
+                    <li><a href="{{ route('contact') }}">Kontakt</a></li>
+                    <li><a href="{{ route('home') }}#faq">Häufige Fragen</a></li>
+                    <li><a href="{{ route('reviews.index') }}">Gästebewertungen</a></li>
+                    <li><a href="{{ route('gallery') }}">Galerie</a></li>
+                    <li><a href="{{ route('wishlist.index') }}">Wunschliste</a></li>
+                    <li><a href="{{ route('legal.agb') }}">AGB</a></li>
+                </ul>
+            </div>
+            <div>
+                <h3>Kontakt</h3>
+                <ul class="mt-5 space-y-3.5 text-[15px]">
+                    <li>
+                        <a data-zw-track="whatsapp_click" data-zw-label="footer" href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Hallo Harry, wir interessieren uns für eine private Tour auf Sansibar.') }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3">
+                            <span class="lg-foot-ico"><svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 2a8 8 0 0 1 6.6 12.6l-.3.4.7 2.6-2.7-.7-.4.2A8 8 0 1 1 12 4Z"/></svg></span>
+                            WhatsApp schreiben
+                        </a>
+                    </li>
+                    <li>
+                        <a href="tel:+{{ $whatsapp }}" class="flex items-center gap-3">
+                            <span class="lg-foot-ico"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg></span>
+                            {{ $contactPhone }}
+                        </a>
+                    </li>
+                    <li>
+                        <a href="mailto:{{ $contactEmail }}" class="flex items-center gap-3" style="overflow-wrap:anywhere;">
+                            <span class="lg-foot-ico"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+                            {{ $contactEmail }}
+                        </a>
+                    </li>
+                    <li class="flex items-center gap-3">
+                        <span class="lg-foot-ico"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+                        {{ \App\Models\Setting::get('contact_address', 'Sansibar, Tansania') }}
+                    </li>
+                </ul>
+            </div>
+            <div>
+                <h3>Beliebte Touren</h3>
+                <ul class="mt-5 space-y-3 text-[15px]">
                     @forelse ($footerTours as $footerTour)
-                        <li><a href="{{ route('tours.show', $footerTour->slug) }}" class="text-white/60 hover:text-white">{{ $footerTour->title }}</a></li>
+                        <li><a href="{{ route('tours.show', $footerTour->slug) }}">{{ $footerTour->title }}</a></li>
                     @empty
-                        <li><a href="{{ route('tours.index') }}" class="text-white/60 hover:text-white">Alle Touren ansehen</a></li>
+                        <li><a href="{{ route('tours.index') }}">Alle Touren ansehen</a></li>
                     @endforelse
-                </ul>
-            </div>
-
-            <div>
-                <h3 class="font-heading text-sm font-semibold uppercase tracking-wider" style="color:var(--zanzibar-secondary);">Kontakt</h3>
-                <ul class="mt-4 space-y-3 text-sm">
-                    <li class="text-white/60">{{ \App\Models\Setting::get('contact_address', 'Sansibar, Tansania') }}</li>
-                    <li><a href="tel:+{{ $whatsapp }}" class="text-white/60 hover:text-white">{{ \App\Models\Setting::get('contact_phone', '+255 628 256 724') }}</a></li>
-                    <li><a href="mailto:{{ \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com') }}" class="text-white/60 hover:text-white">{{ \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com') }}</a></li>
                 </ul>
             </div>
         </div>
 
-        <div class="mt-14 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-sm text-white/50 sm:flex-row">
-            <p>© {{ date('Y') }} {{ $siteName }}. Alle Rechte vorbehalten.</p>
-            <div class="flex items-center gap-4">
-                <a href="{{ route('legal.impressum') }}" class="hover:text-white">Impressum</a>
-                <a href="{{ route('legal.datenschutz') }}" class="hover:text-white">Datenschutz</a>
-                <a href="{{ route('legal.cookies') }}" class="hover:text-white">Cookie-Richtlinie</a>
-                <a href="{{ route('legal.agb') }}" class="hover:text-white">AGB</a>
+        {{-- Bottom bar --}}
+        <div class="flex flex-col gap-5 border-t border-white/10 pt-7 text-sm text-white/65 md:flex-row md:items-center md:justify-between">
+            <div>
+                <a href="{{ route('home') }}" class="mb-3 inline-block" aria-label="{{ $siteName }} – Startseite">
+                    <img src="{{ asset('images/logo-white.png') }}" alt="{{ $siteName }}" class="zw-footer-logo" width="350" height="120" loading="lazy" decoding="async">
+                </a>
+                <p>© {{ date('Y') }} {{ $siteName }}. Alle Rechte vorbehalten.</p>
+                <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                    <a href="{{ route('legal.impressum') }}">Impressum</a>
+                    <a href="{{ route('legal.datenschutz') }}">Datenschutz</a>
+                    <a href="{{ route('legal.cookies') }}">Cookie-Richtlinie</a>
+                    <a href="{{ route('legal.agb') }}">AGB</a>
+                </div>
+            </div>
+            <div class="flex items-center gap-2.5">
+                @if (\App\Models\Setting::get('social_instagram'))
+                    <a href="{{ \App\Models\Setting::get('social_instagram') }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="lg-social">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+                    </a>
+                @endif
+                @if (\App\Models\Setting::get('social_facebook'))
+                    <a href="{{ \App\Models\Setting::get('social_facebook') }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook" class="lg-social">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3Z"/></svg>
+                    </a>
+                @endif
+                @if (\App\Models\Setting::get('social_tripadvisor'))
+                    <a href="{{ \App\Models\Setting::get('social_tripadvisor') }}" target="_blank" rel="noopener noreferrer" aria-label="TripAdvisor" class="lg-social">
+                        <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7" cy="13" r="3.5"/><circle cx="17" cy="13" r="3.5"/><path d="M3.5 9.5C6 7.5 9 6.5 12 6.5s6 1 8.5 3M12 9.5l-1.5 3.5h3Z"/></svg>
+                    </a>
+                @endif
+                <a href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="lg-social">
+                    <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 2a8 8 0 0 1 6.6 12.6l-.3.4.7 2.6-2.7-.7-.4.2A8 8 0 1 1 12 4Z"/></svg>
+                </a>
             </div>
         </div>
     </div>
@@ -585,8 +615,8 @@
             </p>
         </div>
         <div class="flex w-full shrink-0 gap-2 sm:w-auto">
-            <button type="button" id="zw-cookie-reject" class="flex-1 rounded-full border border-black/15 px-5 py-2.5 text-sm font-semibold sm:flex-none">Nur notwendige</button>
-            <button type="button" id="zw-cookie-accept" class="flex-1 rounded-full px-5 py-2.5 text-sm font-semibold text-white sm:flex-none" style="background-color:var(--zanzibar-primary);">Alle akzeptieren</button>
+            <button type="button" id="zw-cookie-reject" class="lg-btn lg-btn-line flex-1 sm:flex-none" style="min-height:2.75rem;">Nur notwendige</button>
+            <button type="button" id="zw-cookie-accept" class="lg-btn lg-btn-teal flex-1 sm:flex-none" style="min-height:2.75rem;">Alle akzeptieren</button>
         </div>
     </div>
 </div>
@@ -646,6 +676,11 @@
 
     // ---- Header scroll state ----
     var header = document.getElementById('zw-header');
+    var firstBlock = document.querySelector('main > *');
+    if (!firstBlock || !firstBlock.matches('.hm-hero, .zw-page-hero, [data-dark-hero]')) {
+        header.classList.add('is-solid');
+        document.body.classList.add('lg-solid-page');
+    }
     var onScroll = function () {
         if (window.scrollY > 24) header.classList.add('is-scrolled');
         else header.classList.remove('is-scrolled');

@@ -54,6 +54,30 @@
 @endif
 @endpush
 
+
+@push('head')
+<style>
+    .tg { display: grid; gap: .6rem; grid-template-columns: 1fr; }
+    .tg-item { position: relative; overflow: hidden; border-radius: 1rem; aspect-ratio: 4 / 3; background: var(--lg-sky); }
+    .tg-item img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .tg-1 .tg-item { aspect-ratio: 16 / 8; }
+    @media (min-width: 640px) {
+        .tg { height: clamp(20rem, 42vw, 32rem); gap: .75rem; }
+        .tg-item { aspect-ratio: auto; height: 100%; }
+        .tg-1 { grid-template-columns: 1fr; }
+        .tg-2 { grid-template-columns: 1fr 1fr; }
+        .tg-3 { grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; }
+        .tg-3 .tg-item:first-child { grid-row: span 2; }
+        .tg-4 { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
+        .tg-4 .tg-item:first-child { grid-row: span 2; }
+        .tg-4 .tg-item:nth-child(2) { grid-column: span 2; }
+        .tg-5 { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
+        .tg-5 .tg-item:first-child { grid-row: span 2; }
+        .tg-item:first-child { border-radius: 1.1rem 1rem 1rem 1.1rem; }
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="pb-24 pt-24">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -63,18 +87,22 @@
             <span class="text-[#0F172A]">{{ $tour->title }}</span>
         </nav>
 
-        {{-- Gallery --}}
-        <div data-reveal="zoom" class="grid grid-cols-1 gap-2 overflow-hidden rounded-3xl shadow-xl shadow-black/5 sm:grid-cols-4 sm:grid-rows-2">
-            @php $galleryImages = $tour->gallery->take(5); @endphp
+        {{-- Gallery: the layout adapts to the number of photos so it never
+             leaves empty cells (1 = full width, 2 = halves, 3–5 = mosaic). --}}
+        @php
+            $galleryImages = $tour->gallery->take(5);
+            $gCount = max($galleryImages->count(), 1);
+        @endphp
+        <div data-reveal="zoom" class="tg tg-{{ $gCount }}">
             @if ($galleryImages->isNotEmpty())
                 @foreach ($galleryImages as $i => $item)
-                    <div class="zw-media-zoom relative aspect-[4/3] {{ $i === 0 ? 'sm:col-span-2 sm:row-span-2 sm:aspect-auto' : '' }}">
-                        <img src="{{ $item->image_url }}" alt="{{ $tour->title }}" class="size-full object-cover">
+                    <div class="zw-media-zoom tg-item">
+                        <img src="{{ $item->image_url }}" alt="{{ $tour->title }}{{ $i ? ' – Bild '.($i + 1) : '' }}" {{ $i ? 'loading=lazy' : 'fetchpriority=high' }}>
                     </div>
                 @endforeach
             @else
-                <div class="zw-media-zoom sm:col-span-4 sm:row-span-2">
-                    <img src="{{ $tour->featured_image_url }}" alt="{{ $tour->title }}" class="aspect-[16/9] size-full object-cover sm:aspect-auto">
+                <div class="zw-media-zoom tg-item">
+                    <img src="{{ $tour->featured_image_url }}" alt="{{ $tour->title }}" fetchpriority="high">
                 </div>
             @endif
         </div>
