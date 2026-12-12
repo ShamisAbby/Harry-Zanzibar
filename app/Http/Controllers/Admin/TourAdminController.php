@@ -57,7 +57,7 @@ class TourAdminController extends Controller
 
         $this->handleGalleryUploads($request, $tour);
 
-        return redirect()->route('admin.tours.edit', $tour)->with('success', "Tour \"{$tour->title}\" wurde erstellt.");
+        return redirect()->route('admin.tours.edit', $tour)->with('success', "Tour \"{$tour->title}\" created.");
     }
 
     public function show(Tour $tour)
@@ -94,7 +94,7 @@ class TourAdminController extends Controller
 
         $this->handleGalleryUploads($request, $tour);
 
-        return redirect()->route('admin.tours.edit', $tour)->with('success', "Tour \"{$tour->title}\" wurde aktualisiert.");
+        return redirect()->route('admin.tours.edit', $tour)->with('success', "Tour \"{$tour->title}\" updated.");
     }
 
     public function destroy(Tour $tour)
@@ -113,25 +113,25 @@ class TourAdminController extends Controller
         $title = $tour->title;
         $tour->delete();
 
-        return redirect()->route('admin.tours.index')->with('success', "Tour \"{$title}\" wurde gelöscht.");
+        return redirect()->route('admin.tours.index')->with('success', "Tour \"{$title}\" deleted.");
     }
 
     public function toggleFeatured(Tour $tour)
     {
         $tour->update(['is_featured' => ! $tour->is_featured]);
 
-        $label = $tour->is_featured ? 'als Highlight markiert' : 'nicht mehr als Highlight markiert';
+        $label = $tour->is_featured ? 'marked as a highlight' : 'no longer a highlight';
 
-        return back()->with('success', "\"{$tour->title}\" wurde {$label}.");
+        return back()->with('success', "\"{$tour->title}\" {$label}.");
     }
 
     public function toggleActive(Tour $tour)
     {
         $tour->update(['is_active' => ! $tour->is_active]);
 
-        $label = $tour->is_active ? 'aktiviert' : 'deaktiviert';
+        $label = $tour->is_active ? 'activated' : 'deactivated';
 
-        return back()->with('success', "\"{$tour->title}\" wurde {$label}.");
+        return back()->with('success', "\"{$tour->title}\" {$label}.");
     }
 
     public function uploadGallery(Request $request, Tour $tour)
@@ -143,7 +143,7 @@ class TourAdminController extends Controller
 
         $this->handleGalleryUploads($request, $tour);
 
-        return back()->with('success', 'Galeriebilder wurden hochgeladen.');
+        return back()->with('success', 'Gallery images uploaded.');
     }
 
     public function destroyGalleryImage(Tour $tour, TourGallery $gallery)
@@ -153,7 +153,7 @@ class TourAdminController extends Controller
         Storage::disk('public')->delete($gallery->image_path);
         $gallery->delete();
 
-        return back()->with('success', 'Bild wurde aus der Galerie entfernt.');
+        return back()->with('success', 'Image removed from the gallery.');
     }
 
     private function handleGalleryUploads(Request $request, Tour $tour): void

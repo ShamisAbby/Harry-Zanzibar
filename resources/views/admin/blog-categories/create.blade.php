@@ -1,6 +1,6 @@
 @extends('layouts.admin')
-@section('title', 'Neue Blog-Category')
-@section('page-title', 'Neue Blog-Category')
+@section('title', 'New Blog Category')
+@section('page-title', 'New Blog Category')
 @section('content')
 @include('admin.blog-categories._form')
 @endsection

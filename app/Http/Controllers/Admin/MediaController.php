@@ -54,7 +54,7 @@ class MediaController extends Controller
             ]);
         }
 
-        return back()->with('success', count($created).' Datei(en) hochgeladen.');
+        return back()->with('success', count($created).' file(s) uploaded.');
     }
 
     public function destroy(MediaFile $media)
@@ -62,6 +62,6 @@ class MediaController extends Controller
         Storage::disk($media->disk)->delete($media->file_path);
         $media->delete();
 
-        return back()->with('success', 'Datei wurde gelöscht.');
+        return back()->with('success', 'File deleted.');
     }
 }

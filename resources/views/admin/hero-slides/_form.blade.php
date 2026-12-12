@@ -21,7 +21,7 @@
         @endif
         <input type="file" name="image_path" accept="image/*"
                class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-        <p class="mt-1 text-xs text-slate-400">Oder alternativ eine externe Image-URL unten angeben (z. B. bereits gehostetes Image). Eines der beiden Felder ist erforderlich.</p>
+        <p class="mt-1 text-xs text-slate-400">Or use an external image URL below angeben (z. B. bereits gehostetes Image). Eines der beiden Felder ist erforderlich.</p>
     </div>
     <div>
         <label class="mb-1 block text-sm font-medium text-slate-700">External image URL</label>
@@ -59,7 +59,7 @@
     <div class="flex justify-end gap-3 pt-2">
         <a href="{{ route('admin.hero-slides.index') }}" class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</a>
         <button type="submit" class="rounded-lg bg-[var(--zanzibar-primary)] px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90">
-            {{ $isEdit ? 'Save' : 'Erstellen' }}
+            {{ $isEdit ? 'Save' : 'Create' }}
         </button>
     </div>
 </form>

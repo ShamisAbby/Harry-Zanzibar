@@ -19,9 +19,9 @@
     @media (min-width: 768px)  { .zw-an-kpis { grid-template-columns: repeat(3, 1fr); } }
     @media (min-width: 1280px) { .zw-an-kpis { grid-template-columns: repeat(6, 1fr); } }
 
-    .zw-kpi { border-radius: 12px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+    .zw-kpi { border-radius: 1.1rem; padding: 16px 18px; border: 1px solid var(--zw-line); box-shadow: none; }
     .zw-kpi-label { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #94a3b8; }
-    .zw-kpi-value { font-size: 26px; font-weight: 700; line-height: 1.1; margin-top: 6px; color: #1a1a1a; }
+    .zw-kpi-value { font-size: 26px; font-weight: 700; line-height: 1.1; margin-top: 6px; color: var(--zw-ink); letter-spacing: -.02em; font-weight: 800; }
     .zw-kpi-delta { display: inline-flex; align-items: center; gap: 3px; margin-top: 6px;
                     font-size: 11px; font-weight: 700; }
     .zw-kpi-up   { color: #10b981; }
@@ -29,7 +29,7 @@
     .zw-kpi-flat { color: #94a3b8; }
     [data-theme="dark"] .zw-kpi-value { color: #f1f5f9 !important; }
 
-    .zw-panel { border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.06); overflow: hidden; }
+    .zw-panel { border-radius: 1.1rem; border: 1px solid var(--zw-line); box-shadow: none; overflow: hidden; }
     .zw-panel-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem;
                      padding: 14px 20px; border-bottom: 1px solid rgb(241 245 249); }
     [data-theme="dark"] .zw-panel-head { border-color: #1e293b; }
@@ -320,9 +320,9 @@
     const gridColor = () => (dark() ? 'rgba(148,163,184,.14)' : '#f1f5f9');
     const tickColor = () => (dark() ? '#94a3b8' : '#64748b');
 
-    const GREEN = getComputedStyle(document.documentElement).getPropertyValue('--zanzibar-primary').trim() || '#1F4D3A';
-    const GOLD  = getComputedStyle(document.documentElement).getPropertyValue('--zanzibar-secondary').trim() || '#D4A017';
-    const PALETTE = [GOLD, GREEN, '#3b82f6', '#8b5cf6', '#ef4444', '#10b981', '#f59e0b'];
+    const GREEN = '#1f7fd6';  // deep blue (primary series)
+    const GOLD  = '#7cc4ff';  // light blue (secondary series)
+    const PALETTE = ['#1f7fd6', '#3b9df3', '#7cc4ff', '#bfe0fd', '#6366f1', '#14b8a6', '#f59e0b'];
 
     const charts = [];
     const mk = (id, cfg) => {
@@ -345,11 +345,11 @@
         data: {
             labels: trend.map(d => new Date(d.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })),
             datasets: [
-                { label: 'Visits', data: trend.map(d => d.visits), borderColor: GOLD,
-                  backgroundColor: 'rgba(212,160,23,.10)', fill: true, tension: .4,
+                { label: 'Visits', data: trend.map(d => d.visits), borderColor: '#3b9df3',
+                  backgroundColor: 'rgba(59,157,243,.12)', fill: true, tension: .4,
                   pointRadius: 0, pointHoverRadius: 4, borderWidth: 2 },
                 { label: 'Unique', data: trend.map(d => d.unique_visits), borderColor: GREEN,
-                  backgroundColor: 'rgba(31,77,58,.06)', fill: true, tension: .4,
+                  backgroundColor: 'rgba(31,127,214,.0)', fill: true, tension: .4,
                   pointRadius: 0, pointHoverRadius: 4, borderWidth: 2, borderDash: [4, 3] }
             ]
         },
@@ -399,7 +399,7 @@
         type: 'bar',
         data: {
             labels: hourly.map((_, h) => String(h).padStart(2, '0')),
-            datasets: [{ label: 'Visits', data: hourly, backgroundColor: GOLD, borderRadius: 3, borderSkipped: false }]
+            datasets: [{ label: 'Visits', data: hourly, backgroundColor: '#3b9df3', borderRadius: 4, borderSkipped: false }]
         },
         options: { responsive: true, plugins: { legend: { display: false } }, scales: baseScales() }
     });

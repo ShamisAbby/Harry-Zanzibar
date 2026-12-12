@@ -1,6 +1,6 @@
 @extends('layouts.admin')
 
-@section('title', 'Message von '.$contactMessage->name)
+@section('title', 'Message from '.$contactMessage->name)
 @section('page-title', 'View message')
 
 @section('content')

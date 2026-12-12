@@ -27,7 +27,7 @@
     <div class="flex justify-end gap-3 pt-2">
         <a href="{{ route('admin.categories.index') }}" class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</a>
         <button type="submit" class="rounded-lg bg-[var(--zanzibar-primary)] px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90">
-            {{ $isEdit ? 'Save' : 'Erstellen' }}
+            {{ $isEdit ? 'Save' : 'Create' }}
         </button>
     </div>
 </form>

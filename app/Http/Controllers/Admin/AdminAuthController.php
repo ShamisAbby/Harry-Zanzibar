@@ -26,7 +26,7 @@ class AdminAuthController extends Controller
         ]);
 
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
-            return back()->withErrors(['email' => 'Ungültige Zugangsdaten.'])->onlyInput('email');
+            return back()->withErrors(['email' => 'Invalid email or password.'])->onlyInput('email');
         }
 
         $user = Auth::user();
@@ -34,13 +34,13 @@ class AdminAuthController extends Controller
         if (! $user->hasAnyRole(AdminMiddleware::ALLOWED_ROLES)) {
             Auth::logout();
 
-            return back()->withErrors(['email' => 'Kein Zugriff auf den Adminbereich.'])->onlyInput('email');
+            return back()->withErrors(['email' => 'This account has no access to the admin area.'])->onlyInput('email');
         }
 
         if (! $user->is_active) {
             Auth::logout();
 
-            return back()->withErrors(['email' => 'Dieses Konto wurde deaktiviert.'])->onlyInput('email');
+            return back()->withErrors(['email' => 'This account has been deactivated.'])->onlyInput('email');
         }
 
         $request->session()->regenerate();

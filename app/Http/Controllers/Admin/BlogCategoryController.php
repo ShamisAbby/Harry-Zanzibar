@@ -30,7 +30,7 @@ class BlogCategoryController extends Controller
 
         BlogCategory::create($validated);
 
-        return redirect()->route('admin.blog-categories.index')->with('success', 'Blog-Kategorie wurde erstellt.');
+        return redirect()->route('admin.blog-categories.index')->with('success', 'Blog category created.');
     }
 
     public function show(BlogCategory $blogCategory)
@@ -53,18 +53,18 @@ class BlogCategoryController extends Controller
 
         $blogCategory->update($validated);
 
-        return redirect()->route('admin.blog-categories.index')->with('success', 'Blog-Kategorie wurde aktualisiert.');
+        return redirect()->route('admin.blog-categories.index')->with('success', 'Blog category updated.');
     }
 
     public function destroy(BlogCategory $blogCategory)
     {
         if ($blogCategory->posts()->exists()) {
-            return back()->with('error', 'Diese Kategorie enthält noch Blogartikel und kann nicht gelöscht werden.');
+            return back()->with('error', 'This category still has blog posts and cannot be deleted.');
         }
 
         $blogCategory->delete();
 
-        return redirect()->route('admin.blog-categories.index')->with('success', 'Blog-Kategorie wurde gelöscht.');
+        return redirect()->route('admin.blog-categories.index')->with('success', 'Blog category deleted.');
     }
 
     private function validateCategory(Request $request): array

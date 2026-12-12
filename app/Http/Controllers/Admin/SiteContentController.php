@@ -25,7 +25,7 @@ class SiteContentController extends Controller
 
         Setting::set('home_intro_text', $validated['home_intro_text'] ?? '');
 
-        return redirect()->route('admin.content.home')->with('success', 'Startseiten-Text wurde gespeichert.');
+        return redirect()->route('admin.content.home')->with('success', 'Home page text saved.');
     }
 
     // ── About page content ──────────────────────────────────────────────
@@ -44,7 +44,7 @@ class SiteContentController extends Controller
 
         Setting::set('about_intro_text', $validated['about_intro_text'] ?? '');
 
-        return redirect()->route('admin.content.about')->with('success', 'Über-uns-Text wurde gespeichert.');
+        return redirect()->route('admin.content.about')->with('success', 'About page text saved.');
     }
 
     // ── Site images (hero fallbacks, about, CTA) ────────────────────────
@@ -80,7 +80,7 @@ class SiteContentController extends Controller
             }
         }
 
-        return redirect()->route('admin.content.images')->with('success', 'Bilder wurden aktualisiert.');
+        return redirect()->route('admin.content.images')->with('success', 'Images updated.');
     }
 
     // ── Brand colors ─────────────────────────────────────────────────────
@@ -107,6 +107,6 @@ class SiteContentController extends Controller
             Setting::set($key, $value);
         }
 
-        return redirect()->route('admin.content.colors')->with('success', 'Farben wurden aktualisiert.');
+        return redirect()->route('admin.content.colors')->with('success', 'Colours updated.');
     }
 }

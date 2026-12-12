@@ -225,6 +225,92 @@
             box-shadow: 0 1px 3px rgba(0,0,0,.5) !important;
         }
 
+        /* ══════════════════════════════════════════════════════════════
+           SHARED POLISH for every admin page. Written against the markup
+           patterns the views already use, so no view needs rewriting.
+           ══════════════════════════════════════════════════════════════ */
+        main { --zw-ctl-h: 2.65rem; }
+
+        /* Filter / search bars (GET forms above lists) become a soft toolbar */
+        main form[method="GET"].flex { align-items: center; padding: .6rem; border-radius: 1rem;
+                                       background: #fff; border: 1px solid var(--zw-line); }
+        main form[method="GET"].flex input[type="text"], main form[method="GET"].flex input[type="search"],
+        main form[method="GET"].flex select { height: var(--zw-ctl-h); border-radius: .7rem !important;
+                                       border-color: var(--zw-line) !important; background-color: #f7fafe; min-width: 11rem; }
+        main form[method="GET"].flex input[type="text"] { min-width: 15rem; }
+
+        /* Form controls everywhere */
+        main input[type="text"], main input[type="email"], main input[type="url"], main input[type="number"],
+        main input[type="password"], main input[type="tel"], main input[type="date"], main input[type="datetime-local"],
+        main select, main textarea { border-color: #dbe5f0 !important; border-radius: .7rem !important; }
+        main input[type="text"], main input[type="email"], main input[type="url"], main input[type="number"],
+        main input[type="password"], main input[type="tel"], main input[type="date"], main input[type="datetime-local"],
+        main select { min-height: var(--zw-ctl-h); }
+        main input[type="file"] { border-radius: .7rem; }
+        main input[type="file"]::file-selector-button { margin-right: .75rem; padding: .45rem .9rem; border: 0; border-radius: .55rem;
+                                                        background: var(--zw-blue-soft); color: var(--zw-blue-dark); font-weight: 600; cursor: pointer; }
+        main input[type="checkbox"] { accent-color: var(--zw-blue); width: 1rem; height: 1rem; }
+        main label { color: #475569; }
+
+        /* Buttons: primary gets a hover lift, grey "Filter/Search" become soft blue */
+        main button.bg-slate-200, main a.bg-slate-200 { background: var(--zw-blue-soft) !important; color: var(--zw-blue-dark) !important;
+                                                         height: var(--zw-ctl-h); border-radius: .7rem !important; font-weight: 600; }
+        main button.bg-slate-200:hover, main a.bg-slate-200:hover { background: var(--zw-blue-mid) !important; }
+        main .bg-\[var\(--zanzibar-primary\)\] { transition: background-color .15s ease, transform .15s ease, box-shadow .15s ease; }
+        main a.bg-\[var\(--zanzibar-primary\)\]:hover, main button.bg-\[var\(--zanzibar-primary\)\]:hover { background: var(--zw-blue-dark) !important; opacity: 1 !important; transform: translateY(-1px); }
+        main .bg-slate-800 { background: var(--zw-ink) !important; border-radius: .7rem !important; }
+        main a.border.border-slate-300, main button.border.border-slate-300 { border-color: #dbe5f0 !important; border-radius: .7rem !important; }
+
+        /* Small stat boxes (Bookings / Enquiries / Newsletter) match the dashboard */
+        main .grid > .rounded-xl.bg-white.p-4:has(> .text-xs + .text-xl) { background: var(--zw-blue-soft) !important; border-color: transparent !important;
+                                                                              padding: 1rem 1.25rem !important; }
+        main .grid > .rounded-xl.bg-white.p-4 > .text-xs { font-size: .78rem; color: #64748b; }
+        main .grid > .rounded-xl.bg-white.p-4 > .text-xl { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; margin-top: .15rem; }
+
+        /* Tables */
+        main table { border-collapse: separate; border-spacing: 0; }
+        main table thead tr { border-bottom: 1px solid var(--zw-line) !important; }
+        main table thead th { padding-top: .85rem !important; padding-bottom: .85rem !important; }
+        main table tbody tr { transition: background-color .12s ease; }
+        main table tbody tr:hover { background: #f8fbff; }
+        main table tbody td { border-top: 1px solid var(--zw-line); }
+        main table tbody tr:first-child td { border-top: 0; }
+        main table tbody tr[class*="border-b"] { border-bottom: 0 !important; }
+        main td img { overflow: hidden; background: var(--zw-blue-soft); border-radius: .6rem; color: transparent; font-size: 0; object-fit: cover; }
+        main td.py-8, main td.py-10, main .col-span-full.text-center { padding-top: 2.5rem !important; padding-bottom: 2.5rem !important; }
+        main td.py-8::before, main .col-span-full.text-center::before { content: '\f07c'; display: block; margin-bottom: .5rem;
+                                       font: var(--fa-font-regular); font-size: 1.6rem; color: #c7d6e6; }
+
+        /* Row action icons (edit / view / delete / pdf) become small square buttons */
+        main td a:has(> i.fa-pen), main td a:has(> i.fa-eye), main td a:has(> i.fa-file-pdf),
+        main td button:has(> i.fa-trash), main td button:has(> i.fa-pen) {
+            display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; margin-left: .25rem;
+            border-radius: .55rem; background: var(--zw-blue-soft); color: var(--zw-blue-dark) !important; font-size: .78rem;
+            text-decoration: none !important; transition: background-color .15s ease, color .15s ease; vertical-align: middle; }
+        main td a:has(> i.fa-pen):hover, main td a:has(> i.fa-eye):hover, main td a:has(> i.fa-file-pdf):hover,
+        main td button:has(> i.fa-pen):hover { background: var(--zw-blue); color: #fff !important; }
+        main td button:has(> i.fa-trash) { background: #fdeeee; color: #e14848 !important; }
+        main td button:has(> i.fa-trash):hover { background: #e14848; color: #fff !important; }
+        main td a:has(> i.fa-pen).mr-2 { margin-right: 0; }
+        main td form.inline { display: inline-flex; }
+
+        /* Pagination */
+        main nav[role="navigation"] span[aria-current="page"] > span { background: var(--zw-blue) !important; color: #fff !important; border-color: var(--zw-blue) !important; }
+        main nav[role="navigation"] a, main nav[role="navigation"] span > span { border-color: var(--zw-line) !important; }
+
+        /* Cards with an inner heading row */
+        main .rounded-xl.bg-white > h2:first-child, main .rounded-xl.bg-white > h3:first-child { font-size: .95rem; color: var(--zw-ink); }
+
+        /* Dark theme for the polish layer */
+        [data-theme="dark"] main form[method="GET"].flex { background: #131c2e; }
+        [data-theme="dark"] main form[method="GET"].flex input, [data-theme="dark"] main form[method="GET"].flex select { background-color: #182236 !important; }
+        [data-theme="dark"] main table tbody tr:hover { background: #172238 !important; }
+        [data-theme="dark"] main td button:has(> i.fa-trash) { background: #3a1820; color: #fca5a5 !important; }
+        [data-theme="dark"] main td a:has(> i.fa-pen), [data-theme="dark"] main td a:has(> i.fa-eye),
+        [data-theme="dark"] main td a:has(> i.fa-file-pdf) { color: #9fd2ff !important; }
+        [data-theme="dark"] main .grid > .rounded-xl.bg-white.p-4:has(> .text-xs + .text-xl) { background: var(--zw-blue-soft) !important; }
+        [data-theme="dark"] main input, [data-theme="dark"] main select, [data-theme="dark"] main textarea { border-color: #2a3954 !important; }
+
         /* New shell in dark mode */
         [data-theme="dark"] .zw-side { background: #0f1828; border-color: var(--zw-line); }
         [data-theme="dark"] .zw-nav-link { color: #94a3b8; }

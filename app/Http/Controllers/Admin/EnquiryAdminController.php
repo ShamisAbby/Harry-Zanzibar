@@ -53,7 +53,7 @@ class EnquiryAdminController extends Controller
 
         $enquiry->update($validated);
 
-        return back()->with('success', 'Anfragestatus wurde aktualisiert.');
+        return back()->with('success', 'Enquiry status updated.');
     }
 
     public function destroy(Enquiry $enquiry)

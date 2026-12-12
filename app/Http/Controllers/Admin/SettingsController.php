@@ -64,7 +64,7 @@ class SettingsController extends Controller
             Setting::set($key, $validated[$key] ?? '');
         }
 
-        return redirect()->route('admin.settings.index')->with('success', 'Einstellungen wurden gespeichert.');
+        return redirect()->route('admin.settings.index')->with('success', 'Settings saved.');
     }
 
     public function newsletter(Request $request)

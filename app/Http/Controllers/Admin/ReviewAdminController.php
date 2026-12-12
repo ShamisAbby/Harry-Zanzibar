@@ -35,9 +35,9 @@ class ReviewAdminController extends Controller
         // refreshes the parent Tour's rating_cache/review_count_cache.
         $review->update(['is_approved' => ! $review->is_approved]);
 
-        $label = $review->is_approved ? 'freigegeben' : 'wieder verborgen';
+        $label = $review->is_approved ? 'approved' : 'hidden again';
 
-        return back()->with('success', "Bewertung wurde {$label}.");
+        return back()->with('success', "Review {$label}.");
     }
 
     public function destroy(TourReview $review)
@@ -45,6 +45,6 @@ class ReviewAdminController extends Controller
         // The TourReview::deleted() hook refreshes the parent Tour's rating cache.
         $review->delete();
 
-        return back()->with('success', 'Bewertung wurde gelöscht.');
+        return back()->with('success', 'Review deleted.');
     }
 }

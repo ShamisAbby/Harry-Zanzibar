@@ -60,7 +60,7 @@ class BookingAdminController extends Controller
         // via the Booking model's updated() hook - nothing else to do here.
         $booking->update($validated);
 
-        return back()->with('success', 'Buchungsstatus wurde aktualisiert.');
+        return back()->with('success', 'Booking status updated.');
     }
 
     public function downloadPdf(Booking $booking)

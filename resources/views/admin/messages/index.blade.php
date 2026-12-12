@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Messages')
-@section('page-title', 'Kontaktnachrichten')
+@section('page-title', 'Contact Messages')
 
 @section('content')
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -12,7 +12,7 @@
             <option value="read" @selected(request('status') === 'read')>Read</option>
         </select>
     </form>
-    <p class="text-sm text-slate-500">{{ $unreadCount }} ungelesen</p>
+    <p class="text-sm text-slate-500">{{ $unreadCount }} unread</p>
 </div>
 
 @include('admin.partials.bulk-delete', ['action' => route('admin.messages.bulk-destroy'), 'noun' => 'Nachrichten'])

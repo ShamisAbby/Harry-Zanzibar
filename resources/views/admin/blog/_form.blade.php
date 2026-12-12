@@ -37,7 +37,7 @@
             <div class="md:col-span-2">
                 <label class="mb-1 block text-sm font-medium text-slate-700">Content (HTML) *</label>
                 <textarea name="content" rows="12" class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs">{{ old('content', $post->content) }}</textarea>
-                <p class="mt-1 text-xs text-slate-400">Einfaches HTML ist erlaubt (z. B. &lt;p&gt;, &lt;h2&gt;, &lt;ul&gt;). Kein WYSIWYG-Editor verbaut.</p>
+                <p class="mt-1 text-xs text-slate-400">Simple HTML is allowed (e.g. &lt;p&gt;, &lt;h2&gt;, &lt;ul&gt;).</p>
             </div>
         </div>
     </div>
@@ -94,7 +94,7 @@
     <div class="flex justify-end gap-3">
         <a href="{{ route('admin.blog.index') }}" class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</a>
         <button type="submit" class="rounded-lg bg-[var(--zanzibar-primary)] px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90">
-            {{ $isEdit ? 'Save changes' : 'Post erstellen' }}
+            {{ $isEdit ? 'Save changes' : 'Create post' }}
         </button>
     </div>
 </form>

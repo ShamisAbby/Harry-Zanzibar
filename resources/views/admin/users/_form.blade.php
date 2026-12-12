@@ -21,7 +21,7 @@
 
     <div class="grid grid-cols-2 gap-4">
         <div>
-            <label class="mb-1 block text-sm font-medium text-slate-700">Password {{ $isEdit ? '(leer lassen, um es beizubehalten)' : '*' }}</label>
+            <label class="mb-1 block text-sm font-medium text-slate-700">Password {{ $isEdit ? '(leave blank to keep current)' : '*' }}</label>
             <input type="password" name="password" {{ $isEdit ? '' : 'required' }}
                    class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[var(--zanzibar-primary)] focus:outline-none">
         </div>
@@ -57,7 +57,7 @@
     <div class="flex justify-end gap-3 pt-2">
         <a href="{{ route('admin.users.index') }}" class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</a>
         <button type="submit" class="rounded-lg bg-[var(--zanzibar-primary)] px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90">
-            {{ $isEdit ? 'Save' : 'Erstellen' }}
+            {{ $isEdit ? 'Save' : 'Create' }}
         </button>
     </div>
 </form>

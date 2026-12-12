@@ -32,14 +32,14 @@ class HeroSlideController extends Controller
         }
 
         if (empty($validated['image_path']) && empty($validated['external_url'])) {
-            return back()->withErrors(['image_path' => 'Bitte ein Bild hochladen oder eine externe Bild-URL angeben.'])->withInput();
+            return back()->withErrors(['image_path' => 'Please upload an image or enter an external image URL.'])->withInput();
         }
 
         $validated['order'] = $validated['order'] ?? ((int) HeroSlide::max('order') + 1);
 
         HeroSlide::create($validated);
 
-        return redirect()->route('admin.hero-slides.index')->with('success', 'Hero-Slide wurde erstellt.');
+        return redirect()->route('admin.hero-slides.index')->with('success', 'Hero slide created.');
     }
 
     public function show(HeroSlide $heroSlide)
@@ -67,7 +67,7 @@ class HeroSlideController extends Controller
 
         $heroSlide->update($validated);
 
-        return redirect()->route('admin.hero-slides.index')->with('success', 'Hero-Slide wurde aktualisiert.');
+        return redirect()->route('admin.hero-slides.index')->with('success', 'Hero slide updated.');
     }
 
     public function destroy(HeroSlide $heroSlide)
@@ -78,14 +78,14 @@ class HeroSlideController extends Controller
 
         $heroSlide->delete();
 
-        return back()->with('success', 'Hero-Slide wurde gelöscht.');
+        return back()->with('success', 'Hero slide deleted.');
     }
 
     public function toggleActive(HeroSlide $heroSlide)
     {
         $heroSlide->update(['is_active' => ! $heroSlide->is_active]);
 
-        return back()->with('success', 'Sichtbarkeit wurde aktualisiert.');
+        return back()->with('success', 'Visibility updated.');
     }
 
     public function reorder(Request $request)

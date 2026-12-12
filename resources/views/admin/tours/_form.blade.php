@@ -41,7 +41,7 @@
                 <label class="mb-1 block text-sm font-medium text-slate-700">Description (HTML) *</label>
                 <textarea name="description" rows="8"
                           class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs">{{ old('description', $tour->description) }}</textarea>
-                <p class="mt-1 text-xs text-slate-400">Einfaches HTML ist erlaubt (z. B. &lt;p&gt;, &lt;h2&gt;, &lt;ul&gt;). Kein WYSIWYG-Editor verbaut.</p>
+                <p class="mt-1 text-xs text-slate-400">Simple HTML is allowed (e.g. &lt;p&gt;, &lt;h2&gt;, &lt;ul&gt;).</p>
             </div>
         </div>
     </div>
@@ -161,7 +161,7 @@
                     @foreach ($tour->gallery as $image)
                         <div class="relative">
                             <img src="{{ $image->image_url }}" class="h-20 w-28 rounded-lg object-cover">
-                            <form method="POST" action="{{ route('admin.tours.gallery.destroy', [$tour, $image]) }}" data-confirm-title="Bild entfernen?" data-confirm="Dieses Bild wird aus der Galerie dieser Tour entfernt." class="absolute -right-1 -top-1">
+                            <form method="POST" action="{{ route('admin.tours.gallery.destroy', [$tour, $image]) }}" data-confirm-title="Remove image?" data-confirm="This image will be removed from this tour's gallery." class="absolute -right-1 -top-1">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-xs text-white shadow">&times;</button>
                             </form>
@@ -208,7 +208,7 @@
     <div class="flex justify-end gap-3">
         <a href="{{ route('admin.tours.index') }}" class="rounded-lg border border-slate-300 px-5 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">Cancel</a>
         <button type="submit" class="rounded-lg bg-[var(--zanzibar-primary)] px-6 py-2.5 text-sm font-semibold text-white hover:opacity-90">
-            {{ $isEdit ? 'Save changes' : 'Tour erstellen' }}
+            {{ $isEdit ? 'Save changes' : 'Create tour' }}
         </button>
     </div>
 </form>

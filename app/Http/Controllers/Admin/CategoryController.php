@@ -30,7 +30,7 @@ class CategoryController extends Controller
 
         TourCategory::create($validated);
 
-        return redirect()->route('admin.categories.index')->with('success', 'Kategorie wurde erstellt.');
+        return redirect()->route('admin.categories.index')->with('success', 'Category created.');
     }
 
     public function show(TourCategory $category)
@@ -53,18 +53,18 @@ class CategoryController extends Controller
 
         $category->update($validated);
 
-        return redirect()->route('admin.categories.index')->with('success', 'Kategorie wurde aktualisiert.');
+        return redirect()->route('admin.categories.index')->with('success', 'Category updated.');
     }
 
     public function destroy(TourCategory $category)
     {
         if ($category->tours()->exists()) {
-            return back()->with('error', 'Diese Kategorie enthält noch Touren und kann nicht gelöscht werden.');
+            return back()->with('error', 'This category still has tours and cannot be deleted.');
         }
 
         $category->delete();
 
-        return redirect()->route('admin.categories.index')->with('success', 'Kategorie wurde gelöscht.');
+        return redirect()->route('admin.categories.index')->with('success', 'Category deleted.');
     }
 
     private function validateCategory(Request $request): array

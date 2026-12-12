@@ -47,7 +47,7 @@ class UserController extends Controller
 
         $user->syncRoles($validated['roles']);
 
-        return redirect()->route('admin.users.index')->with('success', 'Benutzer wurde erstellt.');
+        return redirect()->route('admin.users.index')->with('success', 'User created.');
     }
 
     public function show(User $user)
@@ -88,17 +88,17 @@ class UserController extends Controller
         $user->update($updateData);
         $user->syncRoles($validated['roles']);
 
-        return redirect()->route('admin.users.index')->with('success', 'Benutzer wurde aktualisiert.');
+        return redirect()->route('admin.users.index')->with('success', 'User updated.');
     }
 
     public function destroy(User $user)
     {
         if ($user->id === auth()->id()) {
-            return back()->with('error', 'Sie können Ihr eigenes Konto nicht löschen.');
+            return back()->with('error', 'You cannot delete your own account.');
         }
 
         $user->delete();
 
-        return redirect()->route('admin.users.index')->with('success', 'Benutzer wurde gelöscht.');
+        return redirect()->route('admin.users.index')->with('success', 'User deleted.');
     }
 }

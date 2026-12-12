@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Categories')
-@section('page-title', 'Tour-Categories')
+@section('page-title', 'Tour Categories')
 
 @section('content')
 <div class="mb-4 flex justify-end">

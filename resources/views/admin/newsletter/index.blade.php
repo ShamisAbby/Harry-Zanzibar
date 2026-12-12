@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('title', 'Newsletter')
-@section('page-title', 'Newsletter-Abonnenten')
+@section('page-title', 'Newsletter Subscribers')
 
 @section('content')
 <div class="mb-4 grid grid-cols-3 gap-4">
@@ -12,7 +12,7 @@
 
 <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
     <form method="GET" class="flex flex-wrap gap-2">
-        <input type="text" name="search" value="{{ request('search') }}" placeholder="E-Mail suchen…"
+        <input type="text" name="search" value="{{ request('search') }}" placeholder="Search email…"
                class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[var(--zanzibar-primary)] focus:outline-none">
         <button type="submit" class="rounded-lg bg-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-300">Search</button>
     </form>

@@ -59,7 +59,7 @@
                     <td class="px-4 py-2">
                         <form method="POST" action="{{ route('admin.tours.toggle-featured', $tour) }}">
                             @csrf
-                            <button type="submit" title="Highlight umschalten">
+                            <button type="submit" title="Toggle highlight">
                                 <i class="fa-solid fa-star {{ $tour->is_featured ? 'text-amber-500' : 'text-slate-300' }}"></i>
                             </button>
                         </form>

@@ -12,7 +12,7 @@
 </div>
 
 <form method="GET" class="mb-4 flex flex-wrap gap-2">
-    <input type="text" name="search" value="{{ request('search') }}" placeholder="Reference, Name oder E-Mail…"
+    <input type="text" name="search" value="{{ request('search') }}" placeholder="Reference, name or email…"
            class="rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-[var(--zanzibar-primary)] focus:outline-none">
     <select name="status" class="rounded-lg border border-slate-300 px-3 py-2 text-sm">
         <option value="">All statuses</option>

@@ -61,7 +61,7 @@ class BlogAdminController extends Controller
 
         $post = BlogPost::create($validated);
 
-        return redirect()->route('admin.blog.edit', $post)->with('success', "Artikel \"{$post->title}\" wurde erstellt.");
+        return redirect()->route('admin.blog.edit', $post)->with('success', "Post \"{$post->title}\" created.");
     }
 
     public function show(BlogPost $blog)
@@ -103,7 +103,7 @@ class BlogAdminController extends Controller
 
         $blog->update($validated);
 
-        return redirect()->route('admin.blog.edit', $blog)->with('success', "Artikel \"{$blog->title}\" wurde aktualisiert.");
+        return redirect()->route('admin.blog.edit', $blog)->with('success', "Post \"{$blog->title}\" updated.");
     }
 
     public function destroy(BlogPost $blog)
@@ -115,7 +115,7 @@ class BlogAdminController extends Controller
         $title = $blog->title;
         $blog->delete();
 
-        return redirect()->route('admin.blog.index')->with('success', "Artikel \"{$title}\" wurde gelöscht.");
+        return redirect()->route('admin.blog.index')->with('success', "Post \"{$title}\" deleted.");
     }
 
     private function validatePost(Request $request): array
