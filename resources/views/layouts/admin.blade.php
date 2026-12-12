@@ -9,36 +9,92 @@
     <title>@yield('title', 'Dashboard') | {{ \App\Models\Setting::get('site_name', 'Harry Zanzibar') }} Admin</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
     @vite(['resources/css/app.css'])
 
-    {{-- Brand colors sourced server-side from the cached Setting store, exposed
-         as CSS custom properties the whole admin panel (and, per the frontend
-         engineer's build, the public site) reads from. Matched to the sister
-         site "Safari Mit Harry": deep green / gold / near-black. --}}
+    {{-- Admin UI palette ("Travelie" style: airy light blue). The public site
+         keeps its own brand colours from Settings → Colors; the admin uses this
+         fixed palette so every admin view (which reads these variables) shares
+         one modern look. --}}
     <style>
         :root {
-            /* -base holds the raw brand value; the themed alias is what views
-               consume, so dark mode can lighten it in one place. */
-            --zw-primary-base: {{ \App\Models\Setting::get('color_primary', '#1F4D3A') }};
-            --zanzibar-primary: var(--zw-primary-base);
-            --zanzibar-secondary: {{ \App\Models\Setting::get('color_secondary', '#D4A017') }};
-            --zanzibar-accent: {{ \App\Models\Setting::get('color_accent', '#1A1A1A') }};
-        }
+            --zw-blue: #3b9df3;
+            --zw-blue-dark: #1f7fd6;
+            --zw-blue-soft: #eaf4fe;
+            --zw-blue-mid: #bfe0fd;
+            --zw-bg: #f1f6fc;
+            --zw-line: #e6eef7;
+            --zw-ink: #0f172a;
+            --zw-muted: #8a97a8;
 
-        /* The brand green is very dark and disappears against a dark surface.
-           Lightening the alias fixes every consumer at once — including the
-           inline `style="color:var(--zanzibar-primary)"` usages that class
-           based overrides cannot reach. The sidebar keeps using --zanzibar-
-           accent, so it stays dark in both themes. */
+            --zw-primary-base: var(--zw-blue);
+            --zanzibar-primary: var(--zw-blue);
+            --zanzibar-secondary: #5fb3ff;
+            --zanzibar-accent: #0f172a;
+        }
         [data-theme="dark"] {
-            --zanzibar-primary: color-mix(in srgb, var(--zw-primary-base) 42%, white);
+            --zw-blue-soft: #14263f;
+            --zw-blue-mid: #1d4f80;
+            --zw-bg: #0b1220;
+            --zw-line: #1f2c43;
+            --zw-ink: #f1f5f9;
+            --zw-muted: #8796ab;
         }
 
-        body { font-family: 'Inter', ui-sans-serif, system-ui, sans-serif; }
-        .font-admin-heading { font-family: 'Poppins', sans-serif; }
+        body { font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; background: var(--zw-bg) !important; color: #1e293b; }
+        .font-admin-heading { font-family: 'Plus Jakarta Sans', sans-serif; letter-spacing: -.01em; }
+
+        /* ── Sidebar ─────────────────────────────────────────────────── */
+        .zw-side { background: #fff; border-right: 1px solid var(--zw-line); }
+        .zw-brand { display: flex; align-items: center; gap: .65rem; padding: 1.4rem 1.5rem 1rem; text-decoration: none; }
+        .zw-brand-mark { display: flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem;
+                         border-radius: .7rem; background: var(--zw-blue); color: #fff; font-size: .95rem; }
+        .zw-brand-name { font-size: 1.15rem; font-weight: 800; color: var(--zw-ink); line-height: 1.1; }
+        .zw-brand-sub  { font-size: .66rem; font-weight: 600; color: var(--zw-muted); letter-spacing: .08em; text-transform: uppercase; }
+        .zw-nav-label { margin: .9rem .9rem .3rem; font-size: .65rem; font-weight: 700; letter-spacing: .12em;
+                        text-transform: uppercase; color: #b3bfcd; }
+        .zw-nav-link { display: flex; align-items: center; gap: .8rem; margin: .1rem 0; padding: .58rem .95rem;
+                       border-radius: .7rem; font-size: .9rem; font-weight: 500; color: #64748b; text-decoration: none;
+                       transition: background-color .15s ease, color .15s ease; }
+        .zw-nav-link i { width: 1.1rem; text-align: center; font-size: .95rem; color: #94a3b8; transition: color .15s ease; }
+        .zw-nav-link:hover { background: var(--zw-blue-soft); color: var(--zw-blue-dark); }
+        .zw-nav-link:hover i { color: var(--zw-blue); }
+        .zw-nav-link.is-active { background: var(--zw-blue); color: #fff; font-weight: 600;
+                                 box-shadow: 0 6px 16px -6px rgba(59,157,243,.65); }
+        .zw-nav-link.is-active i { color: #fff; }
+        .zw-nav-badge { min-width: 1.35rem; height: 1.35rem; padding: 0 .35rem; border-radius: .4rem; background: var(--zw-blue);
+                        color: #fff; font-size: .68rem; font-weight: 700; line-height: 1.35rem; text-align: center; }
+        .zw-nav-link.is-active .zw-nav-badge { background: #fff; color: var(--zw-blue); }
+
+        /* ── Topbar ──────────────────────────────────────────────────── */
+        .zw-top { background: color-mix(in srgb, var(--zw-bg) 82%, transparent); backdrop-filter: blur(10px); }
+        .zw-page-title { font-size: 1.55rem; font-weight: 800; color: var(--zw-ink); letter-spacing: -.02em; }
+        .zw-search { display: flex; align-items: center; gap: .6rem; width: 17rem; height: 2.75rem; padding: 0 1rem;
+                     border-radius: .8rem; background: #fff; border: 1px solid var(--zw-line); color: var(--zw-muted); }
+        .zw-search input { flex: 1; min-width: 0; border: 0 !important; outline: 0; background: transparent !important;
+                           font-size: .85rem; color: var(--zw-ink); box-shadow: none !important; padding: 0; }
+        .zw-search input::placeholder { color: #a3afbf; }
+        .zw-search:focus-within { border-color: var(--zw-blue); box-shadow: 0 0 0 3px rgba(59,157,243,.15); }
+        /* Responsive visibility for custom-display elements (utility classes
+           like `hidden`/`lg:hidden` lose to the display set above). */
+        @media (max-width: 767px)  { .zw-search { display: none !important; } }
+        @media (min-width: 1024px) { #sidebar-toggle { display: none !important; } }
+        .zw-user { display: flex; align-items: center; gap: .7rem; padding: .3rem .5rem .3rem .3rem; border-radius: .9rem; cursor: pointer; }
+        .zw-user:hover { background: #fff; }
+        .zw-avatar { display: flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem;
+                     border-radius: .8rem; background: linear-gradient(135deg, var(--zw-blue), #7cc4ff); color: #fff; font-weight: 700; }
+
+        /* ── Generic panels used across every admin view ─────────────── */
+        .rounded-xl.bg-white, .rounded-2xl.bg-white, .zw-card {
+            border-radius: 1.1rem !important; border: 1px solid var(--zw-line); box-shadow: 0 1px 2px rgba(15,23,42,.03) !important;
+        }
+        .zw-card { background: #fff; }
+        table thead tr { background: #f7fafe; }
+        table thead th { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: #8a97a8; font-weight: 600; }
+        input:focus, select:focus, textarea:focus { border-color: var(--zw-blue) !important; box-shadow: 0 0 0 3px rgba(59,157,243,.14); outline: none; }
+        .rounded-lg.bg-\[var\(--zanzibar-primary\)\] { border-radius: .7rem; box-shadow: 0 6px 14px -8px rgba(59,157,243,.8); }
 
         @keyframes toast-in { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
         @keyframes toast-out { from { opacity: 1; } to { opacity: 0; transform: translateX(40px); } }
@@ -64,12 +120,12 @@
 
         /* ── TOPBAR ICON BUTTONS (bell + theme toggle) ───────────────── */
         .zw-icon-btn { position: relative; display: inline-flex; align-items: center; justify-content: center;
-                       width: 2.375rem; height: 2.375rem; flex: none; border-radius: 9999px;
-                       border: 1px solid rgb(226 232 240); background: transparent;
+                       width: 2.75rem; height: 2.75rem; flex: none; border-radius: .8rem;
+                       border: 1px solid var(--zw-line); background: #fff;
                        color: rgb(100 116 139); cursor: pointer; font-size: 15px;
                        transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
         .zw-icon-btn:hover { background: rgb(248 250 252); color: rgb(30 41 59); }
-        .zw-bell-badge { position: absolute; top: -3px; right: -3px; min-width: 18px; height: 18px;
+        .zw-bell-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px;
                          padding: 0 5px; border-radius: 9999px; background: #ef4444; color: #fff;
                          font-size: 10px; font-weight: 700; line-height: 18px; text-align: center;
                          border: 2px solid #fff; }
@@ -141,7 +197,7 @@
         [data-theme="dark"] tbody tr:hover { background-color: #182236 !important; }
 
         /* Topbar chrome */
-        [data-theme="dark"] .zw-icon-btn { border-color: #26324a; color: #94a3b8; }
+        [data-theme="dark"] .zw-icon-btn { border-color: #26324a; color: #94a3b8; background: #131c2e; }
         [data-theme="dark"] .zw-icon-btn:hover { background: #182236; color: #f1f5f9; }
         [data-theme="dark"] .zw-bell-badge { border-color: #131c2e; }
         [data-theme="dark"] .zw-dropdown { background: #131c2e; border-color: #26324a;
@@ -169,6 +225,16 @@
             box-shadow: 0 1px 3px rgba(0,0,0,.5) !important;
         }
 
+        /* New shell in dark mode */
+        [data-theme="dark"] .zw-side { background: #0f1828; border-color: var(--zw-line); }
+        [data-theme="dark"] .zw-nav-link { color: #94a3b8; }
+        [data-theme="dark"] .zw-nav-link:hover { color: #e2e8f0; }
+        [data-theme="dark"] .zw-nav-link.is-active { color: #fff; box-shadow: none; }
+        [data-theme="dark"] .zw-nav-label { color: #4b5b73; }
+        [data-theme="dark"] .zw-search, [data-theme="dark"] .zw-card, [data-theme="dark"] .zw-user:hover { background: #131c2e; }
+        [data-theme="dark"] table thead tr { background: #182236 !important; }
+        [data-theme="dark"] body { color: #e2e8f0; }
+
         /* Theme-toggle icon swap */
         .zw-theme-moon { display: inline-block; }
         .zw-theme-sun  { display: none; }
@@ -190,7 +256,7 @@
 
     @stack('head')
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased">
+<body class="text-slate-800 antialiased">
 
 @php
     $pendingBookings = \App\Models\Booking::where('status', 'pending')->count();
@@ -202,50 +268,50 @@
         [
             'label' => null,
             'items' => [
-                ['route' => 'admin.dashboard', 'pattern' => 'admin.dashboard', 'icon' => 'fa-gauge-high', 'text' => 'Dashboard'],
-                ['route' => 'admin.analytics', 'pattern' => 'admin.analytics', 'icon' => 'fa-chart-line', 'text' => 'Analytics'],
+                ['route' => 'admin.dashboard', 'pattern' => 'admin.dashboard', 'icon' => 'fa-solid fa-table-cells-large', 'text' => 'Dashboard'],
+                ['route' => 'admin.analytics', 'pattern' => 'admin.analytics', 'icon' => 'fa-solid fa-chart-line', 'text' => 'Analytics'],
             ],
         ],
         [
             'label' => 'Tours',
             'items' => [
-                ['route' => 'admin.tours.index', 'pattern' => 'admin.tours.*', 'icon' => 'fa-umbrella-beach', 'text' => 'Tours'],
-                ['route' => 'admin.categories.index', 'pattern' => 'admin.categories.*', 'icon' => 'fa-tags', 'text' => 'Categories'],
+                ['route' => 'admin.tours.index', 'pattern' => 'admin.tours.*', 'icon' => 'fa-solid fa-umbrella-beach', 'text' => 'Tours'],
+                ['route' => 'admin.categories.index', 'pattern' => 'admin.categories.*', 'icon' => 'fa-solid fa-tags', 'text' => 'Categories'],
             ],
         ],
         [
             'label' => 'Bookings & Contact',
             'items' => [
-                ['route' => 'admin.bookings.index', 'pattern' => 'admin.bookings.*', 'icon' => 'fa-calendar-check', 'text' => 'Bookings', 'badge' => $pendingBookings],
-                ['route' => 'admin.enquiries.index', 'pattern' => 'admin.enquiries.*', 'icon' => 'fa-envelope-open-text', 'text' => 'Enquiries', 'badge' => $pendingEnquiries],
-                ['route' => 'admin.reviews.index', 'pattern' => 'admin.reviews.*', 'icon' => 'fa-star', 'text' => 'Reviews', 'badge' => $pendingReviews],
+                ['route' => 'admin.bookings.index', 'pattern' => 'admin.bookings.*', 'icon' => 'fa-regular fa-calendar-check', 'text' => 'Bookings', 'badge' => $pendingBookings],
+                ['route' => 'admin.enquiries.index', 'pattern' => 'admin.enquiries.*', 'icon' => 'fa-regular fa-envelope-open', 'text' => 'Enquiries', 'badge' => $pendingEnquiries],
+                ['route' => 'admin.reviews.index', 'pattern' => 'admin.reviews.*', 'icon' => 'fa-regular fa-star', 'text' => 'Reviews', 'badge' => $pendingReviews],
             ],
         ],
         [
             'label' => 'Blog',
             'items' => [
-                ['route' => 'admin.blog.index', 'pattern' => 'admin.blog.*', 'icon' => 'fa-newspaper', 'text' => 'Blog Posts'],
-                ['route' => 'admin.blog-categories.index', 'pattern' => 'admin.blog-categories.*', 'icon' => 'fa-folder-tree', 'text' => 'Blog Categories'],
+                ['route' => 'admin.blog.index', 'pattern' => 'admin.blog.*', 'icon' => 'fa-regular fa-newspaper', 'text' => 'Blog Posts'],
+                ['route' => 'admin.blog-categories.index', 'pattern' => 'admin.blog-categories.*', 'icon' => 'fa-regular fa-folder-open', 'text' => 'Blog Categories'],
             ],
         ],
         [
             'label' => 'Site Content',
             'items' => [
-                ['route' => 'admin.hero-slides.index', 'pattern' => 'admin.hero-slides.*', 'icon' => 'fa-sliders', 'text' => 'Hero Slider'],
-                ['route' => 'admin.content.home', 'pattern' => 'admin.content.home*', 'icon' => 'fa-house', 'text' => 'Home Page'],
-                ['route' => 'admin.content.about', 'pattern' => 'admin.content.about*', 'icon' => 'fa-circle-info', 'text' => 'About Page'],
-                ['route' => 'admin.content.images', 'pattern' => 'admin.content.images*', 'icon' => 'fa-images', 'text' => 'Images'],
-                ['route' => 'admin.content.colors', 'pattern' => 'admin.content.colors*', 'icon' => 'fa-palette', 'text' => 'Colors'],
-                ['route' => 'admin.media.index', 'pattern' => 'admin.media.*', 'icon' => 'fa-photo-film', 'text' => 'Media Library'],
+                ['route' => 'admin.hero-slides.index', 'pattern' => 'admin.hero-slides.*', 'icon' => 'fa-solid fa-sliders', 'text' => 'Hero Slider'],
+                ['route' => 'admin.content.home', 'pattern' => 'admin.content.home*', 'icon' => 'fa-solid fa-house', 'text' => 'Home Page'],
+                ['route' => 'admin.content.about', 'pattern' => 'admin.content.about*', 'icon' => 'fa-solid fa-circle-info', 'text' => 'About Page'],
+                ['route' => 'admin.content.images', 'pattern' => 'admin.content.images*', 'icon' => 'fa-regular fa-images', 'text' => 'Images'],
+                ['route' => 'admin.content.colors', 'pattern' => 'admin.content.colors*', 'icon' => 'fa-solid fa-palette', 'text' => 'Colors'],
+                ['route' => 'admin.media.index', 'pattern' => 'admin.media.*', 'icon' => 'fa-solid fa-photo-film', 'text' => 'Media Library'],
             ],
         ],
         [
             'label' => 'Administration',
             'items' => [
-                ['route' => 'admin.newsletter.index', 'pattern' => 'admin.newsletter.*', 'icon' => 'fa-paper-plane', 'text' => 'Newsletter'],
-                ['route' => 'admin.messages.index', 'pattern' => 'admin.messages.*', 'icon' => 'fa-envelope', 'text' => 'Messages', 'badge' => $unreadMessages],
-                ['route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'icon' => 'fa-users', 'text' => 'Users'],
-                ['route' => 'admin.settings.index', 'pattern' => 'admin.settings.*', 'icon' => 'fa-gear', 'text' => 'Settings'],
+                ['route' => 'admin.newsletter.index', 'pattern' => 'admin.newsletter.*', 'icon' => 'fa-regular fa-paper-plane', 'text' => 'Newsletter'],
+                ['route' => 'admin.messages.index', 'pattern' => 'admin.messages.*', 'icon' => 'fa-regular fa-comment-dots', 'text' => 'Messages', 'badge' => $unreadMessages],
+                ['route' => 'admin.users.index', 'pattern' => 'admin.users.*', 'icon' => 'fa-solid fa-users', 'text' => 'Users'],
+                ['route' => 'admin.settings.index', 'pattern' => 'admin.settings.*', 'icon' => 'fa-solid fa-gear', 'text' => 'Settings'],
             ],
         ],
     ];
@@ -253,62 +319,62 @@
 
 <div class="flex min-h-screen">
     {{-- Sidebar --}}
-    <aside id="admin-sidebar" class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full overflow-y-auto bg-[var(--zanzibar-accent)] transition-transform duration-200 lg:translate-x-0">
-        <div class="border-b border-white/10 px-5 py-5">
-            <a href="{{ route('admin.dashboard') }}" class="font-admin-heading flex items-center gap-2 text-lg font-bold text-white">
-                <i class="fa-solid fa-water text-[var(--zanzibar-secondary)]"></i>
-                Harry <span class="text-[var(--zanzibar-secondary)]">Zanzibar</span>
-            </a>
-            <p class="mt-1 text-[11px] uppercase tracking-wider text-white/40">Content Management System</p>
-        </div>
+    <aside id="admin-sidebar" class="zw-side fixed inset-y-0 left-0 z-40 w-64 -translate-x-full overflow-y-auto transition-transform duration-200 lg:translate-x-0">
+        <a href="{{ route('admin.dashboard') }}" class="zw-brand">
+            <span class="zw-brand-mark"><i class="fa-solid fa-location-dot"></i></span>
+            <span>
+                <span class="zw-brand-name block">Harry Zanzibar</span>
+                <span class="zw-brand-sub block">Admin Panel</span>
+            </span>
+        </a>
 
-        <nav class="px-2 py-4">
+        <nav class="px-4 pb-6">
             @foreach ($navSections as $section)
                 @if ($section['label'])
-                    <div class="mt-4 px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-white/30">{{ $section['label'] }}</div>
+                    <div class="zw-nav-label">{{ $section['label'] }}</div>
                 @endif
                 @foreach ($section['items'] as $item)
-                    <a href="{{ route($item['route']) }}"
-                       class="mb-0.5 flex items-center gap-3 border-l-4 px-3 py-2.5 text-sm font-medium transition
-                              {{ request()->routeIs($item['pattern']) ? 'border-[var(--zanzibar-secondary)] text-[var(--zanzibar-secondary)]' : 'border-transparent text-white/70 hover:bg-white/10 hover:text-white' }}">
-                        <i class="fa-solid {{ $item['icon'] }} w-4 text-center"></i>
+                    <a href="{{ route($item['route']) }}" class="zw-nav-link {{ request()->routeIs($item['pattern']) ? 'is-active' : '' }}">
+                        <i class="{{ $item['icon'] }}"></i>
                         <span class="flex-1">{{ $item['text'] }}</span>
                         @if (!empty($item['badge']))
-                            <span class="rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold text-white">{{ $item['badge'] }}</span>
+                            <span class="zw-nav-badge">{{ $item['badge'] > 99 ? '99+' : $item['badge'] }}</span>
                         @endif
                     </a>
                 @endforeach
             @endforeach
 
-            <div class="mt-4 border-t border-white/10 px-3 pt-4">
-                <a href="{{ route('home') }}" target="_blank" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white">
-                    <i class="fa-solid fa-arrow-up-right-from-square w-4 text-center"></i> View Website
-                </a>
-            </div>
+            <div class="zw-nav-label">Website</div>
+            <a href="{{ route('home') }}" target="_blank" rel="noopener" class="zw-nav-link">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                <span class="flex-1">View Website</span>
+            </a>
         </nav>
     </aside>
 
+    {{-- Mobile backdrop --}}
+    <div id="admin-sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-slate-900/30 lg:hidden"></div>
+
     {{-- Main --}}
     <div class="flex min-h-screen flex-1 flex-col lg:pl-64">
-        <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 shadow-sm sm:px-6">
-            <div class="flex items-center gap-3">
-                <button id="sidebar-toggle" class="text-slate-500 hover:text-slate-800 lg:hidden">
-                    <i class="fa-solid fa-bars text-lg"></i>
+        <header class="zw-top sticky top-0 z-30 flex items-center justify-between gap-4 px-4 py-4 sm:px-8 lg:py-6">
+            <div class="flex min-w-0 items-center gap-3">
+                <button id="sidebar-toggle" class="zw-icon-btn lg:hidden" aria-label="Open menu">
+                    <i class="fa-solid fa-bars"></i>
                 </button>
-                <h1 class="font-admin-heading text-lg font-semibold text-slate-800">@yield('page-title', 'Dashboard')</h1>
+                <h1 class="zw-page-title font-admin-heading truncate">@yield('page-title', 'Dashboard')</h1>
             </div>
 
             <div class="flex items-center gap-2 sm:gap-3">
-                <a href="{{ route('home') }}" target="_blank" rel="noopener"
-                   class="hidden items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-600 transition hover:border-[var(--zanzibar-primary)] hover:text-[var(--zanzibar-primary)] sm:flex">
-                    <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
-                    <span class="hidden sm:inline">View Website</span>
-                </a>
+                <form action="{{ route('admin.bookings.index') }}" method="GET" class="zw-search hidden md:flex" role="search">
+                    <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                    <input type="search" name="search" value="{{ request()->routeIs('admin.bookings.index') ? request('search') : '' }}" placeholder="Search bookings…" aria-label="Search bookings">
+                </form>
 
                 {{-- Theme toggle --}}
                 <button type="button" id="zw-theme-toggle" class="zw-icon-btn" aria-label="Switch theme" title="Toggle light / dark">
-                    <i class="fa-solid fa-moon zw-theme-moon"></i>
-                    <i class="fa-solid fa-sun zw-theme-sun"></i>
+                    <i class="fa-regular fa-moon zw-theme-moon"></i>
+                    <i class="fa-regular fa-sun zw-theme-sun"></i>
                 </button>
 
                 {{-- Notification bell --}}
@@ -325,7 +391,7 @@
                     <button type="button" id="zw-notif-trigger"
                             class="zw-icon-btn {{ $notifTotal > 0 ? 'zw-bell-has-new' : '' }}"
                             aria-label="Notifications ({{ $notifTotal }})" aria-expanded="false" aria-haspopup="true">
-                        <i class="fa-solid fa-bell"></i>
+                        <i class="fa-regular fa-bell"></i>
                         <span class="zw-bell-badge {{ $notifTotal === 0 ? 'is-empty' : '' }}">{{ $notifTotal > 99 ? '99+' : $notifTotal }}</span>
                     </button>
 
@@ -354,18 +420,20 @@
                     </div>
                 </div>
 
-                <div class="relative flex items-center gap-3" id="user-menu-trigger">
-                    <div class="hidden text-right sm:block">
-                        <div class="text-sm font-semibold text-slate-800">{{ auth()->user()->name }}</div>
-                        <div class="text-xs text-slate-400">{{ auth()->user()->roles->first()?->name ?? 'Admin' }}</div>
+                <div class="zw-user relative" id="user-menu-trigger">
+                    <div class="zw-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+                    <div class="hidden leading-tight sm:block">
+                        <div class="text-sm font-bold text-slate-800">{{ auth()->user()->name }}</div>
+                        <div class="text-xs text-slate-400">{{ \Illuminate\Support\Str::headline(auth()->user()->roles->first()?->name ?? 'Admin') }}</div>
                     </div>
-                    <div class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[var(--zanzibar-primary)] font-bold text-white">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                    </div>
-                    <div id="user-dropdown" class="absolute right-0 top-full z-50 mt-2 hidden w-44 rounded-lg border border-slate-200 bg-white p-1.5 shadow-lg">
+                    <i class="fa-solid fa-chevron-down hidden text-[10px] text-slate-400 sm:inline"></i>
+                    <div id="user-dropdown" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
+                        <a href="{{ route('home') }}" target="_blank" rel="noopener" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-600 hover:bg-slate-50">
+                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i> View Website
+                        </a>
                         <form action="{{ route('admin.logout') }}" method="POST">
                             @csrf
-                            <button type="submit" class="flex w-full items-center gap-2 rounded-md px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">
+                            <button type="submit" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">
                                 <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
                             </button>
                         </form>
@@ -374,7 +442,7 @@
             </div>
         </header>
 
-        <main class="flex-1 p-4 sm:p-6">
+        <main class="flex-1 px-4 pb-8 sm:px-8">
             @yield('content')
         </main>
     </div>
@@ -424,9 +492,16 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 @endif
 
-document.getElementById('sidebar-toggle')?.addEventListener('click', () => {
-    document.getElementById('admin-sidebar').classList.toggle('-translate-x-full');
-});
+(function () {
+    const side = document.getElementById('admin-sidebar');
+    const backdrop = document.getElementById('admin-sidebar-backdrop');
+    const toggle = (open) => {
+        side.classList.toggle('-translate-x-full', !open);
+        backdrop?.classList.toggle('hidden', !open);
+    };
+    document.getElementById('sidebar-toggle')?.addEventListener('click', () => toggle(side.classList.contains('-translate-x-full')));
+    backdrop?.addEventListener('click', () => toggle(false));
+})();
 
 /* ── Theme toggle (persisted in localStorage) ───────────────────────── */
 (function () {

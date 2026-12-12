@@ -6,352 +6,476 @@
 @push('head')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <style>
-    /* Hand-written asymmetric grids — Tailwind arbitrary-value column
-       templates aren't in the compiled stylesheet and would collapse these
-       to a single column. */
-    .zw-adm-2-1, .zw-adm-1-2 { display: grid; grid-template-columns: 1fr; gap: 1.25rem; margin-bottom: 1.25rem; }
-    @media (min-width: 1024px) {
-        .zw-adm-2-1 { grid-template-columns: 2fr 1fr; }
-        .zw-adm-1-2 { grid-template-columns: 1fr 2fr; }
-    }
+    /* Dashboard grid — hand-written so it doesn't depend on which Tailwind
+       utilities happen to be in the compiled stylesheet. */
+    .db-shell { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .db-main  { display: grid; gap: 1.5rem; min-width: 0; }
+    .db-side  { display: grid; gap: 1.5rem; align-content: start; min-width: 0; }
+    .db-stats { display: grid; grid-template-columns: 1fr; gap: 1.25rem; }
+    .db-row   { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .db-tours { display: grid; grid-template-columns: 1fr; gap: 1rem; }
+    @media (min-width: 640px)  { .db-stats { grid-template-columns: repeat(3, 1fr); } .db-tours { grid-template-columns: repeat(3, 1fr); } }
+    @media (min-width: 1024px) { .db-row { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); } .db-row.db-row-b { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }
+    .db-row > *, .db-main > *, .db-side > * { min-width: 0; }
+    @media (min-width: 1280px) { .db-shell { grid-template-columns: minmax(0, 1fr) 21rem; } }
+
+    .db-card { background: #fff; border: 1px solid var(--zw-line); border-radius: 1.1rem; padding: 1.35rem 1.5rem; }
+    .db-card-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1.1rem; }
+    .db-card-title { font-size: 1rem; font-weight: 700; color: var(--zw-ink); }
+    .db-link { font-size: .78rem; font-weight: 600; color: var(--zw-blue); text-decoration: none; }
+    .db-link:hover { text-decoration: underline; }
+
+    /* Stat cards */
+    .db-stat { display: flex; align-items: center; gap: 1rem; padding: 1.15rem 1.25rem; border-radius: 1.1rem; background: var(--zw-blue-soft); border: 1px solid transparent; }
+    .db-stat-icon { display: flex; align-items: center; justify-content: center; flex: none; width: 3.1rem; height: 3.1rem;
+                    border-radius: .85rem; background: #fff; color: var(--zw-blue); font-size: 1.25rem; }
+    .db-stat-label { font-size: .8rem; color: #64748b; margin-bottom: .2rem; }
+    .db-stat-value { font-size: 1.65rem; font-weight: 800; color: var(--zw-ink); line-height: 1.05; letter-spacing: -.02em; }
+    .db-chip { margin-left: auto; align-self: flex-end; padding: .2rem .5rem; border-radius: .45rem; font-size: .72rem; font-weight: 700; background: #fff; color: #334155; white-space: nowrap; }
+    .db-chip.is-down { background: #fde2e2; color: #dc2626; }
+    .db-chip.is-up   { color: #16a34a; }
+
+    /* Segmented / pill toggles */
+    .db-pill { display: inline-flex; padding: .2rem; border-radius: .6rem; background: var(--zw-blue-soft); }
+    .db-pill button { border: 0; background: transparent; padding: .35rem .75rem; border-radius: .45rem; font-size: .75rem; font-weight: 600; color: #64748b; cursor: pointer; }
+    .db-pill button.is-on { background: var(--zw-blue); color: #fff; }
+
+    /* Donut legend */
+    .db-legend-row { display: flex; gap: .65rem; padding: .4rem 0; }
+    .db-legend-dot { flex: none; width: .7rem; height: .7rem; margin-top: .3rem; border-radius: .2rem; }
+    .db-legend-title { font-size: .85rem; font-weight: 600; color: var(--zw-ink); line-height: 1.25; }
+    .db-legend-sub { font-size: .72rem; color: var(--zw-muted); }
+
+    /* Booking status bar */
+    .db-bar { display: flex; height: .8rem; border-radius: 9999px; overflow: hidden; background: var(--zw-blue-soft); }
+    .db-bar span { display: block; height: 100%; }
+    .db-key { display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem; color: #64748b; }
+    .db-key i { width: .65rem; height: .65rem; border-radius: .2rem; display: inline-block; }
+    .db-key b { color: var(--zw-ink); }
+
+    /* Messages */
+    .db-msg { display: flex; gap: .75rem; padding: .7rem 0; text-decoration: none; border-bottom: 1px solid var(--zw-line); }
+    .db-msg:last-child { border-bottom: 0; }
+    .db-msg-ava { display: flex; align-items: center; justify-content: center; flex: none; width: 2.4rem; height: 2.4rem;
+                  border-radius: 9999px; background: var(--zw-blue-soft); color: var(--zw-blue); font-weight: 700; font-size: .85rem; }
+    .db-msg-name { font-size: .85rem; font-weight: 700; color: var(--zw-ink); }
+    .db-msg-time { font-size: .7rem; color: var(--zw-blue); white-space: nowrap; }
+    .db-msg-text { font-size: .76rem; color: var(--zw-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .db-new { flex: none; width: .5rem; height: .5rem; border-radius: 9999px; background: var(--zw-blue); margin-top: .35rem; }
+
+    /* Tour cards */
+    .db-tour { border: 1px solid var(--zw-line); border-radius: 1rem; overflow: hidden; background: #fff; text-decoration: none; transition: transform .15s ease, box-shadow .15s ease; }
+    .db-tour:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgba(15,23,42,.35); }
+    .db-tour img { width: 100%; height: 8.5rem; object-fit: cover; display: block; }
+    .db-tag { display: inline-block; padding: .15rem .5rem; border-radius: .4rem; background: var(--zw-blue-soft); color: var(--zw-blue-dark); font-size: .68rem; font-weight: 600; }
+
+    /* Calendar */
+    .db-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: .35rem; text-align: center; }
+    .db-cal-dow { font-size: .7rem; color: var(--zw-muted); padding-bottom: .35rem; }
+    .db-cal-day { position: relative; margin: 0 auto; width: 2.15rem; height: 2.15rem; line-height: 2.15rem; border-radius: .6rem; font-size: .85rem; color: #334155; }
+    .db-cal-day.is-out { color: #c3ccd8; }
+    .db-cal-day.has-trip { background: var(--zw-blue-soft); color: var(--zw-blue-dark); font-weight: 700; cursor: default; }
+    .db-cal-day.is-today { background: var(--zw-blue); color: #fff; font-weight: 700; }
+    .db-cal-day.has-trip::after { content: ''; position: absolute; left: 50%; bottom: .2rem; width: .25rem; height: .25rem; margin-left: -.125rem; border-radius: 9999px; background: currentColor; }
+    .db-nav-btn { display: inline-flex; align-items: center; justify-content: center; width: 2rem; height: 2rem; border-radius: .55rem; border: 1px solid var(--zw-line); background: #fff; color: #475569; font-size: .75rem; cursor: pointer; }
+    .db-nav-btn:hover { border-color: var(--zw-blue); color: var(--zw-blue); }
+
+    /* Upcoming trips */
+    .db-trip { display: flex; gap: .85rem; padding: .7rem; border-radius: .95rem; text-decoration: none; transition: background-color .15s ease; }
+    .db-trip:hover { background: var(--zw-blue-soft); }
+    .db-trip img { flex: none; width: 4.6rem; height: 4.6rem; border-radius: .8rem; object-fit: cover; }
+    .db-trip-title { font-size: .92rem; font-weight: 700; color: var(--zw-ink); line-height: 1.25; margin: .25rem 0; }
+    .db-trip-meta { display: flex; flex-wrap: wrap; gap: .3rem .75rem; font-size: .72rem; color: var(--zw-muted); }
+
+    .db-add { display: inline-flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem; border-radius: .6rem; background: var(--zw-blue); color: #fff; text-decoration: none; }
+    .db-add:hover { background: var(--zw-blue-dark); }
+    .db-empty { padding: 1.5rem 0; text-align: center; font-size: .82rem; color: var(--zw-muted); }
+
+    /* Dark theme */
+    [data-theme="dark"] .db-card, [data-theme="dark"] .db-tour, [data-theme="dark"] .db-nav-btn { background: #131c2e; }
+    [data-theme="dark"] .db-stat-icon, [data-theme="dark"] .db-chip { background: #0f1828; color: #cbd5e1; }
+    [data-theme="dark"] .db-stat-icon { color: #7cc4ff; }
+    [data-theme="dark"] .db-chip.is-down { background: #3b1620; color: #fca5a5; }
+    [data-theme="dark"] .db-chip.is-up { color: #4ade80; }
+    [data-theme="dark"] .db-cal-day { color: #cbd5e1; }
+    [data-theme="dark"] .db-cal-day.is-out { color: #3b4a60; }
+    [data-theme="dark"] .db-cal-day.has-trip { color: #9fd2ff; }
+    [data-theme="dark"] .db-cal-day.is-today { color: #fff; }
+    [data-theme="dark"] .db-tag { color: #9fd2ff; }
 </style>
 @endpush
 
 @section('content')
+@php
+    $money = fn ($v) => '€'.number_format((float) $v, 0, ',', '.');
+    $chip = function ($change) {
+        if ($change === null) return '';
+        $cls = $change < 0 ? 'is-down' : 'is-up';
+        return '<span class="db-chip '.$cls.'">'.($change > 0 ? '+' : '').number_format($change, 1).'%</span>';
+    };
+    $statusColors = ['confirmed' => '#3b9df3', 'completed' => '#1f7fd6', 'pending' => '#9fd2ff', 'cancelled' => '#e2ecf7'];
+    $statusTotal = max(array_sum(array_map(fn ($s) => (int) ($statusCounts[$s] ?? 0), array_keys($statusColors))), 1);
+    $placeholder = asset('images/placeholder-tour.jpg');
+@endphp
 
-{{-- ── WELCOME BANNER ─────────────────────────────────────────────────── --}}
-<div style="background:linear-gradient(135deg, var(--zanzibar-primary), color-mix(in srgb, var(--zanzibar-primary) 70%, white)); border-radius:14px; padding:24px 32px; margin-bottom:24px; color:white; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
-    <div>
-        <h2 class="font-admin-heading" style="font-size:20px; font-weight:700;">Welcome back, {{ auth()->user()->name }}! 👋</h2>
-        <p style="font-size:13px; opacity:.75; margin-top:3px;">{{ now()->locale('en')->translatedFormat('l, j F Y') }} &mdash; here's your {{ \App\Models\Setting::get('site_name', 'Harry Zanzibar') }} overview.</p>
-    </div>
-    <div style="display:flex; gap:10px; flex-wrap:wrap;">
-        <a href="{{ route('admin.analytics') }}" class="inline-flex items-center gap-2 rounded-lg border px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/10" style="border-color:rgba(255,255,255,.4);">
-            <i class="fa-solid fa-chart-line"></i> Full Analytics
-        </a>
-        <a href="{{ route('admin.tours.create') }}" class="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold" style="background-color:var(--zanzibar-secondary); color:var(--zanzibar-accent);">
-            <i class="fa-solid fa-plus"></i> Add Tour
-        </a>
-    </div>
-</div>
+<div class="db-shell">
+    {{-- ═══════════════ MAIN COLUMN ═══════════════ --}}
+    <div class="db-main">
 
-{{-- ── VISITOR STATS (Today / Week / Month / Year) ───────────────────── --}}
-<div style="margin-bottom:8px; font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; color:#94a3b8;">
-    <i class="fa-solid fa-eye" style="margin-right:6px; color:var(--zanzibar-secondary);"></i> Visitor Statistics
-</div>
-<div class="grid grid-cols-2 gap-4 lg:grid-cols-4" style="margin-bottom:24px;">
-    @php
-        $periodCards = [
-            ['label' => 'TODAY', 'value' => $visitorStats['today'], 'unique' => $visitorStats['today_unique'], 'color' => '#D4A017'],
-            ['label' => 'WEEK', 'value' => $visitorStats['week'], 'unique' => $visitorStats['week_unique'], 'color' => '#3b82f6'],
-            ['label' => 'MONTH', 'value' => $visitorStats['month'], 'unique' => $visitorStats['month_unique'], 'color' => '#10b981'],
-            ['label' => 'YEAR', 'value' => $visitorStats['year'], 'unique' => $visitorStats['year_unique'], 'color' => '#8b5cf6'],
-        ];
-    @endphp
-    @foreach ($periodCards as $card)
-        <div class="zw-surface zw-stat-card" style="border-top:3px solid {{ $card['color'] }};">
-            <div class="zw-stat-pill" style="background:{{ $card['color'] }}1a; color:{{ $card['color'] }};">{{ $card['label'] }}</div>
-            <div class="zw-stat-value font-admin-heading">{{ number_format($card['value']) }}</div>
-            <div class="zw-stat-label">Total Visits</div>
-            <div class="zw-stat-foot">
-                <i class="fa-solid fa-user" style="color:{{ $card['color'] }}; font-size:11px;"></i>
-                <span class="zw-stat-sub">{{ number_format($card['unique']) }} unique visitors</span>
+        {{-- Stat cards --}}
+        <div class="db-stats">
+            <div class="db-stat">
+                <div class="db-stat-icon"><i class="fa-regular fa-calendar-check"></i></div>
+                <div class="min-w-0">
+                    <div class="db-stat-label">Total Bookings</div>
+                    <div class="db-stat-value">{{ number_format($cards['bookings']['value'], 0, ',', '.') }}</div>
+                </div>
+                {!! $chip($cards['bookings']['change']) !!}
+            </div>
+            <div class="db-stat">
+                <div class="db-stat-icon"><i class="fa-regular fa-user"></i></div>
+                <div class="min-w-0">
+                    <div class="db-stat-label">Visitors (30 days)</div>
+                    <div class="db-stat-value">{{ number_format($cards['visitors']['value'], 0, ',', '.') }}</div>
+                </div>
+                {!! $chip($cards['visitors']['change']) !!}
+            </div>
+            <div class="db-stat">
+                <div class="db-stat-icon"><i class="fa-solid fa-euro-sign"></i></div>
+                <div class="min-w-0">
+                    <div class="db-stat-label">Total Earnings</div>
+                    <div class="db-stat-value">{{ $money($cards['revenue']['value']) }}</div>
+                </div>
+                {!! $chip($cards['revenue']['change']) !!}
             </div>
         </div>
-    @endforeach
-</div>
 
-{{-- ── VISITOR TREND + BUSINESS KPIS ──────────────────────────────────── --}}
-<div class="zw-adm-2-1">
-    <div class="rounded-xl bg-white shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-chart-area" style="color:var(--zanzibar-secondary);"></i> Visitors &mdash; Last 14 Days</h3>
-            <a href="{{ route('admin.analytics') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">Full Report</a>
-        </div>
-        <div class="p-6">
-            <canvas id="visitTrendChart" height="100"></canvas>
-        </div>
-    </div>
-
-    <div class="rounded-xl bg-white shadow-sm">
-        <div class="border-b border-slate-100 px-6 py-4">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-briefcase" style="color:var(--zanzibar-secondary);"></i> Business KPIs</h3>
-        </div>
-        <div>
-            @php
-                $kpis = [
-                    ['label' => 'Total Tours', 'value' => $stats['total_tours'], 'sub' => $stats['active_tours'].' active', 'icon' => 'fa-route', 'color' => '#D4A017'],
-                    ['label' => 'Total Bookings', 'value' => $stats['total_bookings'], 'sub' => $stats['pending_bookings'].' pending', 'icon' => 'fa-calendar-check', 'color' => 'var(--zanzibar-primary)'],
-                    ['label' => 'Revenue (paid)', 'value' => '€ '.number_format($stats['total_revenue'], 0), 'sub' => 'from confirmed bookings', 'icon' => 'fa-euro-sign', 'color' => '#3b82f6'],
-                    ['label' => 'Open Enquiries', 'value' => $stats['pending_enquiries'], 'sub' => $stats['unread_messages'].' unread messages', 'icon' => 'fa-envelope-open-text', 'color' => '#ef4444'],
-                ];
-            @endphp
-            @foreach ($kpis as $kpi)
-                <div class="flex items-center gap-3.5 border-b border-slate-100 px-6 py-3.5 last:border-b-0">
-                    <div class="flex size-9 shrink-0 items-center justify-center rounded-[10px]" style="background-color:color-mix(in srgb, {{ $kpi['color'] }} 15%, white);">
-                        <i class="fa-solid {{ $kpi['icon'] }}" style="color:{{ $kpi['color'] }}; font-size:14px;"></i>
+        {{-- Revenue + Top tours --}}
+        <div class="db-row">
+            <div class="db-card">
+                <div class="db-card-head">
+                    <h3 class="db-card-title">Revenue Overview</h3>
+                    <div class="db-pill" id="revRange">
+                        <button type="button" class="is-on" data-range="weekly">Weekly</button>
+                        <button type="button" data-range="monthly">Monthly</button>
                     </div>
-                    <div class="flex-1">
-                        <div class="text-xs text-slate-400">{{ $kpi['label'] }}</div>
-                        <div style="font-size:11px; color:#cbd5e1;">{{ $kpi['sub'] }}</div>
+                </div>
+                <div style="position:relative; height:240px;"><canvas id="revenueChart"></canvas></div>
+            </div>
+
+            <div class="db-card">
+                <div class="db-card-head">
+                    <h3 class="db-card-title">Top Tours</h3>
+                    <div class="db-pill" id="topRange">
+                        <button type="button" class="is-on" data-range="month">30 days</button>
+                        <button type="button" data-range="all">All time</button>
                     </div>
-                    <div class="text-lg font-bold text-slate-800">{{ $kpi['value'] }}</div>
                 </div>
-            @endforeach
-        </div>
-    </div>
-</div>
-
-{{-- ── TOP PAGES + REVENUE CHART ──────────────────────────────────────── --}}
-<div class="zw-adm-1-2">
-    <div class="rounded-xl bg-white shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-fire" style="color:var(--zanzibar-secondary);"></i> Top Pages (30 days)</h3>
-            <a href="{{ route('admin.analytics') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">All</a>
-        </div>
-        @php $maxVisits = $topPagesQuick->max('visits') ?: 1; @endphp
-        @forelse ($topPagesQuick as $page)
-            <div class="border-b border-slate-50 px-6 py-3 last:border-b-0">
-                <div class="mb-1.5 flex items-center justify-between gap-2">
-                    <div class="max-w-[180px] truncate text-xs font-semibold text-slate-800">{{ $page->path ?: $page->url }}</div>
-                    <div class="text-xs font-bold" style="color:var(--zanzibar-primary);">{{ number_format($page->visits) }}</div>
-                </div>
-                <div class="h-[5px] overflow-hidden rounded bg-slate-100">
-                    <div class="h-full rounded transition-all" style="width:{{ round(($page->visits / $maxVisits) * 100) }}%; background:linear-gradient(to right, var(--zanzibar-primary), var(--zanzibar-secondary));"></div>
-                </div>
-                <div class="mt-1 text-[10px] text-slate-400">{{ number_format($page->unique_visits) }} eindeutig</div>
-            </div>
-        @empty
-            <div class="px-6 py-8 text-center text-sm text-slate-400">No visits yet.</div>
-        @endforelse
-    </div>
-
-    <div class="rounded-xl bg-white shadow-sm">
-        <div class="border-b border-slate-100 px-6 py-4">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-chart-bar" style="color:var(--zanzibar-secondary);"></i> Revenue (last 6 months)</h3>
-        </div>
-        <div class="p-6">
-            <canvas id="revenueChart" height="100"></canvas>
-        </div>
-    </div>
-</div>
-
-{{-- ── RECENT BOOKINGS + ENQUIRIES ─────────────────────────────────────── --}}
-<div class="grid grid-cols-1 gap-5 lg:grid-cols-2" style="margin-bottom:20px;">
-    <div class="rounded-xl bg-white shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-calendar-check" style="color:var(--zanzibar-secondary);"></i> Recent Bookings</h3>
-            <a href="{{ route('admin.bookings.index') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">View all</a>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead>
-                    <tr class="border-b border-slate-100 text-left text-[11px] uppercase tracking-wide text-slate-400">
-                        <th class="px-6 py-2.5">Reference</th><th>Customer</th><th>Tour</th><th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($recentBookings as $booking)
-                        <tr class="border-b border-slate-50 last:border-b-0">
-                            <td class="px-6 py-2.5"><a href="{{ route('admin.bookings.show', $booking) }}" class="font-semibold hover:underline" style="color:var(--zanzibar-primary);">{{ $booking->reference }}</a></td>
-                            <td>{{ $booking->customer_name }}</td>
-                            <td class="max-w-[140px] truncate">{{ $booking->tour?->title ?? '—' }}</td>
-                            <td>@include('admin.partials.status-badge', ['status' => $booking->status])</td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="4" class="py-8 text-center text-slate-400">No bookings yet.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <div class="rounded-xl bg-white shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-envelope-open-text" style="color:var(--zanzibar-secondary);"></i> Recent Enquiries</h3>
-            <a href="{{ route('admin.enquiries.index') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">View all</a>
-        </div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead>
-                    <tr class="border-b border-slate-100 text-left text-[11px] uppercase tracking-wide text-slate-400">
-                        <th class="px-6 py-2.5">Reference</th><th>Customer</th><th>Tour</th><th>Status</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($recentEnquiries as $enquiry)
-                        <tr class="border-b border-slate-50 last:border-b-0">
-                            <td class="px-6 py-2.5"><a href="{{ route('admin.enquiries.show', $enquiry) }}" class="font-semibold hover:underline" style="color:var(--zanzibar-primary);">{{ $enquiry->reference }}</a></td>
-                            <td>{{ $enquiry->customer_name }}</td>
-                            <td class="max-w-[140px] truncate">{{ $enquiry->tour?->title ?? '—' }}</td>
-                            <td>@include('admin.partials.status-badge', ['status' => $enquiry->status])</td>
-                        </tr>
-                    @empty
-                        <tr><td colspan="4" class="py-8 text-center text-slate-400">No enquiries yet.</td></tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
-
-{{-- ── PENDING REVIEWS + TOP TOURS ─────────────────────────────────────── --}}
-<div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
-    <div class="rounded-xl bg-white shadow-sm">
-        <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-star" style="color:var(--zanzibar-secondary);"></i> Pending Reviews</h3>
-            <a href="{{ route('admin.reviews.index') }}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50">View all</a>
-        </div>
-        @forelse ($recentReviews as $review)
-            <div class="border-b border-slate-100 px-6 py-3.5 last:border-b-0">
-                <div class="mb-1 flex items-start justify-between gap-2">
-                    <div class="text-sm font-semibold text-slate-800">{{ $review->author_name }}</div>
-                    <div style="color:var(--zanzibar-secondary); font-size:11px;">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</div>
-                </div>
-                <div class="mb-2.5 truncate text-xs text-slate-500">{{ $review->comment }}</div>
-                <div class="flex gap-2">
-                    <form action="{{ route('admin.reviews.approve', $review) }}" method="POST" class="inline">
-                        @csrf
-                        <button type="submit" class="rounded-md px-3 py-1 text-xs font-semibold text-white" style="background-color:var(--zanzibar-primary);">Approve</button>
-                    </form>
-                    <form action="{{ route('admin.reviews.destroy', $review) }}" method="POST" class="inline">
-                        @csrf @method('DELETE')
-                        <button type="submit" onclick="return confirm('Delete this?')" class="rounded-md bg-red-500 px-3 py-1 text-xs font-semibold text-white hover:bg-red-600">Delete</button>
-                    </form>
+                <div class="flex flex-wrap items-center gap-5">
+                    <div style="position:relative; width:150px; height:150px; flex:none; margin:0 auto;">
+                        <canvas id="topToursChart"></canvas>
+                        <div id="topToursEmpty" class="db-empty" style="position:absolute; inset:0; display:none; align-items:center; justify-content:center;">No bookings</div>
+                    </div>
+                    <div id="topToursLegend" class="min-w-0 flex-1"></div>
                 </div>
             </div>
-        @empty
-            <div class="px-6 py-10 text-center text-sm text-slate-400">
-                <i class="fa-solid fa-circle-check mb-2 block text-2xl text-emerald-500"></i>
-                All reviews approved!
-            </div>
-        @endforelse
-    </div>
-
-    <div class="rounded-xl bg-white shadow-sm">
-        <div class="border-b border-slate-100 px-6 py-4">
-            <h3 class="flex items-center gap-2 text-sm font-semibold text-slate-700"><i class="fa-solid fa-trophy" style="color:var(--zanzibar-secondary);"></i> Top Tours by Bookings</h3>
         </div>
-        <table class="w-full text-sm">
-            <tbody>
-                @forelse ($topTours as $tour)
-                    <tr class="border-b border-slate-50 last:border-b-0">
-                        <td class="px-6 py-2.5">{{ $tour->title }}</td>
-                        <td class="px-6 py-2.5 text-right font-semibold">{{ $tour->bookings_count }}</td>
-                    </tr>
+
+        {{-- Booking status + Messages --}}
+        <div class="db-row db-row-b">
+            <div class="db-card" style="display:flex; flex-direction:column; justify-content:center;">
+                <div class="flex flex-wrap items-center gap-5">
+                    <div class="flex items-center gap-3.5">
+                        <div class="db-stat-icon" style="background:var(--zw-blue-soft);"><i class="fa-solid fa-plane-departure"></i></div>
+                        <div>
+                            <div class="db-stat-label">Bookings by status</div>
+                            <div class="db-stat-value">{{ number_format(array_sum($statusCounts->all()), 0, ',', '.') }}</div>
+                        </div>
+                    </div>
+                    <div class="min-w-[220px] flex-1">
+                        <div class="db-bar mb-3">
+                            @foreach ($statusColors as $status => $color)
+                                @php $n = (int) ($statusCounts[$status] ?? 0); @endphp
+                                @if ($n > 0)<span style="width:{{ $n / $statusTotal * 100 }}%; background:{{ $color }};" title="{{ ucfirst($status) }}: {{ $n }}"></span>@endif
+                            @endforeach
+                        </div>
+                        <div class="flex flex-wrap gap-x-5 gap-y-1.5">
+                            @foreach ($statusColors as $status => $color)
+                                <a href="{{ route('admin.bookings.index', ['status' => $status]) }}" class="db-key" style="text-decoration:none;">
+                                    <i style="background:{{ $color }}; {{ $status === 'cancelled' ? 'border:1px solid #c9d7e6;' : '' }}"></i>{{ ucfirst($status) }} <b>{{ (int) ($statusCounts[$status] ?? 0) }}</b>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-5 grid grid-cols-3 gap-3 border-t pt-4" style="border-color:var(--zw-line);">
+                    <a href="{{ route('admin.enquiries.index') }}" class="text-center" style="text-decoration:none;">
+                        <div class="text-lg font-extrabold text-slate-800">{{ $stats['pending_enquiries'] }}</div>
+                        <div class="text-xs text-slate-400">Open enquiries</div>
+                    </a>
+                    <a href="{{ route('admin.reviews.index') }}" class="text-center" style="text-decoration:none;">
+                        <div class="text-lg font-extrabold text-slate-800">{{ $stats['pending_reviews'] }}</div>
+                        <div class="text-xs text-slate-400">Reviews to approve</div>
+                    </a>
+                    <a href="{{ route('admin.tours.index') }}" class="text-center" style="text-decoration:none;">
+                        <div class="text-lg font-extrabold text-slate-800">{{ $stats['active_tours'] }}<span class="text-sm font-semibold text-slate-400">/{{ $stats['total_tours'] }}</span></div>
+                        <div class="text-xs text-slate-400">Active tours</div>
+                    </a>
+                </div>
+            </div>
+
+            <div class="db-card">
+                <div class="db-card-head" style="margin-bottom:.4rem;">
+                    <h3 class="db-card-title">Messages</h3>
+                    <a href="{{ route('admin.messages.index') }}" class="db-link">View all</a>
+                </div>
+                @forelse ($recentMessages as $msg)
+                    <a href="{{ route('admin.messages.show', $msg) }}" class="db-msg">
+                        <div class="db-msg-ava">{{ strtoupper(mb_substr($msg->name, 0, 1)) }}</div>
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="db-msg-name truncate">{{ $msg->name }}</span>
+                                <span class="db-msg-time">{{ $msg->created_at->locale('en')->diffForHumans(null, true) }}</span>
+                            </div>
+                            <div class="db-msg-text">{{ $msg->message }}</div>
+                        </div>
+                        @unless ($msg->is_read)<span class="db-new" title="Unread"></span>@endunless
+                    </a>
                 @empty
-                    <tr><td class="py-8 text-center text-slate-400">No data.</td></tr>
+                    <div class="db-empty">No messages yet.</div>
                 @endforelse
-            </tbody>
-        </table>
-    </div>
-</div>
+            </div>
+        </div>
 
+        {{-- Top tour packages --}}
+        <div class="db-card">
+            <div class="db-card-head">
+                <h3 class="db-card-title">Most Booked Tours</h3>
+                <div class="flex items-center gap-3">
+                    <a href="{{ route('admin.tours.create') }}" class="db-link"><i class="fa-solid fa-plus text-[10px]"></i> Add tour</a>
+                    <a href="{{ route('admin.tours.index') }}" class="rounded-lg border px-3 py-1.5 text-xs font-semibold text-slate-600" style="border-color:var(--zw-line); text-decoration:none;">View All</a>
+                </div>
+            </div>
+            <div class="db-tours">
+                @forelse ($featuredTours as $tour)
+                    <a href="{{ route('admin.tours.edit', $tour) }}" class="db-tour">
+                        <img src="{{ $tour->featured_image_url }}" alt="{{ $tour->title }}" loading="lazy" onerror="this.src='{{ $placeholder }}'">
+                        <div class="p-3.5">
+                            @if ($tour->category)<span class="db-tag">{{ $tour->category->name }}</span>@endif
+                            <div class="mt-1.5 truncate text-sm font-bold text-slate-800">{{ $tour->title }}</div>
+                            <div class="mt-1 flex items-center justify-between text-xs text-slate-400">
+                                <span><i class="fa-regular fa-clock mr-1"></i>{{ $tour->duration_label ?: '—' }}</span>
+                                <span class="font-semibold" style="color:var(--zw-blue);">{{ $tour->bookings_count }} bookings</span>
+                            </div>
+                        </div>
+                    </a>
+                @empty
+                    <div class="db-empty">No active tours yet.</div>
+                @endforelse
+            </div>
+        </div>
+
+        {{-- Recent bookings --}}
+        <div class="db-card" style="padding:0;">
+            <div class="db-card-head" style="padding:1.35rem 1.5rem 0;">
+                <h3 class="db-card-title">Recent Bookings</h3>
+                <a href="{{ route('admin.bookings.index') }}" class="db-link">View all</a>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="text-left">
+                            <th class="px-6 py-3">Reference</th><th class="px-3 py-3">Customer</th><th class="px-3 py-3">Tour</th><th class="px-3 py-3">Date</th><th class="px-3 py-3 text-right">Amount</th><th class="px-6 py-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse ($recentBookings as $booking)
+                            <tr class="border-t" style="border-color:var(--zw-line);">
+                                <td class="px-6 py-3"><a href="{{ route('admin.bookings.show', $booking) }}" class="font-semibold" style="color:var(--zw-blue);">{{ $booking->reference }}</a></td>
+                                <td class="px-3 py-3 text-slate-700">{{ $booking->customer_name }}</td>
+                                <td class="max-w-[200px] truncate px-3 py-3 text-slate-500">{{ $booking->tour?->title ?? '—' }}</td>
+                                <td class="whitespace-nowrap px-3 py-3 text-slate-500">{{ $booking->preferred_date?->locale('en')->isoFormat('D MMM YYYY') ?? '—' }}</td>
+                                <td class="px-3 py-3 text-right font-semibold text-slate-700">{{ $booking->total_price ? $money($booking->total_price) : '—' }}</td>
+                                <td class="px-6 py-3">@include('admin.partials.status-badge', ['status' => $booking->status])</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6" class="db-empty">No bookings yet.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {{-- ═══════════════ RIGHT COLUMN ═══════════════ --}}
+    <aside class="db-side">
+        <div class="db-card">
+            <div class="db-card-head">
+                <h3 class="db-card-title" id="calTitle"></h3>
+                <div class="flex gap-1.5">
+                    <button type="button" class="db-nav-btn" id="calPrev" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+                    <button type="button" class="db-nav-btn" id="calNext" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+            </div>
+            <div class="db-cal-grid" id="calGrid"></div>
+            <div class="mt-3 flex items-center gap-4 text-[11px] text-slate-400">
+                <span class="inline-flex items-center gap-1.5"><span style="width:.65rem;height:.65rem;border-radius:.2rem;background:var(--zw-blue);display:inline-block;"></span>Today</span>
+                <span class="inline-flex items-center gap-1.5"><span style="width:.65rem;height:.65rem;border-radius:.2rem;background:var(--zw-blue-soft);border:1px solid var(--zw-blue-mid);display:inline-block;"></span>Tour booked</span>
+            </div>
+        </div>
+
+        <div class="db-card">
+            <div class="db-card-head" style="margin-bottom:.5rem;">
+                <h3 class="db-card-title">Upcoming Trips</h3>
+                <a href="{{ route('admin.bookings.index') }}" class="db-add" title="All bookings"><i class="fa-solid fa-arrow-right text-xs"></i></a>
+            </div>
+            @forelse ($upcomingTrips as $trip)
+                <a href="{{ route('admin.bookings.show', $trip) }}" class="db-trip">
+                    <img src="{{ $trip->tour?->featured_image_url ?? $placeholder }}" alt="" loading="lazy" onerror="this.src='{{ $placeholder }}'">
+                    <div class="min-w-0">
+                        <span class="db-tag">{{ $trip->tour?->category?->name ?? 'Tour' }}</span>
+                        <div class="db-trip-title truncate">{{ $trip->tour?->title ?? 'Tour removed' }}</div>
+                        <div class="db-trip-meta">
+                            <span><i class="fa-regular fa-user mr-1"></i>{{ $trip->customer_name }}{{ $trip->travelers_count > 1 ? ' +'.($trip->travelers_count - 1) : '' }}</span>
+                            <span><i class="fa-regular fa-calendar mr-1"></i>{{ $trip->preferred_date->locale('en')->isoFormat('D MMM') }}</span>
+                        </div>
+                    </div>
+                </a>
+            @empty
+                <div class="db-empty">No upcoming trips scheduled.</div>
+            @endforelse
+        </div>
+    </aside>
+</div>
 @endsection
 
 @push('scripts')
 <script>
-// Theme-aware chart colours (re-read on toggle below)
-const zwDark = () => document.documentElement.getAttribute('data-theme') === 'dark';
-const gridColor = () => (zwDark() ? 'rgba(148,163,184,.14)' : '#f1f5f9');
-const tickColor = () => (zwDark() ? '#94a3b8' : '#64748b');
+(function () {
+    const BLUE = '#3b9df3', BLUE_DARK = '#1f7fd6';
+    const DONUT = ['#1f7fd6', '#3b9df3', '#7cc4ff', '#bfe0fd', '#e2ecf7'];
+    const dark = () => document.documentElement.getAttribute('data-theme') === 'dark';
+    const grid = () => (dark() ? 'rgba(148,163,184,.14)' : '#edf2f8');
+    const tick = () => (dark() ? '#8796ab' : '#94a3b8');
+    const eur = v => '€' + Number(v).toLocaleString('de-DE', { maximumFractionDigits: 0 });
+    const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// ── Visitor Trend Chart ─────────────────────────────────────────────────
-const trendData = @json($visitTrend);
-const trendLabels = trendData.map(d => {
-    const dt = new Date(d.date);
-    return dt.toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' });
-});
-
-const visitChart = new Chart(document.getElementById('visitTrendChart'), {
-    type: 'line',
-    data: {
-        labels: trendLabels.length ? trendLabels : ['No data'],
-        datasets: [
-            {
-                label: 'Total Visits',
-                data: trendData.map(d => parseInt(d.visits) || 0),
-                borderColor: '#D4A017',
-                backgroundColor: 'rgba(212,160,23,0.08)',
-                fill: true,
-                tension: 0.45,
-                pointRadius: 4,
-                pointBackgroundColor: '#D4A017',
-                pointBorderColor: 'white',
-                pointBorderWidth: 2,
+    // ── Revenue line ───────────────────────────────────────────────────
+    const revenue = { weekly: @json($weekly), monthly: @json($monthly) };
+    const ctx = document.getElementById('revenueChart');
+    const fill = (() => {
+        const g = ctx.getContext('2d').createLinearGradient(0, 0, 0, 240);
+        g.addColorStop(0, 'rgba(59,157,243,.22)'); g.addColorStop(1, 'rgba(59,157,243,0)');
+        return g;
+    })();
+    const revChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: revenue.weekly.map(d => d.label),
+            datasets: [{
+                data: revenue.weekly.map(d => d.value),
+                borderColor: BLUE, backgroundColor: fill, fill: true, tension: .42, borderWidth: 2.5,
+                pointRadius: 0, pointHoverRadius: 6, pointHoverBackgroundColor: BLUE, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 3,
+            }]
+        },
+        options: {
+            responsive: true, maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: '#fff', titleColor: '#64748b', bodyColor: '#0f172a', borderColor: '#e6eef7', borderWidth: 1,
+                    padding: 10, displayColors: false, bodyFont: { weight: '700', size: 14 },
+                    callbacks: {
+                        title: items => (revChart.$range === 'monthly' ? revenue.monthly : revenue.weekly)[items[0].dataIndex].full,
+                        label: c => eur(c.raw),
+                    }
+                }
             },
-            {
-                label: 'Unique Visitors',
-                data: trendData.map(d => parseInt(d.unique_visits) || 0),
-                borderColor: '#1F4D3A',
-                backgroundColor: 'rgba(31,77,58,0.05)',
-                fill: true,
-                tension: 0.45,
-                pointRadius: 3,
-                pointBackgroundColor: '#1F4D3A',
-                borderDash: [4, 3],
+            scales: {
+                y: { beginAtZero: true, border: { display: false }, grid: { color: grid() }, ticks: { color: tick(), callback: v => eur(v), maxTicksLimit: 5 } },
+                x: { grid: { display: false }, border: { display: false }, ticks: { color: tick() } }
             }
-        ]
-    },
-    options: {
-        responsive: true,
-        interaction: { mode: 'index', intersect: false },
-        plugins: {
-            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 12 }, color: tickColor() } },
-        },
-        scales: {
-            y: { beginAtZero: true, ticks: { precision: 0, color: tickColor() }, grid: { color: gridColor() } },
-            x: { grid: { display: false }, ticks: { maxRotation: 30, font: { size: 10 }, color: tickColor() } }
         }
+    });
+    revChart.$range = 'weekly';
+
+    // ── Top tours donut ────────────────────────────────────────────────
+    const topTours = @json($topTours);
+    const donut = new Chart(document.getElementById('topToursChart'), {
+        type: 'doughnut',
+        data: { labels: [], datasets: [{ data: [], backgroundColor: DONUT, borderWidth: 0, hoverOffset: 4 }] },
+        options: { cutout: '62%', responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false },
+            tooltip: { callbacks: { label: c => ' ' + c.label + ': ' + c.raw + ' bookings' } } } }
+    });
+    function renderTop(range) {
+        const rows = topTours[range] || [];
+        donut.data.labels = rows.map(r => r.title);
+        donut.data.datasets[0].data = rows.map(r => r.bookings);
+        donut.update();
+        document.getElementById('topToursEmpty').style.display = rows.length ? 'none' : 'flex';
+        document.getElementById('topToursLegend').innerHTML = rows.length ? rows.map((r, i) => `
+            <div class="db-legend-row">
+                <span class="db-legend-dot" style="background:${DONUT[i]};${i === 4 ? 'border:1px solid #c9d7e6;' : ''}"></span>
+                <div class="min-w-0">
+                    <div class="db-legend-title truncate">${esc(r.title)} (${r.share}%)</div>
+                    <div class="db-legend-sub">${r.bookings} bookings · ${r.travelers} travellers</div>
+                </div>
+            </div>`).join('') : '<div class="db-empty">No bookings in this period.</div>';
     }
-});
+    renderTop('month');
 
-// ── Revenue Chart ─────────────────────────────────────────────────────
-const revenueData = @json($revenueByMonth);
-const rLabels = revenueData.map(d => {
-    const [y, m] = d.month.split('-');
-    return new Date(y, m - 1).toLocaleDateString('de-DE', { month: 'short', year: '2-digit' });
-});
-
-const revChart = new Chart(document.getElementById('revenueChart'), {
-    type: 'bar',
-    data: {
-        labels: rLabels.length ? rLabels : ['No data'],
-        datasets: [{
-            label: 'Revenue (EUR)',
-            data: revenueData.map(d => parseFloat(d.revenue) || 0),
-            backgroundColor: 'rgba(31,77,58,0.85)',
-            borderColor: '#1F4D3A',
-            borderWidth: 0,
-            borderRadius: 6,
-            borderSkipped: false,
-        }]
-    },
-    options: {
-        responsive: true,
-        plugins: {
-            legend: { display: false },
-            tooltip: { callbacks: { label: ctx => '€ ' + ctx.raw.toLocaleString('de-DE') } }
-        },
-        scales: {
-            y: { beginAtZero: true, ticks: { callback: v => '€ ' + v.toLocaleString('de-DE'), color: tickColor() }, grid: { color: gridColor() } },
-            x: { grid: { display: false }, ticks: { color: tickColor() } }
-        }
-    }
-});
-
-// Repaint both charts when the theme toggle flips
-document.getElementById('zw-theme-toggle')?.addEventListener('click', () => {
-    setTimeout(() => {
-        [visitChart, revChart].forEach(ch => {
-            if (!ch) return;
-            ch.options.scales.y.grid.color = gridColor();
-            ch.options.scales.y.ticks.color = tickColor();
-            ch.options.scales.x.ticks.color = tickColor();
-            if (ch.options.plugins.legend.labels) ch.options.plugins.legend.labels.color = tickColor();
-            ch.update('none');
+    // Pill toggles
+    function pills(id, cb) {
+        const wrap = document.getElementById(id);
+        wrap.addEventListener('click', e => {
+            const btn = e.target.closest('button'); if (!btn) return;
+            wrap.querySelectorAll('button').forEach(b => b.classList.toggle('is-on', b === btn));
+            cb(btn.dataset.range);
         });
-    }, 0);
-});
+    }
+    pills('revRange', range => {
+        revChart.$range = range;
+        revChart.data.labels = revenue[range].map(d => d.label);
+        revChart.data.datasets[0].data = revenue[range].map(d => d.value);
+        revChart.update();
+    });
+    pills('topRange', renderTop);
+
+    // ── Calendar ───────────────────────────────────────────────────────
+    const tripDays = @json($calendarDays);
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    let view = new Date(today.getFullYear(), today.getMonth(), 1);
+    const pad = n => String(n).padStart(2, '0');
+    const key = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+    function renderCal() {
+        document.getElementById('calTitle').textContent = view.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+        const first = new Date(view.getFullYear(), view.getMonth(), 1);
+        const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7)); // Monday first
+        let html = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(d => `<div class="db-cal-dow">${d}</div>`).join('');
+        for (let i = 0; i < 42; i++) {
+            const d = new Date(start); d.setDate(start.getDate() + i);
+            const k = key(d), n = tripDays[k] || 0;
+            const cls = ['db-cal-day'];
+            if (d.getMonth() !== view.getMonth()) cls.push('is-out');
+            if (n) cls.push('has-trip');
+            if (d.getTime() === today.getTime()) cls.push('is-today');
+            html += `<div><div class="${cls.join(' ')}"${n ? ` title="${n} trip${n > 1 ? 's' : ''} booked"` : ''}>${d.getDate()}</div></div>`;
+        }
+        document.getElementById('calGrid').innerHTML = html;
+    }
+    document.getElementById('calPrev').addEventListener('click', () => { view.setMonth(view.getMonth() - 1); renderCal(); });
+    document.getElementById('calNext').addEventListener('click', () => { view.setMonth(view.getMonth() + 1); renderCal(); });
+    renderCal();
+
+    // Repaint chart axes when the theme flips
+    document.getElementById('zw-theme-toggle')?.addEventListener('click', () => setTimeout(() => {
+        revChart.options.scales.y.grid.color = grid();
+        revChart.options.scales.y.ticks.color = tick();
+        revChart.options.scales.x.ticks.color = tick();
+        revChart.update('none');
+    }, 0));
+})();
 </script>
 @endpush
