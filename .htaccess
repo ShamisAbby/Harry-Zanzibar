@@ -7,7 +7,7 @@
     RewriteEngine On
 
     RewriteRule (^|/)\.(?!well-known/) - [F,L]
-    RewriteRule ^storage/(.*)$ public/storage/$1 [L]
+    RewriteRule ^storage/(.*)$ storage/app/public/$1 [END]
     RewriteRule ^(app|bootstrap|config|database|resources|routes|storage|tests|vendor)(/|$) - [F,L]
     RewriteRule ^(artisan|composer\.(json|lock)|package(-lock)?\.json|phpunit\.xml|vite\.config\.(js|ts)|README\.md)$ - [F,L]
 
