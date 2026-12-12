@@ -22,3 +22,29 @@ Schedule::command('activitylog:clean --days=180')->weekly()->onOneServer();
 
 // Trim old failed-job records periodically.
 Schedule::command('queue:prune-failed --hours=720')->weekly()->onOneServer();
+
+// Runs automatically after `composer install` (see composer.json "post-install-cmd"),
+// which Hostinger triggers on every git deployment of the main branch.
+// Does nothing locally or before the server's .env exists.
+Artisan::command('deploy:post', function () {
+    if (! file_exists(base_path('.env'))) {
+        $this->warn('deploy:post skipped: no .env on this server yet.');
+        return 0;
+    }
+    if (! app()->environment('production')) {
+        $this->info('deploy:post skipped: APP_ENV is not production.');
+        return 0;
+    }
+
+    $this->call('migrate', ['--force' => true]);
+
+    if (! file_exists(public_path('storage'))) {
+        $this->call('storage:link');
+    }
+
+    $this->call('optimize:clear');
+    $this->call('optimize');
+
+    $this->info('deploy:post finished.');
+    return 0;
+})->purpose('Post-deployment tasks for the live server (migrations, storage link, caches)');
