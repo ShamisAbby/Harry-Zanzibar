@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Support\MediaLibrary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -62,21 +63,17 @@ class SiteContentController extends Controller
 
     public function saveImages(Request $request)
     {
-        $request->validate([
-            'hero_image_1' => 'nullable|image|max:8192',
-            'hero_image_2' => 'nullable|image|max:8192',
-            'hero_image_3' => 'nullable|image|max:8192',
-            'about_image' => 'nullable|image|max:8192',
-            'cta_image' => 'nullable|image|max:8192',
-        ]);
+        $rules = [];
+        foreach (self::IMAGE_KEYS as $key) {
+            $rules[$key] = 'nullable|image|max:8192';
+            $rules[$key.'_media'] = 'nullable|integer|exists:media_files,id';
+        }
+        $request->validate($rules);
 
         foreach (self::IMAGE_KEYS as $key) {
-            if ($request->hasFile($key)) {
-                $old = Setting::get($key);
-                if ($old) {
-                    Storage::disk('public')->delete($old);
-                }
-                Setting::set($key, $request->file($key)->store('site', 'public'));
+            // New upload or a library pick; the old file stays in the Media Library.
+            if ($image = MediaLibrary::fromRequest($request, $key, 'site')) {
+                Setting::set($key, $image);
             }
         }
 

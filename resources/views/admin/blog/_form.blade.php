@@ -59,10 +59,7 @@
 
     <div class="rounded-xl bg-white p-5 shadow-sm">
         <h2 class="mb-4 text-sm font-bold text-slate-700">Featured image</h2>
-        @if ($isEdit && $post->featured_image)
-            <img src="{{ $post->featured_image_url }}" class="mb-2 h-24 w-36 rounded-lg object-cover">
-        @endif
-        <input type="file" name="featured_image" accept="image/*" class="w-full text-sm">
+        <x-admin.media-field name="featured_image" label="Image" :value="$isEdit ? $post->featured_image : null" help="Used on blog cards and at the top of the article." />
     </div>
 
     <div class="rounded-xl bg-white p-5 shadow-sm">

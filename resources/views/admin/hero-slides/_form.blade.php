@@ -15,13 +15,7 @@
     </div>
 
     <div>
-        <label class="mb-1 block text-sm font-medium text-slate-700">Upload image</label>
-        @if ($isEdit && $heroSlide->image_path)
-            <img src="{{ asset('storage/'.$heroSlide->image_path) }}" class="mb-2 h-24 w-40 rounded-lg object-cover">
-        @endif
-        <input type="file" name="image_path" accept="image/*"
-               class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
-        <p class="mt-1 text-xs text-slate-400">Or use an external image URL below angeben (z. B. bereits gehostetes Image). Eines der beiden Felder ist erforderlich.</p>
+        <x-admin.media-field name="image_path" label="Slide image" :value="$isEdit ? $heroSlide->image_path : null" help="Wide landscape photo, at least 1920 px wide. Alternatively use an external image URL below – one of the two is required." />
     </div>
     <div>
         <label class="mb-1 block text-sm font-medium text-slate-700">External image URL</label>

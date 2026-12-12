@@ -127,7 +127,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('messages/{contactMessage}', [SettingsController::class, 'destroyMessage'])->name('messages.destroy');
 
         Route::get('media', [MediaController::class, 'index'])->name('media.index');
+        Route::get('media/browse', [MediaController::class, 'browse'])->name('media.browse');
         Route::post('media', [MediaController::class, 'upload'])->name('media.upload');
+        Route::post('media/import', [MediaController::class, 'import'])->name('media.import');
+        Route::delete('media/bulk', [MediaController::class, 'bulkDestroy'])->name('media.bulk-destroy');
+        Route::patch('media/{media}', [MediaController::class, 'update'])->name('media.update');
         Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
 
         Route::resource('hero-slides', HeroSlideController::class);

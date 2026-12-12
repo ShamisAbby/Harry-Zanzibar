@@ -645,6 +645,8 @@ document.addEventListener('click', (e) => {
 
 @include('admin.partials.confirm-dialog')
 
+@include('admin.partials.media-picker')
+
 @stack('scripts')
 </body>
 </html>

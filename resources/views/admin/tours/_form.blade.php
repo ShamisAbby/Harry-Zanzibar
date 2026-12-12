@@ -146,35 +146,27 @@
 
     <div class="rounded-xl bg-white p-5 shadow-sm">
         <h2 class="mb-4 text-sm font-bold text-slate-700">Images</h2>
-        <div class="mb-4">
-            <label class="mb-1 block text-sm font-medium text-slate-700">Featured image</label>
-            @if ($isEdit && $tour->featured_image)
-                <img src="{{ $tour->featured_image_url }}" class="mb-2 h-24 w-36 rounded-lg object-cover">
-            @endif
-            <input type="file" name="featured_image" accept="image/*" class="w-full text-sm">
+        <div class="mb-6">
+            <x-admin.media-field name="featured_image" label="Featured image" :value="$isEdit ? $tour->featured_image : null" help="Shown on tour cards and at the top of the tour page. Landscape photos (at least 1200 px wide) work best." />
         </div>
-
         @if ($isEdit)
             <div class="mb-4">
-                <label class="mb-1 block text-sm font-medium text-slate-700">Gallery</label>
+                <label class="mb-1 block text-sm font-medium text-slate-700">Current gallery</label>
                 <div class="flex flex-wrap gap-3">
                     @foreach ($tour->gallery as $image)
                         <div class="relative">
                             <img src="{{ $image->image_url }}" class="h-20 w-28 rounded-lg object-cover">
-                            <form method="POST" action="{{ route('admin.tours.gallery.destroy', [$tour, $image]) }}" data-confirm-title="Remove image?" data-confirm="This image will be removed from this tour's gallery." class="absolute -right-1 -top-1">
-                                @csrf @method('DELETE')
-                                <button type="submit" class="flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-xs text-white shadow">&times;</button>
-                            </form>
+                            {{-- The remove form lives outside the main tour form (see the end of
+                                 this file): nested forms are invalid HTML and the browser would
+                                 submit the *tour* form with _method=DELETE instead. --}}
+                            <button type="submit" form="zw-gallery-del-{{ $image->id }}" class="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-red-500 text-xs text-white shadow" aria-label="Remove image from gallery">&times;</button>
                         </div>
                     @endforeach
                 </div>
             </div>
         @endif
 
-        <div>
-            <label class="mb-1 block text-sm font-medium text-slate-700">{{ $isEdit ? 'Add more gallery images' : 'Gallerybilder' }}</label>
-            <input type="file" name="gallery_images[]" accept="image/*" multiple class="w-full text-sm">
-        </div>
+        <x-admin.media-field name="gallery_images" :label="$isEdit ? 'Add more gallery images' : 'Gallery images'" multiple />
     </div>
 
     <div class="rounded-xl bg-white p-5 shadow-sm">
@@ -212,3 +204,12 @@
         </button>
     </div>
 </form>
+
+@if ($isEdit)
+    @foreach ($tour->gallery as $image)
+        <form id="zw-gallery-del-{{ $image->id }}" method="POST" action="{{ route('admin.tours.gallery.destroy', [$tour, $image]) }}" class="hidden"
+              data-confirm-title="Remove image?" data-confirm="This photo will be removed from this tour's gallery. It stays in the Media Library.">
+            @csrf @method('DELETE')
+        </form>
+    @endforeach
+@endif

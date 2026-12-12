@@ -7,6 +7,7 @@ use App\Models\Enquiry;
 use App\Models\Tour;
 use App\Models\TourCategory;
 use App\Models\TourGallery;
+use App\Support\MediaLibrary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -49,8 +50,9 @@ class TourAdminController extends Controller
         $validated['slug'] = $this->uniqueSlug($validated['title']);
         $validated = $this->mergeJsonFields($request, $validated);
 
-        if ($request->hasFile('featured_image')) {
-            $validated['featured_image'] = $request->file('featured_image')->store('tours', 'public');
+        unset($validated['featured_image'], $validated['gallery_images'], $validated['featured_image_media'], $validated['gallery_images_media']);
+        if ($image = MediaLibrary::fromRequest($request, 'featured_image', 'tours')) {
+            $validated['featured_image'] = $image;
         }
 
         $tour = Tour::create($validated);
@@ -83,11 +85,11 @@ class TourAdminController extends Controller
 
         $validated = $this->mergeJsonFields($request, $validated);
 
-        if ($request->hasFile('featured_image')) {
-            if ($tour->featured_image) {
-                Storage::disk('public')->delete($tour->featured_image);
-            }
-            $validated['featured_image'] = $request->file('featured_image')->store('tours', 'public');
+        // The previous image file is kept: it lives on in the Media Library
+        // and may be used elsewhere.
+        unset($validated['featured_image'], $validated['gallery_images'], $validated['featured_image_media'], $validated['gallery_images_media']);
+        if ($image = MediaLibrary::fromRequest($request, 'featured_image', 'tours')) {
+            $validated['featured_image'] = $image;
         }
 
         $tour->update($validated);
@@ -99,16 +101,10 @@ class TourAdminController extends Controller
 
     public function destroy(Tour $tour)
     {
-        foreach ($tour->gallery as $image) {
-            Storage::disk('public')->delete($image->image_path);
-        }
+        // Image files stay in the Media Library (they may be used elsewhere).
         $tour->gallery()->delete();
 
         Enquiry::where('tour_id', $tour->id)->delete();
-
-        if ($tour->featured_image) {
-            Storage::disk('public')->delete($tour->featured_image);
-        }
 
         $title = $tour->title;
         $tour->delete();
@@ -150,7 +146,7 @@ class TourAdminController extends Controller
     {
         abort_unless($gallery->tour_id === $tour->id, 404);
 
-        Storage::disk('public')->delete($gallery->image_path);
+        // Only the gallery link is removed; the file stays in the Media Library.
         $gallery->delete();
 
         return back()->with('success', 'Image removed from the gallery.');
@@ -158,19 +154,29 @@ class TourAdminController extends Controller
 
     private function handleGalleryUploads(Request $request, Tour $tour): void
     {
-        if (! $request->hasFile('gallery_images')) {
-            return;
+        $paths = [];
+
+        // New uploads (from the tour form, or the "images" field of uploadGallery).
+        foreach (['gallery_images', 'images'] as $field) {
+            foreach ((array) $request->file($field, []) as $image) {
+                $paths[] = MediaLibrary::store($image, 'tours/gallery');
+            }
         }
 
+        // Photos picked from the Media Library, in the order they were picked.
+        $paths = array_merge($paths, MediaLibrary::pathsForIds((array) $request->input('gallery_images_media', [])));
+
+        $existing = $tour->gallery()->pluck('image_path')->all();
         $nextOrder = (int) $tour->gallery()->max('order');
 
-        foreach ($request->file('gallery_images') as $index => $image) {
-            $path = $image->store('tours/gallery', 'public');
-
+        foreach (array_unique($paths) as $path) {
+            if (in_array($path, $existing, true)) {
+                continue;   // already in this tour's gallery
+            }
             TourGallery::create([
                 'tour_id' => $tour->id,
                 'image_path' => $path,
-                'order' => $nextOrder + $index + 1,
+                'order' => ++$nextOrder,
             ]);
         }
     }
@@ -199,6 +205,9 @@ class TourAdminController extends Controller
             'featured_image' => 'nullable|image|max:8192',
             'gallery_images' => 'nullable|array',
             'gallery_images.*' => 'image|max:8192',
+            'featured_image_media' => 'nullable|integer|exists:media_files,id',
+            'gallery_images_media' => 'nullable|array',
+            'gallery_images_media.*' => 'integer|exists:media_files,id',
             'highlights_input' => 'nullable|string',
             'included_input' => 'nullable|string',
             'excluded_input' => 'nullable|string',

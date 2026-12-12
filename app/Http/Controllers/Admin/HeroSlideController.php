@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\HeroSlide;
+use App\Support\MediaLibrary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -27,8 +28,9 @@ class HeroSlideController extends Controller
     {
         $validated = $this->validateSlide($request);
 
-        if ($request->hasFile('image_path')) {
-            $validated['image_path'] = $request->file('image_path')->store('hero-slides', 'public');
+        unset($validated['image_path'], $validated['image_path_media']);
+        if ($image = MediaLibrary::fromRequest($request, 'image_path', 'hero-slides')) {
+            $validated['image_path'] = $image;
         }
 
         if (empty($validated['image_path']) && empty($validated['external_url'])) {
@@ -56,13 +58,9 @@ class HeroSlideController extends Controller
     {
         $validated = $this->validateSlide($request);
 
-        if ($request->hasFile('image_path')) {
-            if ($heroSlide->image_path) {
-                Storage::disk('public')->delete($heroSlide->image_path);
-            }
-            $validated['image_path'] = $request->file('image_path')->store('hero-slides', 'public');
-        } else {
-            unset($validated['image_path']);
+        unset($validated['image_path'], $validated['image_path_media']);
+        if ($image = MediaLibrary::fromRequest($request, 'image_path', 'hero-slides')) {
+            $validated['image_path'] = $image;   // old file stays in the Media Library
         }
 
         $heroSlide->update($validated);
@@ -72,10 +70,6 @@ class HeroSlideController extends Controller
 
     public function destroy(HeroSlide $heroSlide)
     {
-        if ($heroSlide->image_path) {
-            Storage::disk('public')->delete($heroSlide->image_path);
-        }
-
         $heroSlide->delete();
 
         return back()->with('success', 'Hero slide deleted.');
@@ -108,6 +102,7 @@ class HeroSlideController extends Controller
             'title' => 'nullable|string|max:255',
             'subtitle' => 'nullable|string|max:255',
             'image_path' => 'nullable|image|max:8192',
+            'image_path_media' => 'nullable|integer|exists:media_files,id',
             'external_url' => 'nullable|url|max:500',
             'cta_label' => 'nullable|string|max:100',
             'cta_url' => 'nullable|string|max:500',

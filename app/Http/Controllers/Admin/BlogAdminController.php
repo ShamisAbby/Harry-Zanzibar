@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\BlogCategory;
 use App\Models\BlogPost;
+use App\Support\MediaLibrary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -55,8 +56,9 @@ class BlogAdminController extends Controller
 
         unset($validated['faq_questions'], $validated['faq_answers']);
 
-        if ($request->hasFile('featured_image')) {
-            $validated['featured_image'] = $request->file('featured_image')->store('blog', 'public');
+        unset($validated['featured_image'], $validated['featured_image_media']);
+        if ($image = MediaLibrary::fromRequest($request, 'featured_image', 'blog')) {
+            $validated['featured_image'] = $image;
         }
 
         $post = BlogPost::create($validated);
@@ -94,11 +96,9 @@ class BlogAdminController extends Controller
 
         unset($validated['faq_questions'], $validated['faq_answers']);
 
-        if ($request->hasFile('featured_image')) {
-            if ($blog->featured_image) {
-                Storage::disk('public')->delete($blog->featured_image);
-            }
-            $validated['featured_image'] = $request->file('featured_image')->store('blog', 'public');
+        unset($validated['featured_image'], $validated['featured_image_media']);
+        if ($image = MediaLibrary::fromRequest($request, 'featured_image', 'blog')) {
+            $validated['featured_image'] = $image;   // old file stays in the Media Library
         }
 
         $blog->update($validated);
@@ -108,10 +108,6 @@ class BlogAdminController extends Controller
 
     public function destroy(BlogPost $blog)
     {
-        if ($blog->featured_image) {
-            Storage::disk('public')->delete($blog->featured_image);
-        }
-
         $title = $blog->title;
         $blog->delete();
 
@@ -131,6 +127,7 @@ class BlogAdminController extends Controller
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string|max:255',
             'featured_image' => 'nullable|image|max:8192',
+            'featured_image_media' => 'nullable|integer|exists:media_files,id',
             'faq_questions' => 'nullable|string',
             'faq_answers' => 'nullable|string',
         ]);

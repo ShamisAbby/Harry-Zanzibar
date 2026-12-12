@@ -8,19 +8,14 @@
     @csrf
 
     @foreach ([
-        'hero_image_1' => 'Hero-Image 1',
-        'hero_image_2' => 'Hero-Image 2',
-        'hero_image_3' => 'Hero-Image 3',
-        'about_image' => 'About page image',
-        'cta_image' => 'CTA-Image',
+        'hero_image_1' => 'Hero image 1 (Nungwi card)',
+        'hero_image_2' => 'Hero image 2 (Mnemba card)',
+        'hero_image_3' => 'Hero image 3 (reviews background)',
+        'about_image' => 'About image (Stone Town card)',
+        'cta_image' => 'Call-to-action image (promo + footer)',
     ] as $key => $label)
         <div class="border-b border-slate-100 pb-5 last:border-0 last:pb-0">
-            <label class="mb-2 block text-sm font-medium text-slate-700">{{ $label }}</label>
-            @if ($images[$key])
-                <img src="{{ asset('storage/'.$images[$key]) }}" class="mb-2 h-28 w-48 rounded-lg object-cover">
-            @endif
-            <input type="file" name="{{ $key }}" accept="image/*"
-                   class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm">
+            <x-admin.media-field :name="$key" :label="$label" :value="$images[$key] ?: null" />
         </div>
     @endforeach
 
