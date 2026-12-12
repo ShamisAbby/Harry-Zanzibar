@@ -137,4 +137,43 @@ class SettingsController extends Controller
 
         return view('admin.messages.show', compact('contactMessage'));
     }
+
+    public function destroyMessage(ContactMessage $contactMessage)
+    {
+        $contactMessage->delete();
+
+        return redirect()->route('admin.messages.index')->with('success', 'Nachricht wurde gelöscht.');
+    }
+
+    public function bulkDestroyMessages(Request $request)
+    {
+        $ids = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ])['ids'];
+
+        $deleted = ContactMessage::whereIn('id', $ids)->delete();
+
+        return back()->with('success', $deleted.' '.($deleted === 1 ? 'Nachricht' : 'Nachrichten').' gelöscht.');
+    }
+
+    public function destroySubscriber(NewsletterSubscriber $subscriber)
+    {
+        $email = $subscriber->email;
+        $subscriber->delete();
+
+        return redirect()->route('admin.newsletter.index')->with('success', $email.' wurde aus dem Newsletter gelöscht.');
+    }
+
+    public function bulkDestroySubscribers(Request $request)
+    {
+        $ids = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ])['ids'];
+
+        $deleted = NewsletterSubscriber::whereIn('id', $ids)->delete();
+
+        return back()->with('success', $deleted.' '.($deleted === 1 ? 'Abonnent' : 'Abonnenten').' gelöscht.');
+    }
 }

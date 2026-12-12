@@ -55,4 +55,23 @@ class EnquiryAdminController extends Controller
 
         return back()->with('success', 'Anfragestatus wurde aktualisiert.');
     }
+
+    public function destroy(Enquiry $enquiry)
+    {
+        $enquiry->delete();
+
+        return redirect()->route('admin.enquiries.index')->with('success', 'Anfrage '.$enquiry->reference.' wurde gelöscht.');
+    }
+
+    public function bulkDestroy(Request $request)
+    {
+        $ids = $request->validate([
+            'ids' => 'required|array|min:1',
+            'ids.*' => 'integer',
+        ])['ids'];
+
+        $deleted = Enquiry::whereIn('id', $ids)->delete();
+
+        return back()->with('success', $deleted.' '.($deleted === 1 ? 'Anfrage' : 'Anfragen').' gelöscht.');
+    }
 }

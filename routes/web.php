@@ -106,6 +106,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('enquiries', [EnquiryAdminController::class, 'index'])->name('enquiries.index');
         Route::get('enquiries/{enquiry}', [EnquiryAdminController::class, 'show'])->name('enquiries.show');
         Route::patch('enquiries/{enquiry}/status', [EnquiryAdminController::class, 'updateStatus'])->name('enquiries.status');
+        Route::delete('enquiries/bulk', [EnquiryAdminController::class, 'bulkDestroy'])->name('enquiries.bulk-destroy');
+        Route::delete('enquiries/{enquiry}', [EnquiryAdminController::class, 'destroy'])->name('enquiries.destroy');
 
         Route::get('reviews', [ReviewAdminController::class, 'index'])->name('reviews.index');
         Route::post('reviews/{review}/approve', [ReviewAdminController::class, 'approve'])->name('reviews.approve');
@@ -117,8 +119,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
         Route::get('newsletter', [SettingsController::class, 'newsletter'])->name('newsletter.index');
         Route::get('newsletter/export', [SettingsController::class, 'exportNewsletter'])->name('newsletter.export');
+        Route::delete('newsletter/bulk', [SettingsController::class, 'bulkDestroySubscribers'])->name('newsletter.bulk-destroy');
+        Route::delete('newsletter/{subscriber}', [SettingsController::class, 'destroySubscriber'])->name('newsletter.destroy');
         Route::get('messages', [SettingsController::class, 'messages'])->name('messages.index');
         Route::get('messages/{contactMessage}', [SettingsController::class, 'showMessage'])->name('messages.show');
+        Route::delete('messages/bulk', [SettingsController::class, 'bulkDestroyMessages'])->name('messages.bulk-destroy');
+        Route::delete('messages/{contactMessage}', [SettingsController::class, 'destroyMessage'])->name('messages.destroy');
 
         Route::get('media', [MediaController::class, 'index'])->name('media.index');
         Route::post('media', [MediaController::class, 'upload'])->name('media.upload');

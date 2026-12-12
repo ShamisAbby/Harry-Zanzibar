@@ -21,20 +21,25 @@
     </a>
 </div>
 
+@include('admin.partials.bulk-delete', ['action' => route('admin.newsletter.bulk-destroy'), 'noun' => 'Abonnenten'])
+
 <div class="overflow-hidden rounded-xl bg-white shadow-sm">
     <table class="w-full text-sm">
         <thead>
             <tr class="border-b border-slate-100 bg-slate-50 text-left text-xs uppercase tracking-wide text-slate-500">
+                <th class="px-4 py-3" style="width:36px;"><input type="checkbox" class="bd-check" data-bulk-all title="Alle auswählen"></th>
                 <th class="px-4 py-3">E-Mail</th>
                 <th class="px-4 py-3">Name</th>
                 <th class="px-4 py-3">Language</th>
                 <th class="px-4 py-3">Subscribed</th>
                 <th class="px-4 py-3">Status</th>
+                <th class="px-4 py-3 text-right">Actions</th>
             </tr>
         </thead>
         <tbody>
             @forelse ($subscribers as $subscriber)
                 <tr class="border-b border-slate-50 hover:bg-slate-50">
+                    <td class="px-4 py-2"><input type="checkbox" class="bd-check" data-bulk-item name="ids[]" value="{{ $subscriber->id }}" form="bulk-delete-form"></td>
                     <td class="px-4 py-2 font-medium text-slate-700">{{ $subscriber->email }}</td>
                     <td class="px-4 py-2 text-slate-500">{{ $subscriber->name ?: '—' }}</td>
                     <td class="px-4 py-2 text-slate-500 uppercase">{{ $subscriber->locale ?: '—' }}</td>
@@ -46,9 +51,12 @@
                             <span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-700">Active</span>
                         @endif
                     </td>
+                    <td class="px-4 py-2 text-right">
+                        <form action="{{ route('admin.newsletter.destroy', $subscriber) }}" method="POST" class="bd-row-del" onsubmit="return confirm('{{ addslashes($subscriber->email) }} wirklich löschen?');">@csrf @method('DELETE')<button type="submit" title="Löschen"><i class="fa-solid fa-trash"></i></button></form>
+                    </td>
                 </tr>
             @empty
-                <tr><td colspan="5" class="px-4 py-8 text-center text-slate-400">No subscribers found.</td></tr>
+                <tr><td colspan="7" class="px-4 py-8 text-center text-slate-400">No subscribers found.</td></tr>
             @endforelse
         </tbody>
     </table>
