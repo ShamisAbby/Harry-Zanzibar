@@ -48,6 +48,7 @@
 
             <form action="{{ route('enquiry.store', $tour->slug) }}" method="POST" class="mt-5 space-y-4">
                 @csrf
+                @include('partials.antispam')
                 <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                         <label for="customer_name" class="text-sm font-medium">Name</label>

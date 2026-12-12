@@ -233,6 +233,7 @@
                     <summary class="cursor-pointer font-heading font-semibold" style="color:var(--zanzibar-accent);">Eigene Bewertung abgeben</summary>
                     <form action="{{ route('reviews.store', $tour->id) }}" method="POST" class="mt-4 space-y-4">
                         @csrf
+                @include('partials.antispam')
                         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
                                 <label class="text-sm font-medium">Name</label>

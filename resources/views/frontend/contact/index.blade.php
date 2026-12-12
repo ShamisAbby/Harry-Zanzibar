@@ -239,6 +239,7 @@
                          and which tour. --}}
                     <form action="{{ route('contact.store') }}" method="POST" class="zw-ct-card">
                         @csrf
+                @include('partials.antispam')
 
                         {{-- Honeypot: hidden from people, irresistible to bots. --}}
                         <div class="hidden" aria-hidden="true">

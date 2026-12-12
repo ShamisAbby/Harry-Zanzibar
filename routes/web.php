@@ -48,25 +48,25 @@ Route::post('/wunschliste/{tour}', [TourController::class, 'toggleWishlist'])->n
 Route::get('/wunschliste', [TourController::class, 'wishlist'])->name('wishlist.index');
 
 Route::get('/bewertungen', [ReviewController::class, 'index'])->name('reviews.index');
-Route::post('/sansibar-touren/{tour}/bewertung', [ReviewController::class, 'store'])->name('reviews.store');
+Route::post('/sansibar-touren/{tour}/bewertung', [ReviewController::class, 'store'])->name('reviews.store')->middleware(['throttle:public-forms', 'antispam']);
 
 Route::get('/blog', [BlogController::class, 'index'])->name('blog.index');
 Route::get('/blog/{slug}', [BlogController::class, 'show'])->name('blog.show');
 
 Route::get('/buchen/{slug}', [BookingController::class, 'create'])->name('booking.create');
-Route::post('/buchen/{slug}', [BookingController::class, 'store'])->name('booking.store');
+Route::post('/buchen/{slug}', [BookingController::class, 'store'])->name('booking.store')->middleware(['throttle:public-forms', 'antispam']);
 Route::get('/buchung-bestaetigung', [BookingController::class, 'confirmation'])->name('booking.confirmation');
 
 Route::get('/anfrage/{slug}', [EnquiryController::class, 'create'])->name('enquiry.create');
-Route::post('/anfrage/{slug}', [EnquiryController::class, 'store'])->name('enquiry.store');
+Route::post('/anfrage/{slug}', [EnquiryController::class, 'store'])->name('enquiry.store')->middleware(['throttle:public-forms', 'antispam']);
 Route::get('/anfrage-bestaetigung', [EnquiryController::class, 'confirmation'])->name('enquiry.confirmation');
 
 // Dedicated conversion destination for Google Ads / GA4. Noindexed.
 Route::view('/danke', 'frontend.danke.index')->name('thank-you');
 
 Route::get('/kontakt', [ContactController::class, 'index'])->name('contact');
-Route::post('/kontakt', [ContactController::class, 'store'])->name('contact.store');
-Route::post('/newsletter', [ContactController::class, 'newsletter'])->name('newsletter.store');
+Route::post('/kontakt', [ContactController::class, 'store'])->name('contact.store')->middleware(['throttle:public-forms', 'antispam']);
+Route::post('/newsletter', [ContactController::class, 'newsletter'])->name('newsletter.store')->middleware(['throttle:public-forms', 'antispam']);
 
 Route::get('/impressum', [HomeController::class, 'impressum'])->name('legal.impressum');
 Route::get('/datenschutz', [HomeController::class, 'datenschutz'])->name('legal.datenschutz');

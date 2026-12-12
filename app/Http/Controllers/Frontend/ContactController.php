@@ -40,6 +40,15 @@ class ContactController extends Controller
             'website' => 'prohibited',
         ]);
 
+        // Same sender + same text within 24 hours: a resend, keep only one.
+        $duplicate = ContactMessage::where('email', $validated['email'])
+            ->where('message', $validated['message'])
+            ->where('created_at', '>=', now()->subDay())
+            ->exists();
+        if ($duplicate) {
+            return redirect()->route('thank-you')->with('enquiry_type', 'kontaktformular');
+        }
+
         $contactMessage = ContactMessage::create($validated);
 
         try {

@@ -20,6 +20,7 @@
         @else
             <form action="{{ route('newsletter.store') }}" method="POST" class="mx-auto mt-8 max-w-lg">
                 @csrf
+                @include('partials.antispam')
                 {{-- Stacked on phones, single connected pill from sm up --}}
                 <div class="flex flex-col gap-3 sm:flex-row sm:items-stretch sm:gap-0 sm:overflow-hidden sm:rounded-full sm:bg-white sm:p-1.5 sm:shadow-xl">
                     <div class="flex flex-1 items-center gap-2.5 rounded-full bg-white px-5 py-1 text-left">

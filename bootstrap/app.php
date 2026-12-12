@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AdminMiddleware;
+use App\Http\Middleware\BlockSpam;
 use App\Http\Middleware\SecurityHeaders;
 use App\Http\Middleware\TrackPageVisit;
 use Illuminate\Foundation\Application;
@@ -18,6 +19,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'admin' => AdminMiddleware::class,
             'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
+            'antispam' => BlockSpam::class,
         ]);
 
         $middleware->append(SecurityHeaders::class);
