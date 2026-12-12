@@ -61,6 +61,9 @@ Route::get('/anfrage/{slug}', [EnquiryController::class, 'create'])->name('enqui
 Route::post('/anfrage/{slug}', [EnquiryController::class, 'store'])->name('enquiry.store');
 Route::get('/anfrage-bestaetigung', [EnquiryController::class, 'confirmation'])->name('enquiry.confirmation');
 
+// Dedicated conversion destination for Google Ads / GA4. Noindexed.
+Route::view('/danke', 'frontend.danke.index')->name('thank-you');
+
 Route::get('/kontakt', [ContactController::class, 'index'])->name('contact');
 Route::post('/kontakt', [ContactController::class, 'store'])->name('contact.store');
 Route::post('/newsletter', [ContactController::class, 'newsletter'])->name('newsletter.store');

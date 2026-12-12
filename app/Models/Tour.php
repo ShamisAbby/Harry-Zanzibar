@@ -69,6 +69,46 @@ class Tour extends Model
         ];
     }
 
+    /**
+     * Zanzibar excursion prices are quoted on request, never published.
+     *
+     * The real price depends on group size, pick-up point and the programme the
+     * guest wants, so any fixed figure on the site was misleading. This is
+     * enforced here rather than in the templates so that a price cannot
+     * reappear through the admin panel, a seeder, an import or a view that was
+     * missed: every read of `price_hidden` returns true while the kill switch
+     * below is on, and `price_from` is therefore never rendered or placed in
+     * structured data.
+     *
+     * Set `tour_prices_public` to '1' in settings to re-enable published prices
+     * (for example if mainland safaris should show a from-price again).
+     */
+    public function getPriceHiddenAttribute($value): bool
+    {
+        if (! self::pricesArePublic()) {
+            return true;
+        }
+
+        return (bool) $value;
+    }
+
+    /** Cached per-request so this does not hit the settings table per tour. */
+    public static function pricesArePublic(): bool
+    {
+        static $public = null;
+
+        if ($public === null) {
+            try {
+                $public = (string) Setting::get('tour_prices_public', '0') === '1';
+            } catch (\Throwable $e) {
+                // Settings table unavailable (e.g. during migration) - stay safe.
+                $public = false;
+            }
+        }
+
+        return $public;
+    }
+
     public function getFeaturedImageUrlAttribute(): string
     {
         if ($this->featured_image) {

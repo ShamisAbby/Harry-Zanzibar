@@ -82,7 +82,7 @@
 
             <div class="mt-4 flex items-center gap-2 border-t border-black/10 pt-4 text-sm text-[#0F172A]/60">
                 <span>Lieber direkt schreiben?</span>
-                <a href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}?text={{ rawurlencode('Hallo Harry! Ich interessiere mich für "'.$tour->title.'".') }}" target="_blank" rel="noopener noreferrer" class="zw-link-sweep inline-flex items-center gap-1 font-semibold text-[#25D366]">
+                <a data-zw-track="whatsapp_click" data-zw-label="create.blade" href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}?text={{ rawurlencode('Hallo Harry! Ich interessiere mich für "'.$tour->title.'".') }}" target="_blank" rel="noopener noreferrer" class="zw-link-sweep inline-flex items-center gap-1 font-semibold text-[#25D366]">
                     <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>
                     WhatsApp
                 </a>

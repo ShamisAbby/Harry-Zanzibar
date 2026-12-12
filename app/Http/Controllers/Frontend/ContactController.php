@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Mail\ContactMessageReceivedMail;
 use App\Models\ContactMessage;
+use App\Models\Tour;
 use App\Models\NewsletterSubscriber;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -14,7 +15,11 @@ class ContactController extends Controller
 {
     public function index()
     {
-        return view('frontend.contact.index');
+        // Populates the "Gewünschte Tour" dropdown so the enquiry arrives with
+        // the tour already named, instead of Harry having to ask.
+        $tours = Tour::where('is_active', true)->orderBy('order')->orderBy('title')->get(['id', 'title']);
+
+        return view('frontend.contact.index', compact('tours'));
     }
 
     public function store(Request $request)
@@ -22,8 +27,17 @@ class ContactController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:150',
             'email' => 'required|email|max:255',
+            'phone' => 'nullable|string|max:40',
+            'pickup_location' => 'nullable|string|max:200',
+            'travel_date' => 'nullable|date|after_or_equal:today',
+            'adults' => 'nullable|integer|min:1|max:50',
+            'children' => 'nullable|integer|min:0|max:50',
+            'desired_tour' => 'nullable|string|max:200',
             'subject' => 'nullable|string|max:200',
             'message' => 'required|string|max:3000',
+            // Honeypot: a real visitor never fills a hidden field. Catching
+            // bots here keeps Harry's inbox usable without a CAPTCHA.
+            'website' => 'prohibited',
         ]);
 
         $contactMessage = ContactMessage::create($validated);
@@ -36,7 +50,10 @@ class ContactController extends Controller
             Log::warning('Contact message admin mail failed to send: '.$e->getMessage(), ['contact_message_id' => $contactMessage->id]);
         }
 
-        return back()->with('success', 'Vielen Dank für Ihre Nachricht! Wir melden uns so schnell wie möglich bei Ihnen.');
+        // Redirect to a dedicated thank-you URL rather than back() with a flash
+        // message: Google Ads and GA4 need a distinct destination to count the
+        // conversion, which an in-place flash message cannot provide.
+        return redirect()->route('thank-you')->with('enquiry_type', 'kontaktformular');
     }
 
     public function newsletter(Request $request)

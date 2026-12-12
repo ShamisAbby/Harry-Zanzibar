@@ -60,8 +60,12 @@ class SettingSeeder extends Seeder
             'cta_image' => 'tours/jozani.jpg',
 
             // ── Content blocks ──────────────────────────────────────────────
-            'home_intro_text' => 'Harry ist Ihr deutschsprachiger Ansprechpartner auf Sansibar – von Schnorcheltouren an traumhaften Riffen bis zu individuell geplanten Mehrtagesreisen entlang der schönsten Strände der Insel.',
-            'about_intro_text' => 'Seit vielen Jahren zeigt Harry deutschsprachigen Gästen sein Sansibar: türkisfarbenes Wasser, weiße Sandstrände und die Kultur der Gewürzinsel – persönlich, verlässlich und mit Liebe zum Detail geplant.',
+            'home_intro_text' => 'Private, deutschsprachige Touren und Ausflüge auf Sansibar – geplant von Harry, der auf der Insel geboren und aufgewachsen ist.',
+            // Hero image for the Sansibar Touren listing page. Empty falls
+            // back to the bundled beach photo in public/images.
+            'tours_hero_image' => '',
+            'about_hero_image' => '',
+            'about_intro_text' => 'Harry ist auf Sansibar geboren und aufgewachsen und begleitet seit vielen Jahren deutschsprachige Gäste auf seiner Heimatinsel – persönlich, verlässlich und ohne große Gruppen.',
 
             // ── Brand colors: matched to sister site "Safari Mit Harry" ──
             // deep green / gold / near-black / warm sand ──

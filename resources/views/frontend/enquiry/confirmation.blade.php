@@ -66,7 +66,7 @@
 
         <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
             <a href="{{ route('tours.index') }}" class="zw-btn rounded-full px-6 py-3 text-sm font-semibold text-white" style="background-color:var(--zanzibar-primary);">Weitere Touren entdecken</a>
-            <a href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}" target="_blank" rel="noopener noreferrer" class="zw-btn rounded-full border border-black/15 px-6 py-3 text-sm font-semibold text-[#0F172A]">WhatsApp Kontakt</a>
+            <a data-zw-track="whatsapp_click" data-zw-label="confirmation.blade" href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}" target="_blank" rel="noopener noreferrer" class="zw-btn rounded-full border border-black/15 px-6 py-3 text-sm font-semibold text-[#0F172A]">WhatsApp Kontakt</a>
         </div>
     </div>
 </div>

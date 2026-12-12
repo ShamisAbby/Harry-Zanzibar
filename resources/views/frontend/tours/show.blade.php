@@ -270,6 +270,9 @@
                     @if ($tour->price_hidden)
                         <p class="text-sm text-[#0F172A]/60">Individuelles Angebot</p>
                         <p class="mt-1 font-heading text-2xl font-semibold" style="color:var(--zanzibar-primary);">Preis auf Anfrage</p>
+                        <p class="mt-2 text-sm leading-relaxed text-[#0F172A]/60">
+                            Der Preis hängt von der Personenzahl, dem Abholort und dem gewünschten Programm ab.
+                        </p>
                     @else
                         <p class="text-sm text-[#0F172A]/60">Preis pro Person ab</p>
                         <p class="mt-1 font-heading text-3xl font-semibold" style="color:var(--zanzibar-primary);">{{ number_format((float) $tour->price_from, 0, ',', '.') }} {{ $tour->currency }}</p>
@@ -278,7 +281,7 @@
 
                 <div class="rounded-3xl border border-black/10 bg-white p-6 shadow-sm transition-shadow duration-300 hover:shadow-lg">
                     <h3 class="font-heading text-lg font-semibold" style="color:var(--zanzibar-accent);">
-                        {{ $tour->price_hidden ? 'Individuelle Anfrage stellen' : 'Jetzt anfragen' }}
+                        {{ $tour->price_hidden ? 'Unverbindlich anfragen' : 'Jetzt anfragen' }}
                     </h3>
                     <p class="mt-1 text-sm text-[#0F172A]/60">
                         Unverbindliche Anfrage für &bdquo;{{ $tour->title }}&ldquo; – Harry antwortet persönlich.
@@ -286,7 +289,7 @@
                     <a href="{{ $tour->price_hidden ? route('enquiry.create', $tour->slug) : route('booking.create', $tour->slug) }}"
                        class="zw-btn mt-5 flex w-full items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-white"
                        style="background-color:var(--zanzibar-primary);">
-                        {{ $tour->price_hidden ? 'Anfrage senden' : 'Jetzt buchen' }}
+                        {{ $tour->price_hidden ? 'Unverbindlich anfragen' : 'Jetzt buchen' }}
                     </a>
 
                     <form method="POST" action="{{ route('wishlist.toggle', $tour->id) }}" class="mt-3" id="zw-wishlist-form">
@@ -299,7 +302,7 @@
 
                     <div class="mt-4 flex items-center gap-2 border-t border-black/10 pt-4 text-sm text-[#0F172A]/60">
                         <span>Lieber direkt schreiben?</span>
-                        <a href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}?text={{ rawurlencode('Hallo Harry! Ich interessiere mich für "'.$tour->title.'".') }}" target="_blank" rel="noopener noreferrer" class="zw-link-sweep inline-flex items-center gap-1 font-semibold text-[#25D366]">
+                        <a data-zw-track="whatsapp_click" data-zw-label="show.blade" href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}?text={{ rawurlencode('Hallo Harry! Ich interessiere mich für "'.$tour->title.'".') }}" target="_blank" rel="noopener noreferrer" class="zw-link-sweep inline-flex items-center gap-1 font-semibold text-[#25D366]">
                             <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>
                             WhatsApp
                         </a>

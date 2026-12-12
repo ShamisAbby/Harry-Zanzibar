@@ -6,12 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class ContactMessage extends Model
 {
-    protected $fillable = ['name', 'email', 'subject', 'message', 'is_read'];
+    protected $fillable = [
+        'name', 'email', 'phone', 'pickup_location', 'travel_date',
+        'adults', 'children', 'desired_tour', 'subject', 'message', 'is_read',
+    ];
 
     protected function casts(): array
     {
         return [
             'is_read' => 'boolean',
+            'travel_date' => 'date',
         ];
     }
 }

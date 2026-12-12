@@ -52,12 +52,13 @@ class BookingController extends Controller
 
         $travelersCount = (int) ($validated['travelers_count'] ?? 1);
 
-        // Total price formula: price_from (per person, "ab" price) * travelers_count.
-        // The old Next.js booking form never computed a total client-side - it only
-        // collected the lead and let Harry confirm the real price personally - so
-        // there's no richer formula to port. price_from * travelers_count is the
-        // simplest honest estimate for an admin to review/adjust before confirming.
-        $totalPrice = (float) $tour->price_from * $travelersCount;
+        // No estimated total is stored or shown while prices are quoted on request.
+        // The real figure depends on group size, pick-up point and the programme,
+        // so multiplying a published "from" price produced a number the business
+        // could not honour. Harry confirms the price in his personal reply.
+        $totalPrice = Tour::pricesArePublic()
+            ? (float) $tour->price_from * $travelersCount
+            : null;
 
         $booking = Booking::create([
             'tour_id' => $tour->id,

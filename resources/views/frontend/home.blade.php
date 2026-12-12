@@ -4,6 +4,38 @@
     $title = null;
     $description = 'Individuelle Sansibar Touren, Safari Blue Bootsausflüge und Insel-Erlebnisse mit einem deutschsprachigen, ortsansässigen Reiseleiter. Persönlich geplant, auf Deutsch begleitet.';
     $keywords = 'Sansibar Touren, Zanzibar Tours, Sansibar Safari, Safari Blue, Zanzibar Safari, deutschsprachiger Reiseleiter Sansibar, lokaler Tourguide Zanzibar, Sansibar Ausflüge, Sansibar Reiseleiter Deutsch, Tansania Safari kombinieren';
+
+    /*
+     * Single source of truth for the homepage FAQ.
+     *
+     * Used BOTH by the visible accordion and by the FAQPage structured data
+     * below. They were previously two separate arrays, so the schema kept
+     * serving the old wording after the visible text was corrected — Google
+     * would have read claims the page no longer made.
+     *
+     * It is also defined as a variable rather than inline in the component
+     * attribute: an answer containing double quotes used to close the HTML
+     * attribute early, which stopped the component compiling and printed the
+     * raw PHP array onto the page.
+     */
+    $homeFaqs = [
+        [
+            'question' => 'Sprechen die Reiseleiter wirklich Deutsch?',
+            'answer'   => 'Ja. Harry und sein deutschsprachiges Team begleiten die Touren auf Deutsch – ohne Übersetzung und ohne Missverständnisse.',
+        ],
+        [
+            'question' => 'Bietet Harry auch Safari-Touren an?',
+            'answer'   => 'Auf Sansibar selbst ist die beliebteste Bootstour Safari Blue. Für eine klassische Safari auf dem tansanischen Festland arbeiten wir mit unserem erfahrenen Partnerteam in Arusha zusammen.',
+        ],
+        [
+            'question' => 'Wie läuft die Buchung und Bezahlung ab?',
+            'answer'   => 'Sie können uns über das Buchungsformular oder WhatsApp kontaktieren. Nach der persönlichen Bestätigung erhalten Sie alle weiteren Informationen zur Buchung und Bezahlung.',
+        ],
+        [
+            'question' => 'Sind die Touren auch für Familien mit Kindern geeignet?',
+            'answer'   => 'Ja. Viele unserer Touren sind auch für Familien geeignet. Das Programm und Tempo können wir gerne an die Kinder anpassen.',
+        ],
+    ];
 @endphp
 
 @push('schema')
@@ -11,15 +43,10 @@
 {!! json_encode([
     '@context' => 'https://schema.org',
     '@type' => 'FAQPage',
-    'mainEntity' => collect([
-        ['q' => 'Sprechen die Reiseleiter wirklich Deutsch?', 'a' => 'Ja. Harry und sein Team führen alle Sansibar Touren persönlich auf Deutsch durch – keine Übersetzung, keine Missverständnisse, sondern echte Kommunikation auf Augenhöhe.'],
-        ['q' => 'Bietet Harry auch Safari-Touren an?', 'a' => 'Auf Sansibar selbst ist die beliebteste "Safari" die Bootstour Safari Blue. Für eine klassische Tansania-Safari auf dem Festland vermitteln wir Sie an unsere vertrauten Partner und verbinden das gerne mit Ihrem Sansibar-Aufenthalt.'],
-        ['q' => 'Wie läuft die Buchung und Bezahlung ab?', 'a' => 'Sie stellen eine Anfrage über das Buchungsformular oder WhatsApp, erhalten eine persönliche Bestätigung mit allen Details und bezahlen bequem vor Ort oder per Überweisung.'],
-        ['q' => 'Sind die Touren auch für Familien mit Kindern geeignet?', 'a' => 'Absolut. Viele unserer Ausflüge, etwa Safari Blue oder Prison Island, sind bei Familien besonders beliebt. Wir passen Tempo und Programm gerne an Kinder an.'],
-    ])->map(fn ($f) => [
+    'mainEntity' => collect($homeFaqs)->map(fn ($f) => [
         '@type' => 'Question',
-        'name' => $f['q'],
-        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['a']],
+        'name' => $f['question'],
+        'acceptedAnswer' => ['@type' => 'Answer', 'text' => $f['answer']],
     ])->values(),
 ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
 </script>
@@ -118,6 +145,20 @@
     /* TOURS CAROUSEL — 1 card on phones, 2 on tablets, 4 on desktop.
        Widths are set in JS from the measured viewport so the visible cards
        always fill the row exactly, whatever the breakpoint. */
+    /* "Warum wir" portrait. Explicit CSS rather than Tailwind utilities,
+       which the build purges when nothing previously used them. */
+    .zw-about-polaroid {
+        display: block;
+        width: 100%;
+        height: auto;              /* keep the artwork's own 1.80 ratio */
+        border-radius: 1rem;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, .28);
+    }
+    @media (min-width: 1024px) {
+        /* A touch larger on desktop so it balances the text column beside it. */
+        .zw-about-figure { max-width: 30rem; }
+    }
+
     .zw-carousel { position: relative; overflow: hidden; }
     .zw-carousel-track { display: flex; gap: 1.5rem; will-change: transform; }
     .zw-carousel-item { flex: 0 0 auto; display: flex; }
@@ -144,19 +185,38 @@
                   text-align: center; transition: background .3s ease; }
     .zw-feature:hover { background: rgba(255,255,255,.09); }
 
-    /* COUNTERS — same hairline technique; safe hand-written hover tint. */
-    .zw-counters { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: rgba(0,0,0,.07); }
-    @media (min-width: 1024px) { .zw-counters { grid-template-columns: repeat(4, 1fr); } }
-    .zw-counter { background: #fff; padding: clamp(2rem, 5vw, 3rem) 1.25rem; text-align: center; transition: background .3s ease; }
-    .zw-counter:hover { background: color-mix(in srgb, var(--zanzibar-sand) 45%, white); }
-    .zw-counter-value { font-size: clamp(2rem, 5vw, 3rem); line-height: 1; }
-
     /* CTA SPLIT — taller touch targets and safe padding on small screens. */
     .zw-cta-block { position: relative; display: flex; flex-direction: column; align-items: center;
                     justify-content: center; overflow: hidden; text-align: center;
                     height: clamp(20rem, 42vw, 26.25rem); padding: 2rem 1.5rem; }
     @media (min-width: 640px) { .zw-cta-block { padding: 3rem 2.5rem; } }
     .zw-cta-block img { transition: transform .7s cubic-bezier(.16,1,.3,1); }
+    /* Explicit CSS, not Tailwind utilities: the build purges classes nothing
+       used before, and `h-11`, `min-h-11` and `whitespace-nowrap` are all
+       absent from the compiled stylesheet. The label "Harry auf WhatsApp
+       schreiben" is long in uppercase with wide tracking, so it is allowed to
+       wrap to two lines on narrow screens rather than overflow the card. */
+    .zw-cta-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        min-height: 2.75rem;
+        padding: .7rem 1.5rem;
+        border-radius: 9999px;
+        font-size: .75rem;
+        font-weight: 700;
+        line-height: 1.25;
+        text-transform: uppercase;
+        letter-spacing: .1em;
+        text-align: center;
+        max-width: 100%;
+    }
+    .zw-cta-btn svg { flex: none; }
+    @media (max-width: 380px) {
+        .zw-cta-btn { font-size: .68rem; letter-spacing: .06em; padding-left: 1.1rem; padding-right: 1.1rem; }
+    }
+
     .zw-cta-block:hover img { transform: scale(1.05); }
 </style>
 @endpush
@@ -172,8 +232,8 @@
             </div>
         @empty
             <picture>
-                <source srcset="{{ asset('images/hero-harry-guests.webp') }}" type="image/webp">
-                <img src="{{ asset('images/hero-harry-guests.png') }}" alt="Harry mit Gästen am Strand von Sansibar" class="size-full scale-110 object-cover">
+                <source srcset="{{ asset('images/harry-mit-gaesten.webp') }}" type="image/webp">
+                <img src="{{ asset('images/harry-mit-gaesten.jpg') }}" alt="Harry mit Gästen am Strand von Sansibar" class="size-full scale-110 object-cover">
             </picture>
         @endforelse
     </div>
@@ -188,17 +248,17 @@
     <div class="relative mx-auto w-full max-w-5xl px-5 py-24 text-center sm:px-6 sm:py-28 lg:px-8">
         <p data-reveal class="mb-4 inline-flex items-center gap-2.5 text-[10px] font-semibold uppercase tracking-[0.25em] sm:mb-5 sm:text-[11px] sm:tracking-[0.3em]" style="color:var(--zanzibar-secondary);">
             <span class="zw-hero-rule h-px w-7 opacity-70" style="background-color:var(--zanzibar-secondary);"></span>
-            Ihr deutschsprachiger Guide seit über 12 Jahren
+            Langjährige Erfahrung als deutschsprachiger Reiseleiter auf Sansibar
             <span class="zw-hero-rule h-px w-7 opacity-70" style="background-color:var(--zanzibar-secondary);"></span>
         </p>
 
         <h1 data-reveal class="zw-h1 text-balance font-heading font-semibold text-white drop-shadow-sm" style="transition-delay:.08s;">
-            Sansibar. Auf Deutsch.<br>
-            <em class="font-normal not-italic" style="font-style:italic; color:var(--zanzibar-secondary);">Persönlich erlebt.</em>
+            Deutschsprachige private Touren<br>
+            <em class="font-normal not-italic" style="font-style:italic; color:var(--zanzibar-secondary);">auf Sansibar</em>
         </h1>
 
         <p data-reveal class="zw-lead mx-auto mt-5 max-w-2xl text-balance font-light text-white/85 sm:mt-6" style="transition-delay:.16s;">
-            {{ \App\Models\Setting::get('home_intro_text', 'Harry ist Ihr deutschsprachiger, ortsansässiger Reiseleiter auf Sansibar – von Safari Blue und Schnorcheltouren an traumhaften Riffen bis zu individuell geplanten Mehrtagesreisen entlang der schönsten Strände der Insel.') }}
+            {{ \App\Models\Setting::get('home_intro_text', 'Private, deutschsprachige Touren und Ausflüge auf Sansibar – geplant von Harry, der auf der Insel geboren und aufgewachsen ist.') }}
         </p>
 
         <div data-reveal class="zw-cta-row mt-7 sm:mt-9" style="transition-delay:.24s;">
@@ -250,10 +310,13 @@
 <div class="relative z-10" style="background-color:var(--zanzibar-accent);">
     @php
         $trustItems = [
-            ['kind' => 'rating', 'score' => '4,9', 'label' => 'TripAdvisor &amp; Google &middot; 500+ Bewertungen'],
-            ['kind' => 'text', 'icon' => 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.5 12.5L7 11l1.4-1.4 2.1 2.1 4.6-4.6L16.5 8.5l-6 6Z', 'title' => 'Lizenziert &amp; Versichert', 'label' => 'Zertifizierter Reiseanbieter'],
-            ['kind' => 'text', 'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.97-4.03 9-9 9-1.5 0-2.9-.37-4.14-1.02L3 21l1.02-3.86A8.96 8.96 0 0 1 3 12c0-4.97 4.03-9 9-9s9 4.03 9 9Z', 'title' => '100% Deutschsprachig', 'label' => 'Von der Anfrage bis zur Heimkehr'],
-            ['kind' => 'text', 'icon' => 'M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'title' => 'Nachhaltig &amp; Fair', 'label' => 'Verantwortungsvoller Tourismus'],
+            // Review totals are deliberately not shown: the 500+/800+ figures
+            // on the old site matched no verifiable source. Licence/insurance
+            // and "100% Deutschsprachig" claims removed for the same reason.
+            ['kind' => 'text', 'icon' => 'M12 17.3 6.2 20.6l1.6-6.6L2.7 9.6l6.7-.6L12 2.8l2.6 6.2 6.7.6-5.1 4.4 1.6 6.6Z', 'title' => 'Bewertungen unserer Gäste', 'label' => 'auf Google &amp; TripAdvisor'],
+            ['kind' => 'text', 'icon' => 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.5 12.5L7 11l1.4-1.4 2.1 2.1 4.6-4.6L16.5 8.5l-6 6Z', 'title' => 'Erfahren &amp; zuverlässig', 'label' => 'Persönliche Organisation und lokale Erfahrung auf Sansibar'],
+            ['kind' => 'text', 'icon' => 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.97-4.03 9-9 9-1.5 0-2.9-.37-4.14-1.02L3 21l1.02-3.86A8.96 8.96 0 0 1 3 12c0-4.97 4.03-9 9-9s9 4.03 9 9Z', 'title' => 'Deutschsprachige Betreuung', 'label' => 'Harry und sein deutschsprachiges Team'],
+            ['kind' => 'text', 'icon' => 'M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'title' => 'Lokal &amp; respektvoll', 'label' => 'Lokale Guides und Fahrer, respektvoller Umgang vor Ort'],
         ];
     @endphp
     <div class="zw-trust mx-auto max-w-7xl">
@@ -280,15 +343,46 @@
 {{-- ============ 3 DESTINATION CARDS ============ --}}
 <div class="zw-dest-grid" id="tours-anchor">
     @php
+        /*
+         * Destination cards.
+         *
+         * Two things were wrong here:
+         *   - the Nungwi card pointed at `tours/safari-blue.jpg`, which is a
+         *     mangrove-boardwalk photo: neither Nungwi nor Safari Blue. It now
+         *     uses the Nungwi turtle-sanctuary photo, which is genuinely there.
+         *   - a missing or unreadable file left a blank card showing only the
+         *     alt text. `$destImg` falls back to the hero beach photo, so a
+         *     card always renders something.
+         *
+         * NOTE: comments inside a PHP block must use PHP syntax. Laravel pulls
+         * these blocks out of the template before it strips Blade comments, so
+         * a Blade-style comment here survives into the compiled PHP and fatals
+         * the whole page with a parse error.
+         */
+        $destImg = function (string $key, string $fallback) {
+            $value = trim((string) \App\Models\Setting::get($key, ''));
+            $path  = $value !== '' ? $value : $fallback;
+
+            if (str_starts_with($path, 'http')) {
+                return $path;
+            }
+
+            // Settings may hold a path relative to storage/ or to public/.
+            $disk = public_path('storage/'.ltrim($path, '/'));
+
+            return is_file($disk) ? asset('storage/'.ltrim($path, '/')) : asset($path);
+        };
+
         $destinations = [
-            ['tag' => 'Strandparadies', 'title' => 'Nungwi', 'text' => 'Weiße Strände &middot; Sonnenuntergänge &middot; Dhau-Boote', 'image' => \App\Models\Setting::get('hero_image_1', 'tours/safari-blue.jpg'), 'href' => route('tours.index')],
-            ['tag' => 'Weltkulturerbe', 'title' => 'Stone Town', 'text' => 'Gewürzmärkte &middot; Altstadtgassen &middot; Geschichte', 'image' => \App\Models\Setting::get('about_image', 'tours/stone-town.jpg'), 'href' => route('tours.index')],
-            ['tag' => 'Riff &amp; Meer', 'title' => 'Mnemba', 'text' => 'Schnorcheln &middot; Korallenriff &middot; Klares Wasser', 'image' => \App\Models\Setting::get('hero_image_2', 'tours/mnemba.jpg'), 'href' => route('tours.index')],
+            ['tag' => 'Strandparadies', 'title' => 'Nungwi', 'text' => 'Weiße Strände &middot; Sonnenuntergänge &middot; Dhau-Boote', 'image' => $destImg('hero_image_1', 'tours/nord-sansibar.jpg'), 'href' => route('tours.index')],
+            ['tag' => 'Weltkulturerbe', 'title' => 'Stone Town', 'text' => 'Gewürzmärkte &middot; Altstadtgassen &middot; Geschichte', 'image' => $destImg('about_image', 'tours/stone-town.jpg'), 'href' => route('tours.index')],
+            ['tag' => 'Riff &amp; Meer', 'title' => 'Mnemba', 'text' => 'Schnorcheln &middot; Korallenriff &middot; Klares Wasser', 'image' => $destImg('hero_image_2', 'tours/mnemba.jpg'), 'href' => route('tours.index')],
         ];
     @endphp
     @foreach ($destinations as $dest)
         <a href="{{ $dest['href'] }}" data-reveal style="transition-delay:{{ $loop->index * 0.08 }}s;" class="zw-dest">
-            <img src="{{ asset('storage/'.$dest['image']) }}" alt="{{ $dest['title'] }}" loading="lazy">
+            <img src="{{ $dest['image'] }}" alt="{{ $dest['title'] }} auf Sansibar" loading="lazy" decoding="async"
+                 onerror="this.onerror=null;this.src='{{ asset('images/harry-mit-gaesten.jpg') }}';">
             <div class="zw-dest-scrim"></div>
             <div class="zw-dest-tint"></div>
             <div class="zw-dest-body text-white">
@@ -312,7 +406,7 @@
             Ihr maßgeschneidertes Sansibar-Erlebnis &ndash; <em class="not-italic" style="font-style:italic; color:var(--zanzibar-primary);">persönlich geplant auf Deutsch</em>
         </h2>
         <p class="zw-lead mx-auto mt-6 max-w-2xl text-[#0F172A]/60">
-            Harry kennt Sansibar wie seine Westentasche. Vom Sonnenaufgang am Strand von Nungwi über die Safari-Blue-Bootstour im türkisfarbenen Riff bis zu den Gewürzgärten von Stone Town &ndash; jede Tour wird persönlich auf Sie zugeschnitten. Keine Pauschalreisen, keine Kompromisse.
+            Harry kennt Sansibar wie seine Westentasche. Vom Sonnenaufgang am Strand von Nungwi über die Safari-Blue-Bootstour bis zu den historischen Gassen Stone Towns und den Gewürzfarmen Sansibars &ndash; jede Tour wird auf Sie zugeschnitten. Keine Pauschalreisen, keine Kompromisse.
         </p>
     </div>
 </section>
@@ -378,7 +472,7 @@
                     Der Unterschied,<br>den Sie <em class="not-italic" style="font-style:italic; color:var(--zanzibar-secondary);">spüren werden</em>
                 </h2>
                 <p class="zw-lead mt-5 max-w-lg text-white/70">
-                    Jambo! Ich bin Harry, Ihr deutschsprachiger, ortsansässiger Reiseleiter auf Sansibar. Wir sind kein Massentourismusbüro &ndash; jede Tour, die wir planen, ist einzigartig und abgestimmt auf Ihre Wünsche, Ihr Budget und Ihre Vorstellung vom perfekten Inselurlaub.
+                    Jambo! Ich bin Harry, auf Sansibar geboren und aufgewachsen. Gemeinsam mit meinem Team organisiere ich private, deutschsprachige Touren und Ausflüge auf Sansibar. Wir zeigen Ihnen nicht nur die bekannten Sehenswürdigkeiten, sondern auch das Leben, die Kultur und die Menschen unserer Insel.
                 </p>
                 <div class="mt-8">
                     <a href="{{ route('about') }}" class="zw-btn inline-flex items-center gap-2 rounded-full px-7 py-3 text-xs font-bold uppercase tracking-widest" style="background-color:var(--zanzibar-secondary); color:var(--zanzibar-accent);">
@@ -388,20 +482,37 @@
                 </div>
             </div>
 
-            <div data-reveal="right" class="mx-auto w-full max-w-md">
+            {{--
+                The artwork is a finished composition: a polaroid on a painted
+                navy card with a "Zanzibar Pole Pole" stamp, 483x269 (ratio 1.80).
+
+                It was previously given a fixed height with object-cover, which
+                demanded a ratio of roughly 1.32 and therefore cropped the sides
+                — slicing off the polaroid's white frame and cutting through the
+                stamp. Letting the image keep its own aspect ratio shows the
+                composition as it was designed.
+
+                width/height are declared so the browser reserves the space
+                before the file loads, which avoids a layout shift here.
+            --}}
+            <div data-reveal="right" class="zw-about-figure mx-auto w-full max-w-md">
                 <picture>
                     <source srcset="{{ asset('images/about-harry-polaroid.webp') }}" type="image/webp">
-                    <img src="{{ asset('images/about-harry-polaroid.png') }}" alt="Harry an einem Strand auf Sansibar" loading="lazy" class="w-full rounded-2xl object-cover shadow-2xl" style="height:clamp(16rem, 40vw, 21.25rem);">
+                    <img src="{{ asset('images/about-harry-polaroid.png') }}"
+                         alt="Harry, deutschsprachiger Reiseleiter, an einem Strand auf Sansibar"
+                         width="483" height="269"
+                         loading="lazy" decoding="async"
+                         class="zw-about-polaroid">
                 </picture>
             </div>
         </div>
 
         <div data-reveal="zoom" class="zw-feature-grid mt-14 lg:mt-20">
             @foreach ([
-                ['icon' => 'M5 8h14M5 8a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M9 12h6', 'title' => 'Deutschsprachig', 'text' => 'Persönliche Betreuung auf Deutsch &ndash; von der ersten Anfrage bis zur sicheren Heimkehr.'],
+                ['icon' => 'M5 8h14M5 8a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v1a2 2 0 0 1-2 2M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M9 12h6', 'title' => 'Deutschsprachig', 'text' => 'Persönliche Beratung und Betreuung auf Deutsch durch Harry und sein Team.'],
                 ['icon' => 'M4 21v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6M8 13V7a4 4 0 1 1 8 0v6', 'title' => 'Maßgeschneidert', 'text' => 'Individuelle Sansibar Touren statt Pauschalprogramm &ndash; abgestimmt auf Ihre Wünsche.'],
-                ['icon' => 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.5 12.5L7 11l1.4-1.4 2.1 2.1 4.6-4.6L16.5 8.5l-6 6Z', 'title' => 'Sicher &amp; Zuverlässig', 'text' => 'Ortsansässig, erfahren und mit über 12 Jahren Praxis auf Sansibar.'],
-                ['icon' => 'M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'title' => 'Nachhaltig', 'text' => 'Wir schützen, was wir zeigen &ndash; verantwortungsvoller Tourismus für die Insel von morgen.'],
+                ['icon' => 'M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.5 12.5L7 11l1.4-1.4 2.1 2.1 4.6-4.6L16.5 8.5l-6 6Z', 'title' => 'Sicher &amp; Zuverlässig', 'text' => 'Lokale Erfahrung, persönliche Betreuung und eine sorgfältige Organisation Ihrer Tour.'],
+                ['icon' => 'M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'title' => 'Lokal &amp; respektvoll', 'text' => 'Wir arbeiten mit lokalen Guides und Fahrern und achten auf einen respektvollen Umgang mit Natur, Tieren und lokalen Gemeinschaften.'],
             ] as $f)
                 <div class="zw-feature">
                     <div class="mx-auto flex size-12 items-center justify-center rounded-2xl sm:size-14" style="background-color:rgba(212,160,23,.15);">
@@ -440,7 +551,8 @@
             @endphp
             @foreach ($teaserImages as $i => $img)
                 <div data-reveal style="transition-delay:{{ min($i, 4) * 0.06 }}s;" class="zw-media-zoom overflow-hidden rounded-xl sm:rounded-2xl {{ $i === 0 ? 'col-span-2 row-span-2' : '' }}">
-                    <img src="{{ asset('storage/'.$img['src']) }}" alt="{{ $img['label'] }}" loading="lazy" class="aspect-square size-full object-cover">
+                    <img src="{{ asset('storage/'.$img['src']) }}" alt="{{ $img['label'] }} – Sansibar" loading="lazy" decoding="async" class="aspect-square size-full object-cover"
+                         onerror="this.onerror=null;this.src='{{ asset('images/harry-mit-gaesten.jpg') }}';">
                 </div>
             @endforeach
         </div>
@@ -460,7 +572,7 @@
                     <x-star-rating rating="4.9" size="size-4" />
                     <span class="font-heading text-2xl font-bold" style="color:var(--zanzibar-accent);">4,9/5</span>
                 </div>
-                <div class="mt-0.5 text-xs text-[#0F172A]/50">Basierend auf 800+ Bewertungen</div>
+                <div class="mt-0.5 text-xs text-[#0F172A]/50">Bewertungen unserer Gäste auf Google &amp; TripAdvisor</div>
             </div>
         </div>
 
@@ -489,27 +601,6 @@
                 </figure>
             @endforeach
         </div>
-    </div>
-</section>
-
-{{-- ============ COUNTERS ============ --}}
-<section class="border-y border-black/[.06] bg-white">
-    @php
-        $counters = [
-            ['icon' => 'M9 20l-5.447-2.724A1 1 0 0 1 3 16.382V5.618a1 1 0 0 1 1.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0 0 21 18.382V7.618a1 1 0 0 0-.553-.894L15 4m0 13V4m0 0L9 7', 'value' => '25+', 'label' => 'Sansibar Touren'],
-            ['icon' => 'M9 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm0 2c-3 0-6 1.5-6 4v2h12v-2c0-2.5-3-4-6-4Zm7-6.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Zm0 1.5c-1 0-2.2.3-3.1.9 1.3.9 2.1 2.2 2.1 3.6v2h5v-2c0-2.2-2-4.5-4-4.5Z', 'value' => '4.800+', 'label' => 'Zufriedene Gäste'],
-            ['icon' => 'M12 8v4l3 2M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Z', 'value' => '12+', 'label' => 'Jahre Erfahrung'],
-            ['icon' => 'M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Zm0-9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z', 'value' => '20+', 'label' => 'Herkunftsländer'],
-        ];
-    @endphp
-    <div class="zw-counters mx-auto max-w-7xl">
-        @foreach ($counters as $i => $c)
-            <div data-reveal style="transition-delay:{{ $i * 0.06 }}s;" class="zw-counter">
-                <svg class="mx-auto size-6 sm:size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" style="color:var(--zanzibar-secondary);"><path d="{{ $c['icon'] }}"/></svg>
-                <div class="zw-counter-value font-heading mt-3 font-bold" style="color:var(--zanzibar-primary);">{{ $c['value'] }}</div>
-                <p class="mt-2 text-[10px] font-semibold uppercase tracking-widest text-[#0F172A]/45 sm:text-xs">{{ $c['label'] }}</p>
-            </div>
-        @endforeach
     </div>
 </section>
 
@@ -542,40 +633,52 @@
             <h2 class="zw-h2 mt-6 font-heading font-semibold" style="color:var(--zanzibar-accent);">Gut zu wissen</h2>
         </div>
 
-        <x-faq-accordion :faqs="[
-            ['question' => 'Sprechen die Reiseleiter wirklich Deutsch?', 'answer' => 'Ja. Harry und sein Team führen alle Sansibar Touren persönlich auf Deutsch durch – keine Übersetzung, keine Missverständnisse, sondern echte Kommunikation auf Augenhöhe.'],
-            ['question' => 'Bietet Harry auch Safari-Touren an?', 'answer' => 'Auf Sansibar selbst ist die beliebteste "Safari" die Bootstour Safari Blue. Für eine klassische Tansania-Safari auf dem Festland vermitteln wir Sie an unsere vertrauten Partner über unsere Schwesterseite Safari Mit Harry und verbinden das gerne mit Ihrem Sansibar-Aufenthalt.'],
-            ['question' => 'Wie läuft die Buchung und Bezahlung ab?', 'answer' => 'Sie stellen eine Anfrage über das Buchungsformular oder WhatsApp, erhalten eine persönliche Bestätigung mit allen Details und bezahlen bequem vor Ort oder per Überweisung.'],
-            ['question' => 'Sind die Touren auch für Familien mit Kindern geeignet?', 'answer' => 'Absolut. Viele unserer Ausflüge, etwa Safari Blue oder Prison Island, sind bei Familien besonders beliebt. Wir passen Tempo und Programm gerne an Kinder an.'],
-        ]" />
+        <x-faq-accordion :faqs="$homeFaqs" />
     </div>
 </section>
 
 {{-- ============ CTA DOUBLE BLOCK (flush split images) ============ --}}
 <div class="grid grid-cols-1 lg:grid-cols-2">
     <div data-reveal="left" class="zw-cta-block group">
-        <img src="{{ asset('storage/'.\App\Models\Setting::get('cta_image', 'tours/jozani.jpg')) }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover">
+        <img src="{{ asset('storage/'.\App\Models\Setting::get('cta_image', 'tours/jozani.jpg')) }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover"
+             onerror="this.onerror=null;this.src='{{ asset('images/harry-mit-gaesten.jpg') }}';">
         <div class="absolute inset-0" style="background:linear-gradient(135deg, color-mix(in srgb, var(--zanzibar-primary) 88%, transparent), rgba(26,26,26,.6));"></div>
         <div class="relative z-10 text-white">
             <span class="text-[10px] font-bold uppercase tracking-[0.3em]" style="color:var(--zanzibar-secondary);">Maßgeschneidert</span>
             <h2 class="zw-h3 mt-3 font-heading font-bold">Planen Sie Ihre<br><em class="not-italic" style="font-style:italic; color:var(--zanzibar-secondary);">individuelle Tour</em></h2>
             <p class="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-white/75">Kein Standardprogramm. Wir gestalten Ihre Sansibar-Reise nach Ihren Wünschen &ndash; unverbindlich und kostenlos.</p>
-            <a href="{{ route('contact') }}" class="zw-btn mt-7 inline-flex h-11 items-center justify-center gap-2 rounded-full px-7 text-xs font-bold uppercase tracking-widest" style="background-color:var(--zanzibar-secondary); color:var(--zanzibar-accent);">
-                Kostenlose Anfrage
+            {{-- Wording per the brief: "Unverbindlich anfragen" is the main CTA
+                 site-wide. `px-6` + `whitespace-nowrap` keep the longer label on
+                 one line; `min-h-11` lets it grow instead of clipping if a
+                 translation gets longer still. --}}
+            <a href="{{ route('contact') }}"
+               data-zw-track="enquiry_click" data-zw-label="home-cta-block"
+               class="zw-btn zw-cta-btn mt-7"
+               style="background-color:var(--zanzibar-secondary); color:var(--zanzibar-accent);">
+                Unverbindlich anfragen
             </a>
         </div>
     </div>
 
     <div data-reveal="right" class="zw-cta-block group">
-        <img src="{{ asset('storage/'.\App\Models\Setting::get('hero_image_3', 'tours/nord-sansibar.jpg')) }}" alt="" loading="lazy" class="absolute inset-0 size-full object-cover">
+        <img src="{{ asset('storage/'.\App\Models\Setting::get('hero_image_3', 'tours/nord-sansibar.jpg')) }}" alt="" loading="lazy" decoding="async" class="absolute inset-0 size-full object-cover"
+             onerror="this.onerror=null;this.src='{{ asset('images/harry-mit-gaesten.jpg') }}';">
         <div class="absolute inset-0" style="background:linear-gradient(135deg, rgba(26,26,26,.82), color-mix(in srgb, var(--zanzibar-primary) 55%, transparent));"></div>
         <div class="relative z-10 text-white">
             <span class="text-[10px] font-bold uppercase tracking-[0.3em]" style="color:var(--zanzibar-secondary);">Direkt sprechen</span>
             <h2 class="zw-h3 mt-3 font-heading font-bold">Sprechen Sie mit<br><em class="not-italic" style="font-style:italic; color:var(--zanzibar-secondary);">Ihrem Guide</em></h2>
             <p class="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-white/75">Harry und sein Team stehen Ihnen persönlich per WhatsApp, E-Mail oder Telefon zur Verfügung.</p>
-            <a href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}" target="_blank" rel="noopener noreferrer" class="zw-btn mt-7 inline-flex h-11 items-center justify-center gap-2 rounded-full px-7 text-xs font-bold uppercase tracking-widest text-white" style="background-color:#25D366;">
-                <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>
-                WhatsApp schreiben
+            {{-- This was the only WhatsApp link on the site with no prefilled
+                 message, so it opened an empty chat and the guest had to start
+                 from scratch. Now matches the rest: WhatsApp green is kept
+                 deliberately because people recognise it instantly. --}}
+            <a data-zw-track="whatsapp_click" data-zw-label="home-cta-block"
+               href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}?text={{ rawurlencode('Hallo Harry, wir interessieren uns für eine private Tour auf Sansibar. Unser Hotel ist … und wir sind … Personen.') }}"
+               target="_blank" rel="noopener noreferrer"
+               class="zw-btn zw-cta-btn mt-7 text-white"
+               style="background-color:#25D366;">
+                <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>
+                Harry auf WhatsApp schreiben
             </a>
         </div>
     </div>
@@ -649,11 +752,15 @@
         if (!originals.length) return;
 
         var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var clones = [], perView = 4, cardW = 0, idx = 0, busy = false, timer = null;
+        var clones = [], perView = 3, cardW = 0, idx = 0, busy = false, timer = null;
 
         function getPerView() {
+            /* Three cards on desktop, not four. At four the cards were narrow
+               enough that titles and excerpts truncated ("Halbtägig (ca. 4 Stunc",
+               "eines der..."). Three gives each card room to show its full
+               heading and a usable excerpt. Tablet and phone are unchanged. */
             var w = window.innerWidth;
-            return w >= 1024 ? 4 : (w >= 640 ? 2 : 1);
+            return w >= 1024 ? 3 : (w >= 640 ? 2 : 1);
         }
         function loops() { return originals.length > perView; }
         function stepPx() { return cardW + GAP; }
@@ -693,6 +800,22 @@
                     var cl = c.cloneNode(true);
                     cl.setAttribute('aria-hidden', 'true');
                     cl.style.width = cardW + 'px';
+
+                    /* Carousel clones duplicate every tour card so the loop can
+                       wrap seamlessly. aria-hidden already hides them from
+                       screen readers, but their links stayed in the tab order,
+                       giving keyboard users 16 tab stops for 8 tours and
+                       presenting each tour URL to the page twice.
+                       Removing them from the tab order and from the
+                       accessibility tree keeps the visual loop identical while
+                       leaving exactly one reachable copy of each tour.
+                       The server-rendered HTML is unaffected: crawlers already
+                       receive 8 cards, since these clones are created in JS. */
+                    cl.querySelectorAll('a, button').forEach(function (el) {
+                        el.setAttribute('tabindex', '-1');
+                        el.setAttribute('aria-hidden', 'true');
+                    });
+
                     track.appendChild(cl);
                     clones.push(cl);
                 });

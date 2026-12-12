@@ -22,14 +22,13 @@
 
     <h2>3. Zahlung</h2>
     <p>
-        Sofern nicht anders vereinbart, erfolgt die Zahlung vor Ort in bar oder per Überweisung
-        gemäß den in der Buchungsbestätigung genannten Konditionen.
+        Die Zahlungsbedingungen werden dem Gast vor der Buchung schriftlich mitgeteilt.
     </p>
 
     <h2>4. Stornierung</h2>
     <p>
-        Stornierungen sind bis 24 Stunden vor Tourbeginn kostenfrei möglich, sofern nicht anders in
-        der individuellen Buchungsbestätigung angegeben.
+        Die jeweiligen Stornierungsbedingungen werden dem Gast vor der verbindlichen Buchung
+        mitgeteilt und hängen von der gebuchten Leistung ab.
     </p>
 
     <h2>5. Haftung</h2>
@@ -40,10 +39,9 @@
 
     <h2>6. Anwendbares Recht</h2>
     <p>Es gilt das Recht der Vereinigten Republik Tansania.</p>
-
-    <p class="mt-8 text-xs text-[#0F172A]/50">
-        Hinweis: Diese Vorlage ersetzt keine individuelle Rechtsberatung und sollte vor
-        Veröffentlichung geprüft und an die tatsächlichen Geschäftsbedingungen angepasst werden.
-    </p>
+    {{-- Internal note (not rendered): this text should be reviewed by a
+         German lawyer. The previous customer-facing "Diese Vorlage ersetzt
+         keine Rechtsberatung" disclaimer has been removed - visitors must
+         never see developer or template instructions. --}}
 </x-legal-page>
 @endsection

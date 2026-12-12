@@ -20,10 +20,20 @@
                 <span class="text-sm font-semibold uppercase tracking-widest" style="color:var(--zanzibar-primary);">Buchungsanfrage</span>
                 <h1 class="mt-3 text-balance font-heading text-3xl font-semibold sm:text-4xl" style="color:var(--zanzibar-accent);">{{ $tour->title }}</h1>
                 <p class="mt-3 text-[#0F172A]/70">
-                    Preis pro Person ab
-                    <strong style="color:var(--zanzibar-primary);">{{ number_format((float) $tour->price_from, 0, ',', '.') }} {{ $tour->currency }}</strong>
-                    &middot; {{ $tour->duration_label }}
+                    @if (! $tour->price_hidden)
+                        Preis pro Person ab
+                        <strong style="color:var(--zanzibar-primary);">{{ number_format((float) $tour->price_from, 0, ',', '.') }} {{ $tour->currency }}</strong>
+                        &middot;
+                    @else
+                        <strong style="color:var(--zanzibar-primary);">Preis auf Anfrage</strong> &middot;
+                    @endif
+                    {{ $tour->duration_label }}
                 </p>
+                @if ($tour->price_hidden)
+                    <p class="mt-2 text-sm text-[#0F172A]/60">
+                        Der Preis hängt von der Personenzahl, dem Abholort und dem gewünschten Programm ab.
+                    </p>
+                @endif
             </div>
             <div class="zw-media-zoom h-32 w-full overflow-hidden rounded-2xl shadow-md sm:w-48">
                 <img src="{{ $tour->featured_image_url }}" alt="{{ $tour->title }}" class="size-full object-cover">
@@ -82,7 +92,7 @@
 
             <div class="mt-4 flex items-center gap-2 border-t border-black/10 pt-4 text-sm text-[#0F172A]/60">
                 <span>Lieber direkt schreiben?</span>
-                <a href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}?text={{ rawurlencode('Hallo Harry! Ich interessiere mich für "'.$tour->title.'".') }}" target="_blank" rel="noopener noreferrer" class="zw-link-sweep inline-flex items-center gap-1 font-semibold text-[#25D366]">
+                <a data-zw-track="whatsapp_click" data-zw-label="create.blade" href="https://wa.me/{{ \App\Models\Setting::get('whatsapp_number', '255628256724') }}?text={{ rawurlencode('Hallo Harry! Ich interessiere mich für "'.$tour->title.'".') }}" target="_blank" rel="noopener noreferrer" class="zw-link-sweep inline-flex items-center gap-1 font-semibold text-[#25D366]">
                     <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>
                     WhatsApp
                 </a>

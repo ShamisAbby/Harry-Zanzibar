@@ -15,7 +15,7 @@
 
     $currency = $tour->currency === 'EUR' ? '€' : $tour->currency;
     $price = $tour->price_hidden ? null : number_format((float) $tour->price_from, 0, ',', '.');
-    $fallbackImg = asset('images/hero-harry-guests.png');
+    $fallbackImg = asset('images/harry-mit-gaesten.jpg');
 @endphp
 
 <article class="zw-tc">
@@ -29,7 +29,7 @@
             @if ($price)
                 ab <span>{{ $price }} {{ $currency }}</span>
             @else
-                Preis auf Anfrage
+                <span>Preis auf Anfrage</span>
             @endif
         </span>
 
@@ -55,11 +55,13 @@
 
         <div class="zw-tc-foot">
             <div>
-                <div class="zw-tc-from">Ab pro Person</div>
+                {{-- "Ab pro Person" only makes sense next to an actual figure. --}}
                 @if ($price)
+                    <div class="zw-tc-from">Ab pro Person</div>
                     <div class="zw-tc-amount">{{ $price }}<small>{{ $currency }}</small></div>
                 @else
-                    <div class="zw-tc-amount" style="font-size:1.05rem;">Auf Anfrage</div>
+                    <div class="zw-tc-from">Individuelles Angebot</div>
+                    <div class="zw-tc-amount" style="font-size:1.05rem;">Preis auf Anfrage</div>
                 @endif
             </div>
             <a href="{{ route('tours.show', $tour->slug) }}" class="zw-tc-btn">

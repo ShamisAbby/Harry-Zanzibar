@@ -15,7 +15,17 @@
         $colorAccent = \App\Models\Setting::get('color_accent', '#1A1A1A');
         $colorSand = \App\Models\Setting::get('color_sand', '#E9DFC8');
         $defaultDescription = 'Individuelle Sansibar Touren, Tagesausflüge und Insel-Erlebnisse mit einem deutschsprachigen Reiseleiter vor Ort.';
-        $pageTitle = trim(($title ?? null) ? $title.' | '.$siteName : $siteName);
+        // Append the site name only when the page title does not already carry
+        // the brand. Every tour's stored meta_title ends with "| Harry Sansibar",
+        // so the old unconditional concatenation produced
+        // "… | Harry Sansibar | Harry Deutscher Reiseleiter Zanzibar" — 110+
+        // characters, truncated mid-brand in Google.
+        $pageTitle = trim($title ?? '');
+        if ($pageTitle === '') {
+            $pageTitle = $siteName;
+        } elseif (stripos($pageTitle, 'Harry') === false) {
+            $pageTitle .= ' | '.$siteName;
+        }
         $pageDescription = $description ?? $defaultDescription;
         $ogImage = $ogImage ?? asset('images/og-default.jpg');
     @endphp
@@ -56,13 +66,18 @@
         'name' => $siteName,
         'alternateName' => 'Harry Sansibar',
         'url' => config('app.url'),
+        // Google uses this for the knowledge panel / rich results.
+        'logo' => asset('images/logo.png'),
+        'image' => asset('images/icon-512.png'),
         'description' => $defaultDescription,
         'telephone' => '+'.$whatsapp,
         'email' => \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com'),
+        // No street address is published: there is no public office. Stating a
+        // private location as a business address would be inaccurate, and
+        // inaccurate address data in schema can harm local search trust.
         'address' => [
             '@type' => 'PostalAddress',
-            'addressLocality' => 'Nungwi',
-            'addressRegion' => 'Sansibar',
+            'addressLocality' => 'Sansibar',
             'addressCountry' => 'TZ',
         ],
         'sameAs' => array_values(array_filter([
@@ -94,6 +109,27 @@
         .font-heading { font-family: 'Cormorant Garamond', serif; }
         .font-script { font-family: 'Cormorant Garamond', serif; font-style: italic; font-weight: 500; line-height: 1; }
 
+        /* ══ HORIZONTAL OVERFLOW GUARD ═══════════════════════════════
+           The reveal animations below slide elements 32px left/right before
+           they animate in, so anything sitting at the edge of the viewport
+           pushes the document 32px wider and the page gets a horizontal
+           scrollbar on mobile.
+
+           MUST be `clip`, not `hidden`. Per spec, `overflow-x: hidden` forces
+           the other axis to compute to `auto`, which turns the element into a
+           scroll container and silently breaks `position: sticky` — the
+           booking sidebar on the tour pages relies on it. `clip` blocks the
+           horizontal scroll without creating a scroll container.
+
+           Both html and body need it: the viewport takes its overflow from
+           html, so setting it on body alone does not reliably clip. */
+        html { overflow-x: clip; }
+        body { overflow-x: clip; max-width: 100%; }
+
+        /* Media can still blow out a container on its own. */
+        img, video, iframe, svg, canvas { max-width: 100%; }
+        img, video { height: auto; }
+
         [data-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.16,1,.3,1), transform .8s cubic-bezier(.16,1,.3,1); }
         [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
         [data-reveal="left"] { transform: translateX(-32px); }
@@ -108,6 +144,80 @@
         #zw-header.is-scrolled { background-color: rgba(255,255,255,.72); backdrop-filter: blur(16px) saturate(160%); -webkit-backdrop-filter: blur(16px) saturate(160%); box-shadow: 0 1px 24px rgba(15,23,42,.08); border-bottom: 1px solid rgba(255,255,255,.4); }
         #zw-header.is-scrolled .zw-nav-link { color: var(--zanzibar-accent); }
         #zw-header.is-scrolled .zw-brand-text { color: var(--zanzibar-accent); }
+
+        /* Logo swap: white over the transparent hero header, full colour once
+           the header becomes solid. Both are stacked in the same grid cell so
+           the swap causes no layout shift. */
+        /* Sizes are set here, not with Tailwind height utilities: the build
+           purges classes that nothing used before, and `h-11` was absent from
+           the compiled CSS, so the logo fell back to its intrinsic 120px and
+           dominated the 72px header. Explicit CSS in this inline block always
+           ships. */
+        .zw-brand { display: grid; align-items: center; }
+        .zw-brand-logo {
+            grid-area: 1 / 1;
+            height: 38px;
+            width: auto;
+            transition: opacity .3s ease;
+        }
+        @media (min-width: 640px) { .zw-brand-logo { height: 44px; } }
+        .zw-brand-logo--dark { opacity: 0; }
+        #zw-header.is-scrolled .zw-brand-logo--light { opacity: 0; }
+        #zw-header.is-scrolled .zw-brand-logo--dark { opacity: 1; }
+
+        .zw-footer-logo { height: 44px; width: auto; }
+
+        /* ── Page hero band ───────────────────────────────────────────────
+           For pages that would otherwise open on a light background, where the
+           transparent header's white logo and navigation become unreadable.
+           Top padding clears the 72px fixed header. */
+        .zw-page-hero {
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            min-height: 20rem;
+            padding: 9rem 0 3rem;
+            overflow: hidden;
+            isolation: isolate;
+        }
+        @media (min-width: 768px) {
+            .zw-page-hero { min-height: 24rem; padding: 11rem 0 4rem; }
+        }
+        .zw-page-hero-img {
+            position: absolute; inset: 0; z-index: -2;
+            width: 100%; height: 100%;
+            object-fit: cover; object-position: center 40%;
+        }
+        /* Darkest at the top, where the header sits. */
+        .zw-page-hero-scrim {
+            position: absolute; inset: 0; z-index: -1;
+            background: linear-gradient(180deg, rgba(10,25,41,.74) 0%, rgba(10,25,41,.26) 42%, rgba(10,25,41,.58) 100%);
+        }
+        .zw-page-hero-tint {
+            position: absolute; inset: 0; z-index: -1;
+            background: linear-gradient(120deg, color-mix(in srgb, var(--zanzibar-accent) 38%, transparent), transparent 58%);
+        }
+        .zw-page-hero-inner { position: relative; width: 100%; }
+        .zw-page-hero-eyebrow {
+            display: inline-block;
+            font-size: .75rem; font-weight: 700;
+            letter-spacing: .22em; text-transform: uppercase;
+            color: var(--zanzibar-secondary);
+            margin-bottom: .75rem;
+        }
+        .zw-page-hero-title {
+            font-size: clamp(2rem, 5vw, 3.25rem);
+            font-weight: 600; line-height: 1.1;
+            color: #fff;
+            text-shadow: 0 2px 18px rgba(0,0,0,.35);
+        }
+        .zw-page-hero-sub {
+            margin-top: 1rem; max-width: 40rem;
+            font-size: 1.0625rem; line-height: 1.7;
+            color: rgba(255,255,255,.88);
+        }
+
+        .zw-drawer-logo { height: 34px; width: auto; }
         #zw-header.is-scrolled .zw-brand-icon { color: var(--zanzibar-primary); }
 
         /* Gentle floating motion for decorative hero icons */
@@ -249,6 +359,11 @@
         @media (prefers-reduced-motion: reduce) {
             body { opacity: 1; transition: none; }
         }
+        /* Safety net: .zw-loaded is added by JS. Without this, a blocked or
+           failed script leaves every page as a blank white screen. */
+        @media (scripting: none) {
+            body { opacity: 1; transition: none; }
+        }
 
         /* Parallax hero media: a background image/element that drifts slower
            than scroll for a subtle sense of depth. JS updates --zw-parallax-y. */
@@ -280,20 +395,36 @@
         .zw-eyebrow::after { content: ''; position: absolute; left: 0; bottom: 0; width: 2.5rem; height: 2px; background: var(--zanzibar-secondary); border-radius: 999px; }
     </style>
 
+    {{-- Second safety net for browsers without `@media (scripting: none)`. --}}
+    <noscript><style>body { opacity: 1 !important; transition: none !important; }</style></noscript>
+
     @stack('head')
+    @include('partials.tracking')
+    {{-- Favicon set. The site previously declared none at all, so browsers
+         fell back to a default globe and the tab was unbranded. Built from the
+         circular mark; the .ico carries 16/32/48px for older browsers. --}}
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/favicon-32x32.png') }}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/favicon-16x16.png') }}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/apple-touch-icon.png') }}">
+    <link rel="manifest" href="{{ asset('site.webmanifest') }}">
+    <meta name="theme-color" content="#1B3A5C">
+
 </head>
 <body class="bg-white text-[#0F172A] antialiased" style="color:var(--zanzibar-accent);">
 
 <!-- ============ HEADER ============ -->
 <header id="zw-header" class="fixed inset-x-0 top-0 z-50 transition-all duration-300">
     <div class="mx-auto flex h-18 max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-8">
-        <a href="{{ route('home') }}" class="flex items-center gap-2.5 leading-tight">
-            <svg class="zw-brand-icon size-9 shrink-0 text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c-2 2-3 4-3 6.5S10 14 12 15c2-1 3-3 3-5.5S14 5 12 3Z"/><path d="M4 15c2.5 1.5 5 1.5 8 0s5.5-1.5 8 0M4 19c2.5 1.5 5 1.5 8 0s5.5-1.5 8 0"/></svg>
-            <span class="zw-brand-text text-white transition-colors">
-                <span class="font-script block text-2xl">Harry</span>
-                <span class="-mt-1 block text-[9px] font-semibold uppercase tracking-[0.18em] opacity-90">Deutscher Reiseleiter</span>
-                <span class="font-script block -mt-0.5 text-base">Sansibar</span>
-            </span>
+        <a href="{{ route('home') }}" class="zw-brand leading-tight" aria-label="{{ $siteName }} – Startseite">
+            {{-- Two files rather than a CSS filter: the mark is multi-colour, so
+                 filtering it to white would flatten the palm, sun and sea. The
+                 white version shows over the hero, the full-colour one once the
+                 header turns solid on scroll. --}}
+            <img src="{{ asset('images/logo-white.png') }}" srcset="{{ asset('images/logo-white.png') }} 1x"
+                 alt="{{ $siteName }}" class="zw-brand-logo zw-brand-logo--light" width="350" height="120" fetchpriority="high">
+            <img src="{{ asset('images/logo.png') }}" srcset="{{ asset('images/logo@2x.png') }} 2x"
+                 alt="" aria-hidden="true" class="zw-brand-logo zw-brand-logo--dark" width="350" height="120">
         </a>
 
         <nav class="hidden items-center gap-1 lg:flex">
@@ -333,7 +464,8 @@
 <div id="zw-drawer-overlay" class="fixed inset-0 z-[60] hidden bg-black/50"></div>
 <div id="zw-drawer" class="fixed inset-y-0 right-0 z-[70] w-80 max-w-[85vw] translate-x-full bg-white shadow-2xl transition-transform duration-300">
     <div class="flex items-center justify-between border-b border-black/10 px-5 py-4">
-        <span class="font-script text-2xl" style="color:var(--zanzibar-accent);">Harry Sansibar</span>
+        {{-- Drawer sits on a white panel, so the full-colour logo is used. --}}
+        <img src="{{ asset('images/logo.png') }}" alt="{{ $siteName }}" class="zw-drawer-logo" width="350" height="120">
         <button id="zw-drawer-close" type="button" class="flex size-9 items-center justify-center rounded-full hover:bg-black/5" aria-label="Menü schließen">
             <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
@@ -362,16 +494,17 @@
     <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
         <div class="grid grid-cols-1 gap-12 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
-                <a href="{{ route('home') }}" class="flex items-center gap-2 text-white">
-                    <svg class="size-8 shrink-0" style="color:var(--zanzibar-primary);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3c-2 2-3 4-3 6.5S10 14 12 15c2-1 3-3 3-5.5S14 5 12 3Z"/><path d="M4 15c2.5 1.5 5 1.5 8 0s5.5-1.5 8 0M4 19c2.5 1.5 5 1.5 8 0s5.5-1.5 8 0"/></svg>
-                    <span class="font-script text-2xl">Harry Sansibar</span>
+                <a href="{{ route('home') }}" class="inline-block" aria-label="{{ $siteName }} – Startseite">
+                    {{-- White version: the footer background is the dark accent colour. --}}
+                    <img src="{{ asset('images/logo-white.png') }}" alt="{{ $siteName }}"
+                         class="zw-footer-logo" width="350" height="120" loading="lazy" decoding="async">
                 </a>
                 <p class="mt-4 max-w-xs text-sm leading-relaxed text-white/60">{{ $defaultDescription }}</p>
                 <div class="mt-6 flex items-center gap-1" style="color:var(--zanzibar-secondary);">
                     @for ($i = 0; $i < 5; $i++)
                         <svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2Z"/></svg>
                     @endfor
-                    <span class="ml-2 text-sm text-white/60">4.9/5 · 500+ Bewertungen</span>
+                    <span class="ml-2 text-sm text-white/60">Bewertungen unserer Gäste auf Google &amp; TripAdvisor</span>
                 </div>
                 <div class="mt-6 flex gap-3">
                     @if (\App\Models\Setting::get('social_instagram'))
@@ -414,7 +547,7 @@
             <div>
                 <h3 class="font-heading text-sm font-semibold uppercase tracking-wider" style="color:var(--zanzibar-secondary);">Kontakt</h3>
                 <ul class="mt-4 space-y-3 text-sm">
-                    <li class="text-white/60">{{ \App\Models\Setting::get('contact_address', 'Nungwi, Sansibar, Tansania') }}</li>
+                    <li class="text-white/60">{{ \App\Models\Setting::get('contact_address', 'Sansibar, Tansania') }}</li>
                     <li><a href="tel:+{{ $whatsapp }}" class="text-white/60 hover:text-white">{{ \App\Models\Setting::get('contact_phone', '+255 628 256 724') }}</a></li>
                     <li><a href="mailto:{{ \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com') }}" class="text-white/60 hover:text-white">{{ \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com') }}</a></li>
                 </ul>
@@ -434,7 +567,7 @@
 </footer>
 
 <!-- ============ FLOATING WHATSAPP ============ -->
-<a href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Hallo Harry! Ich interessiere mich für eine Sansibar Tour und hätte gerne mehr Informationen.') }}"
+<a data-zw-track="whatsapp_click" data-zw-label="floating-button" href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Hallo Harry, wir interessieren uns für eine private Tour auf Sansibar. Unser Hotel ist … und wir sind … Personen.') }}"
    target="_blank" rel="noopener noreferrer" aria-label="Über WhatsApp kontaktieren"
    class="fixed bottom-6 right-6 z-40 flex size-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg shadow-black/20 transition hover:scale-105">
     <span class="absolute inset-0 animate-ping rounded-full bg-[#25D366] opacity-40"></span>
@@ -572,6 +705,19 @@
             localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
             document.cookie = STORAGE_KEY + '=' + encodeURIComponent(JSON.stringify(state)) + ';path=/;max-age=31536000;SameSite=Lax';
         } catch (e) {}
+
+        // Tell Google Consent Mode about the choice. Storing the preference
+        // locally is not enough: without this update the Google tags stay in
+        // their denied default even after the visitor clicks "Akzeptieren".
+        if (typeof window.gtag === 'function') {
+            window.gtag('consent', 'update', {
+                analytics_storage:  state.analytics ? 'granted' : 'denied',
+                ad_storage:         state.marketing ? 'granted' : 'denied',
+                ad_user_data:       state.marketing ? 'granted' : 'denied',
+                ad_personalization: state.marketing ? 'granted' : 'denied'
+            });
+        }
+
         window.dispatchEvent(new CustomEvent('cookie-consent-change', { detail: state }));
     }
 
