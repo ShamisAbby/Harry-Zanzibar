@@ -1,9 +1,9 @@
 {{--
     Styled confirmation dialog for the whole admin panel (replaces the browser's confirm()).
 
-    On any form:  <form ... data-confirm="Diese Nachricht wird endgültig gelöscht."
-                            data-confirm-title="Nachricht löschen?"      (optional)
-                            data-confirm-button="Löschen"                (optional)
+    On any form:  <form ... data-confirm="This message will be permanently deleted."
+                            data-confirm-title="Delete message?"      (optional)
+                            data-confirm-button="Delete"                (optional)
                             data-confirm-tone="danger|primary">          (optional, default danger)
     "{count}" in any of these is replaced with the form's data-count.
     From JS:      const ok = await zwConfirm({ title, message, confirmText, tone });
@@ -12,12 +12,12 @@
     <div class="zwc-backdrop" data-zwc-cancel></div>
     <div class="zwc-panel" role="document">
         <div class="zwc-icon"><i class="fa-solid fa-trash-can"></i></div>
-        <h3 class="zwc-title" id="zwc-title">Wirklich löschen?</h3>
+        <h3 class="zwc-title" id="zwc-title">Delete this item?</h3>
         <p class="zwc-msg" id="zwc-msg"></p>
-        <p class="zwc-note"><i class="fa-solid fa-circle-exclamation"></i> Dieser Schritt kann nicht rückgängig gemacht werden.</p>
+        <p class="zwc-note"><i class="fa-solid fa-circle-exclamation"></i> This action cannot be undone.</p>
         <div class="zwc-actions">
-            <button type="button" class="zwc-btn zwc-cancel" data-zwc-cancel>Abbrechen</button>
-            <button type="button" class="zwc-btn zwc-ok" data-zwc-ok><i class="fa-solid fa-trash-can"></i> <span>Löschen</span></button>
+            <button type="button" class="zwc-btn zwc-cancel" data-zwc-cancel>Cancel</button>
+            <button type="button" class="zwc-btn zwc-ok" data-zwc-ok><i class="fa-solid fa-trash-can"></i> <span>Delete</span></button>
         </div>
     </div>
 </div>
@@ -82,7 +82,7 @@
         done(result);
     }
 
-    window.zwConfirm = function ({ title = 'Wirklich löschen?', message = '', confirmText = 'Löschen', tone = 'danger' } = {}) {
+    window.zwConfirm = function ({ title = 'Delete this item?', message = '', confirmText = 'Delete', tone = 'danger' } = {}) {
         if (resolver) close(false);
         lastFocus = document.activeElement;
         titleEl.textContent = title;
@@ -113,9 +113,9 @@
         e.preventDefault();
         const fill = s => (s || '').replace(/\{count\}/g, form.dataset.count || '');
         const ok = await zwConfirm({
-            title: fill(form.dataset.confirmTitle) || 'Wirklich löschen?',
+            title: fill(form.dataset.confirmTitle) || 'Delete this item?',
             message: fill(form.dataset.confirm),
-            confirmText: fill(form.dataset.confirmButton) || 'Löschen',
+            confirmText: fill(form.dataset.confirmButton) || 'Delete',
             tone: form.dataset.confirmTone || 'danger',
         });
         if (ok) { form.dataset.confirmed = '1'; form.submit(); }

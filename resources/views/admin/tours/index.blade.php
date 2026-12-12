@@ -74,7 +74,7 @@
                     </td>
                     <td class="px-4 py-2 text-right">
                         <a href="{{ route('admin.tours.edit', $tour) }}" class="mr-2 text-[var(--zanzibar-primary)] hover:underline"><i class="fa-solid fa-pen"></i></a>
-                        <form method="POST" action="{{ route('admin.tours.destroy', $tour) }}" class="inline" data-confirm-title="Tour löschen?" data-confirm="Diese Tour wird endgültig gelöscht.">
+                        <form method="POST" action="{{ route('admin.tours.destroy', $tour) }}" class="inline" data-confirm-title="Delete tour?" data-confirm="This tour will be permanently deleted.">
                             @csrf @method('DELETE')
                             <button type="submit" class="text-red-500 hover:underline"><i class="fa-solid fa-trash"></i></button>
                         </form>

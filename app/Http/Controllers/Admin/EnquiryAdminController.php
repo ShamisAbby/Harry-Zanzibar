@@ -60,7 +60,7 @@ class EnquiryAdminController extends Controller
     {
         $enquiry->delete();
 
-        return redirect()->route('admin.enquiries.index')->with('success', 'Anfrage '.$enquiry->reference.' wurde gelöscht.');
+        return redirect()->route('admin.enquiries.index')->with('success', 'Enquiry '.$enquiry->reference.' deleted.');
     }
 
     public function bulkDestroy(Request $request)
@@ -72,6 +72,6 @@ class EnquiryAdminController extends Controller
 
         $deleted = Enquiry::whereIn('id', $ids)->delete();
 
-        return back()->with('success', $deleted.' '.($deleted === 1 ? 'Anfrage' : 'Anfragen').' gelöscht.');
+        return back()->with('success', $deleted.' '.($deleted === 1 ? 'enquiry' : 'enquiries').' deleted.');
     }
 }

@@ -6,7 +6,7 @@
 @section('content')
 <div class="mb-4" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
     <a href="{{ route('admin.enquiries.index') }}" class="inline-block text-sm text-slate-500 hover:underline"><i class="fa-solid fa-arrow-left mr-1"></i> Back to list</a>
-    <form action="{{ route('admin.enquiries.destroy', $enquiry) }}" method="POST" style="display:inline;" data-confirm-title="Anfrage löschen?" data-confirm="Anfrage {{ $enquiry->reference }} von {{ $enquiry->customer_name }} wird endgültig gelöscht.">
+    <form action="{{ route('admin.enquiries.destroy', $enquiry) }}" method="POST" style="display:inline;" data-confirm-title="Delete enquiry?" data-confirm="Enquiry {{ $enquiry->reference }} from {{ $enquiry->customer_name }} will be permanently deleted.">
         @csrf @method('DELETE')
         <button type="submit" style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:9px;font-size:13px;font-weight:600;background:#fef2f2;color:#b91c1c;border:1px solid #fecaca;cursor:pointer;"><i class="fa-solid fa-trash"></i> Löschen</button>
     </form>

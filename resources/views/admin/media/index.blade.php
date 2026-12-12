@@ -35,7 +35,7 @@
                 <a href="{{ $file->url }}" target="_blank" class="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-slate-700 hover:bg-white">
                     <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
                 </a>
-                <form method="POST" action="{{ route('admin.media.destroy', $file) }}" data-confirm-title="Datei löschen?" data-confirm="Diese Datei wird aus der Mediathek gelöscht. Seiten, die sie verwenden, zeigen sie danach nicht mehr an.">
+                <form method="POST" action="{{ route('admin.media.destroy', $file) }}" data-confirm-title="Delete file?" data-confirm="This file will be deleted from the media library. Pages that use it will no longer show it.">
                     @csrf @method('DELETE')
                     <button type="submit" class="flex h-7 w-7 items-center justify-center rounded-full bg-white/90 text-red-500 hover:bg-white">
                         <i class="fa-solid fa-trash text-xs"></i>

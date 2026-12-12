@@ -21,7 +21,7 @@
     </a>
 </div>
 
-@include('admin.partials.bulk-delete', ['action' => route('admin.newsletter.bulk-destroy'), 'noun' => 'Abonnenten'])
+@include('admin.partials.bulk-delete', ['action' => route('admin.newsletter.bulk-destroy'), 'noun' => 'subscribers'])
 
 <div class="overflow-hidden rounded-xl bg-white shadow-sm">
     <table class="w-full text-sm">
@@ -52,7 +52,7 @@
                         @endif
                     </td>
                     <td class="px-4 py-2 text-right">
-                        <form action="{{ route('admin.newsletter.destroy', $subscriber) }}" method="POST" class="bd-row-del" data-confirm-title="Abonnent löschen?" data-confirm="{{ $subscriber->email }} wird endgültig aus der Newsletter-Liste entfernt.">@csrf @method('DELETE')<button type="submit" title="Löschen"><i class="fa-solid fa-trash"></i></button></form>
+                        <form action="{{ route('admin.newsletter.destroy', $subscriber) }}" method="POST" class="bd-row-del" data-confirm-title="Delete subscriber?" data-confirm="{{ $subscriber->email }} will be permanently removed from the newsletter list.">@csrf @method('DELETE')<button type="submit" title="Delete"><i class="fa-solid fa-trash"></i></button></form>
                     </td>
                 </tr>
             @empty

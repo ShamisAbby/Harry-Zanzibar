@@ -1,39 +1,43 @@
 {{--
     Select-and-delete bar for admin lists.
-    Usage: @include('admin.partials.bulk-delete', ['action' => route('...bulk-destroy'), 'noun' => 'Nachrichten'])
+    Usage: @include('admin.partials.bulk-delete', ['action' => route('...bulk-destroy'), 'noun' => 'messages'])
     Row checkboxes:   <input type="checkbox" class="bd-check" data-bulk-item name="ids[]" value="ID" form="bulk-delete-form">
     Header checkbox:  <input type="checkbox" class="bd-check" data-bulk-all>
 --}}
 <form id="bulk-delete-form" method="POST" action="{{ $action }}"
-      data-confirm-title="{count} {{ $noun }} löschen?"
-      data-confirm="Die ausgewählten {{ $noun }} werden endgültig aus dem System entfernt."
-      data-confirm-button="{count} löschen">
+      data-confirm-title="Delete {count} {{ $noun }}?"
+      data-confirm="The selected {{ $noun }} will be permanently deleted."
+      data-confirm-button="Delete {count}">
     @csrf
     @method('DELETE')
 </form>
 
 <div class="bd-bar" id="bulk-delete-bar" hidden>
-    <span class="bd-count"><span data-bulk-count>0</span> ausgewählt</span>
+    <span class="bd-count"><span data-bulk-count>0</span> selected</span>
     <button type="submit" form="bulk-delete-form" class="bd-btn bd-btn-danger">
-        <i class="fa-solid fa-trash"></i> Auswahl löschen
+        <i class="fa-solid fa-trash"></i> Delete selected
     </button>
-    <button type="button" class="bd-btn bd-btn-ghost" data-bulk-clear>Auswahl aufheben</button>
+    <button type="button" class="bd-btn bd-btn-ghost" data-bulk-clear>Clear selection</button>
 </div>
 
 @once
 <style>
-    .bd-bar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; padding:10px 14px; border-radius:12px;
-              background:#fff; border:1px solid #fecaca; box-shadow:0 4px 14px rgba(239,68,68,.08); }
+    .bd-bar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; padding:.6rem .75rem .6rem 1rem; border-radius:1rem;
+              background:#fff; border:1px solid var(--zw-line, #e6eef7); box-shadow:0 8px 20px -14px rgba(15,23,42,.35); }
     .bd-bar[hidden] { display:none; }
     .bd-count { font-size:14px; font-weight:600; color:#334155; }
-    .bd-btn { display:inline-flex; align-items:center; gap:6px; padding:7px 14px; border-radius:9px; font-size:13px; font-weight:600; cursor:pointer; border:1px solid transparent; }
+    .bd-btn { display:inline-flex; align-items:center; gap:6px; padding:0 14px; height:2.4rem; border-radius:.7rem; font-size:13px; font-weight:600; cursor:pointer; border:1px solid transparent; }
     .bd-btn-danger { background:#ef4444; color:#fff; } .bd-btn-danger:hover { background:#dc2626; }
-    .bd-btn-ghost { background:#fff; color:#334155; border-color:#e2e8f0; } .bd-btn-ghost:hover { background:#f8fafc; }
-    .bd-check { width:16px; height:16px; cursor:pointer; accent-color:#ef4444; vertical-align:middle; }
+    .bd-btn-ghost { background:var(--zw-blue-soft, #eaf4fe); color:var(--zw-blue-dark, #1f7fd6); } .bd-btn-ghost:hover { background:var(--zw-blue-mid, #bfe0fd); }
+    .bd-check { width:16px; height:16px; cursor:pointer; accent-color:var(--zw-blue, #3b9df3); vertical-align:middle; }
     .bd-row-del { display:inline; margin-left:10px; }
     .bd-row-del button { background:none; border:0; padding:4px; color:#ef4444; cursor:pointer; border-radius:6px; }
     .bd-row-del button:hover { background:#fef2f2; color:#b91c1c; }
-    tr.bd-selected { background:#fef2f2 !important; }
+    tr.bd-selected { background:#f0f7ff !important; }
+    [data-theme="dark"] .bd-bar { background:#131c2e; border-color:#1f2c43; }
+    [data-theme="dark"] .bd-count { color:#e2e8f0; }
+    [data-theme="dark"] .bd-btn-ghost { background:#14263f; color:#9fd2ff; }
+    [data-theme="dark"] tr.bd-selected { background:#14263f !important; }
 </style>
 <script>
 document.addEventListener('DOMContentLoaded', () => {

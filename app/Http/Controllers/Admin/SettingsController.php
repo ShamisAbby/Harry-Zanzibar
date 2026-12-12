@@ -142,7 +142,7 @@ class SettingsController extends Controller
     {
         $contactMessage->delete();
 
-        return redirect()->route('admin.messages.index')->with('success', 'Nachricht wurde gelöscht.');
+        return redirect()->route('admin.messages.index')->with('success', 'Message deleted.');
     }
 
     public function bulkDestroyMessages(Request $request)
@@ -154,7 +154,7 @@ class SettingsController extends Controller
 
         $deleted = ContactMessage::whereIn('id', $ids)->delete();
 
-        return back()->with('success', $deleted.' '.($deleted === 1 ? 'Nachricht' : 'Nachrichten').' gelöscht.');
+        return back()->with('success', $deleted.' '.($deleted === 1 ? 'message' : 'messages').' deleted.');
     }
 
     public function destroySubscriber(NewsletterSubscriber $subscriber)
@@ -162,7 +162,7 @@ class SettingsController extends Controller
         $email = $subscriber->email;
         $subscriber->delete();
 
-        return redirect()->route('admin.newsletter.index')->with('success', $email.' wurde aus dem Newsletter gelöscht.');
+        return redirect()->route('admin.newsletter.index')->with('success', $email.' removed from the newsletter.');
     }
 
     public function bulkDestroySubscribers(Request $request)
@@ -174,6 +174,6 @@ class SettingsController extends Controller
 
         $deleted = NewsletterSubscriber::whereIn('id', $ids)->delete();
 
-        return back()->with('success', $deleted.' '.($deleted === 1 ? 'Abonnent' : 'Abonnenten').' gelöscht.');
+        return back()->with('success', $deleted.' '.($deleted === 1 ? 'subscriber' : 'subscribers').' deleted.');
     }
 }

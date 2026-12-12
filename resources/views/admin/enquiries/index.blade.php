@@ -23,7 +23,7 @@
     <button type="submit" class="rounded-lg bg-slate-200 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-300">Filter</button>
 </form>
 
-@include('admin.partials.bulk-delete', ['action' => route('admin.enquiries.bulk-destroy'), 'noun' => 'Anfragen'])
+@include('admin.partials.bulk-delete', ['action' => route('admin.enquiries.bulk-destroy'), 'noun' => 'enquiries'])
 
 <div class="overflow-hidden rounded-xl bg-white shadow-sm">
     <table class="w-full text-sm">
@@ -49,7 +49,7 @@
                     <td class="px-4 py-2">@include('admin.partials.status-badge', ['status' => $enquiry->status])</td>
                     <td class="px-4 py-2 text-right">
                         <a href="{{ route('admin.enquiries.show', $enquiry) }}" class="text-[var(--zanzibar-primary)] hover:underline"><i class="fa-solid fa-eye"></i></a>
-                        <form action="{{ route('admin.enquiries.destroy', $enquiry) }}" method="POST" class="bd-row-del" data-confirm-title="Anfrage löschen?" data-confirm="Anfrage {{ $enquiry->reference }} von {{ $enquiry->customer_name }} wird endgültig gelöscht.">@csrf @method('DELETE')<button type="submit" title="Löschen"><i class="fa-solid fa-trash"></i></button></form>
+                        <form action="{{ route('admin.enquiries.destroy', $enquiry) }}" method="POST" class="bd-row-del" data-confirm-title="Delete enquiry?" data-confirm="Enquiry {{ $enquiry->reference }} from {{ $enquiry->customer_name }} will be permanently deleted.">@csrf @method('DELETE')<button type="submit" title="Delete"><i class="fa-solid fa-trash"></i></button></form>
                     </td>
                 </tr>
             @empty

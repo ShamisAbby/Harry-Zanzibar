@@ -52,7 +52,7 @@
                     </td>
                     <td class="px-4 py-2 text-right">
                         <a href="{{ route('admin.blog.edit', $post) }}" class="mr-2 text-[var(--zanzibar-primary)] hover:underline"><i class="fa-solid fa-pen"></i></a>
-                        <form method="POST" action="{{ route('admin.blog.destroy', $post) }}" class="inline" data-confirm-title="Beitrag löschen?" data-confirm="Dieser Blogbeitrag wird endgültig gelöscht.">
+                        <form method="POST" action="{{ route('admin.blog.destroy', $post) }}" class="inline" data-confirm-title="Delete post?" data-confirm="This blog post will be permanently deleted.">
                             @csrf @method('DELETE')
                             <button type="submit" class="text-red-500 hover:underline"><i class="fa-solid fa-trash"></i></button>
                         </form>

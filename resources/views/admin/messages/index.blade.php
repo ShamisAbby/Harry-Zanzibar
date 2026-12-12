@@ -15,7 +15,7 @@
     <p class="text-sm text-slate-500">{{ $unreadCount }} unread</p>
 </div>
 
-@include('admin.partials.bulk-delete', ['action' => route('admin.messages.bulk-destroy'), 'noun' => 'Nachrichten'])
+@include('admin.partials.bulk-delete', ['action' => route('admin.messages.bulk-destroy'), 'noun' => 'messages'])
 
 <div class="overflow-hidden rounded-xl bg-white shadow-sm">
     <table class="w-full text-sm">
@@ -45,7 +45,7 @@
                     </td>
                     <td class="px-4 py-2 text-right font-normal">
                         <a href="{{ route('admin.messages.show', $message) }}" class="text-[var(--zanzibar-primary)] hover:underline"><i class="fa-solid fa-eye"></i></a>
-                        <form action="{{ route('admin.messages.destroy', $message) }}" method="POST" class="bd-row-del" data-confirm-title="Nachricht löschen?" data-confirm="Die Nachricht von {{ $message->name }} ({{ $message->email }}) wird endgültig gelöscht.">@csrf @method('DELETE')<button type="submit" title="Löschen"><i class="fa-solid fa-trash"></i></button></form>
+                        <form action="{{ route('admin.messages.destroy', $message) }}" method="POST" class="bd-row-del" data-confirm-title="Delete message?" data-confirm="The message from {{ $message->name }} ({{ $message->email }}) will be permanently deleted.">@csrf @method('DELETE')<button type="submit" title="Delete"><i class="fa-solid fa-trash"></i></button></form>
                     </td>
                 </tr>
             @empty

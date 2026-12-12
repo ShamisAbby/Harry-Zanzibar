@@ -273,6 +273,7 @@
         main table thead th { padding-top: .85rem !important; padding-bottom: .85rem !important; }
         main table tbody tr { transition: background-color .12s ease; }
         main table tbody tr:hover { background: #f8fbff; }
+        main tr[class*="bg-slate-50/60"] { background: #f5f9ff; }
         main table tbody td { border-top: 1px solid var(--zw-line); }
         main table tbody tr:first-child td { border-top: 0; }
         main table tbody tr[class*="border-b"] { border-bottom: 0 !important; }
@@ -305,6 +306,7 @@
         [data-theme="dark"] main form[method="GET"].flex { background: #131c2e; }
         [data-theme="dark"] main form[method="GET"].flex input, [data-theme="dark"] main form[method="GET"].flex select { background-color: #182236 !important; }
         [data-theme="dark"] main table tbody tr:hover { background: #172238 !important; }
+        [data-theme="dark"] main tr[class*="bg-slate-50/60"] { background: #121d31 !important; }
         [data-theme="dark"] main td button:has(> i.fa-trash) { background: #3a1820; color: #fca5a5 !important; }
         [data-theme="dark"] main td a:has(> i.fa-pen), [data-theme="dark"] main td a:has(> i.fa-eye),
         [data-theme="dark"] main td a:has(> i.fa-file-pdf) { color: #9fd2ff !important; }

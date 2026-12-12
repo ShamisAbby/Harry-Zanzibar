@@ -28,7 +28,7 @@
                     <td class="px-4 py-2 text-slate-500">{{ $category->order }}</td>
                     <td class="px-4 py-2 text-right">
                         <a href="{{ route('admin.blog-categories.edit', $category) }}" class="mr-2 text-[var(--zanzibar-primary)] hover:underline"><i class="fa-solid fa-pen"></i></a>
-                        <form method="POST" action="{{ route('admin.blog-categories.destroy', $category) }}" class="inline" data-confirm-title="Kategorie löschen?" data-confirm="Diese Kategorie wird endgültig gelöscht.">
+                        <form method="POST" action="{{ route('admin.blog-categories.destroy', $category) }}" class="inline" data-confirm-title="Delete category?" data-confirm="This category will be permanently deleted.">
                             @csrf @method('DELETE')
                             <button type="submit" class="text-red-500 hover:underline"><i class="fa-solid fa-trash"></i></button>
                         </form>

@@ -46,7 +46,7 @@
                     <td class="px-4 py-2 text-right">
                         <a href="{{ route('admin.users.edit', $user) }}" class="mr-2 text-[var(--zanzibar-primary)] hover:underline"><i class="fa-solid fa-pen"></i></a>
                         @if ($user->id !== auth()->id())
-                            <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="inline" data-confirm-title="Benutzer löschen?" data-confirm="Dieser Benutzer verliert sofort den Zugang zum Adminbereich.">
+                            <form method="POST" action="{{ route('admin.users.destroy', $user) }}" class="inline" data-confirm-title="Delete user?" data-confirm="This user will immediately lose access to the admin area.">
                                 @csrf @method('DELETE')
                                 <button type="submit" class="text-red-500 hover:underline"><i class="fa-solid fa-trash"></i></button>
                             </form>
