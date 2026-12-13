@@ -13,6 +13,10 @@ class DestinationController extends Controller
 {
     public function index(Request $request)
     {
+        if (! Destination::ready()) {
+            return view('admin.destinations.setup');
+        }
+
         $destinations = Destination::withCount('tours')
             ->when($request->filled('search'), fn ($q) => $q->where('name', 'like', '%'.$request->search.'%'))
             ->ordered()
@@ -23,6 +27,9 @@ class DestinationController extends Controller
 
     public function create()
     {
+        if (! Destination::ready()) {
+            return redirect()->route('admin.destinations.index');
+        }
         $destination = new Destination(['is_active' => true, 'show_on_home' => true, 'order' => (Destination::max('order') ?? 0) + 1]);
 
         return view('admin.destinations.create', $this->formData($destination));
