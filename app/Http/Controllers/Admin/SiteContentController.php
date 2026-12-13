@@ -7,7 +7,6 @@ use App\Models\Setting;
 use App\Support\HomeContent;
 use App\Support\MediaLibrary;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class SiteContentController extends Controller
 {
@@ -102,37 +101,5 @@ class SiteContentController extends Controller
         Setting::set('about_intro_text', $validated['about_intro_text'] ?? '');
 
         return redirect()->route('admin.content.about')->with('success', 'About page text saved.');
-    }
-
-    // ── Site images (hero fallbacks, about, CTA) ────────────────────────
-    private const IMAGE_KEYS = ['hero_image_1', 'hero_image_2', 'hero_image_3', 'about_image', 'cta_image'];
-
-    public function images()
-    {
-        $images = [];
-        foreach (self::IMAGE_KEYS as $key) {
-            $images[$key] = Setting::get($key, '');
-        }
-
-        return view('admin.content.images', compact('images'));
-    }
-
-    public function saveImages(Request $request)
-    {
-        $rules = [];
-        foreach (self::IMAGE_KEYS as $key) {
-            $rules[$key] = 'nullable|image|max:8192';
-            $rules[$key.'_media'] = 'nullable|integer|exists:media_files,id';
-        }
-        $request->validate($rules);
-
-        foreach (self::IMAGE_KEYS as $key) {
-            // New upload or a library pick; the old file stays in the Media Library.
-            if ($image = MediaLibrary::fromRequest($request, $key, 'site')) {
-                Setting::set($key, $image);
-            }
-        }
-
-        return redirect()->route('admin.content.images')->with('success', 'Images updated.');
     }
 }

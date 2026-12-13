@@ -510,7 +510,6 @@
                 ['route' => 'admin.hero-slides.index', 'pattern' => 'admin.hero-slides.*', 'icon' => 'fa-solid fa-sliders', 'text' => 'Hero Slider'],
                 ['route' => 'admin.content.home', 'pattern' => 'admin.content.home*', 'icon' => 'fa-solid fa-house', 'text' => 'Home Page'],
                 ['route' => 'admin.content.about', 'pattern' => 'admin.content.about*', 'icon' => 'fa-solid fa-circle-info', 'text' => 'About Page'],
-                ['route' => 'admin.content.images', 'pattern' => 'admin.content.images*', 'icon' => 'fa-regular fa-images', 'text' => 'Images'],
                 ['route' => 'admin.media.index', 'pattern' => 'admin.media.*', 'icon' => 'fa-solid fa-photo-film', 'text' => 'Media Library'],
             ],
         ],

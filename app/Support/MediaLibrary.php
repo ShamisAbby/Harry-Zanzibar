@@ -129,12 +129,14 @@ class MediaLibrary
         foreach (User::whereNotNull('avatar')->get(['id', 'name', 'avatar']) as $u) {
             $add($u->avatar, 'Profile picture: '.$u->name, null);
         }
+        // Older site images: still the starting photos of some home page
+        // sections until a new image is chosen in Site Content → Home Page.
         $labels = [
-            'hero_image_1' => 'Site image: Hero 1', 'hero_image_2' => 'Site image: Hero 2', 'hero_image_3' => 'Site image: Hero 3',
-            'about_image' => 'Site image: About', 'cta_image' => 'Site image: Call to action',
+            'hero_image_1' => 'Home page (original photo): Hero 1', 'hero_image_2' => 'Home page (original photo): Hero 2', 'hero_image_3' => 'Home page (original photo): Hero 3',
+            'about_image' => 'Home page (original photo): About', 'cta_image' => 'Home page (original photo): Call to action',
         ];
         foreach (Setting::whereIn('key', array_keys($labels))->get(['key', 'value']) as $s) {
-            $add($s->value, $labels[$s->key], route('admin.content.images'));
+            $add($s->value, $labels[$s->key], route('admin.content.home'));
         }
         // Images chosen in Site Content → Home Page
         $home = HomeContent::get();
