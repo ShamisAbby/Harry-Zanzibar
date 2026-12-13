@@ -557,6 +557,9 @@
                     <img src="{{ asset('images/logo-white.png') }}" alt="{{ $siteName }}" class="zw-footer-logo" width="350" height="120" loading="lazy" decoding="async">
                 </a>
                 <p>© {{ date('Y') }} {{ $siteName }}. Alle Rechte vorbehalten.</p>
+                <p class="mt-1 text-white/55">Entwickelt von
+                    <a href="https://shamisaziz.com" target="_blank" rel="noopener" class="font-semibold text-white/85 underline decoration-[var(--lg-lime)] decoration-2 underline-offset-4 transition hover:text-[var(--lg-lime)]">Shamis Aziz</a>
+                </p>
                 <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
                     <a href="{{ route('legal.impressum') }}">Impressum</a>
                     <a href="{{ route('legal.datenschutz') }}">Datenschutz</a>
