@@ -101,6 +101,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('tours/{tour}/gallery', [TourAdminController::class, 'uploadGallery'])->name('tours.gallery.upload');
         Route::delete('tours/{tour}/gallery/{gallery}', [TourAdminController::class, 'destroyGalleryImage'])->name('tours.gallery.destroy');
 
+        Route::get('gallery', [\App\Http\Controllers\Admin\GalleryAdminController::class, 'index'])->name('gallery.index');
+        Route::put('gallery', [\App\Http\Controllers\Admin\GalleryAdminController::class, 'save'])->name('gallery.save');
         Route::resource('destinations', DestinationController::class);
         Route::post('destinations/{destination}/toggle/{field}', [DestinationController::class, 'toggle'])->name('destinations.toggle');
         Route::post('destinations/{destination}/move/{direction}', [DestinationController::class, 'move'])->name('destinations.move')->whereIn('direction', ['up', 'down']);

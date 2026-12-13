@@ -5,7 +5,7 @@
     $description = 'Impressionen von Sansibar: Strände, Dhau-Boote, Korallenriffe und die Farben der Gewürzinsel – echte Fotos aus Harrys Touren.';
     $whatsapp = preg_replace('/\D/', '', (string) \App\Models\Setting::get('whatsapp_number', '255628256724'));
     $heroImage = $images->first()['url'] ?? 'images/harry-mit-gaesten.jpg';
-    $lightboxData = $images->map(fn ($i) => ['url' => $i['url'], 'tour' => $i['tour'], 'href' => route('tours.show', $i['slug'])])->values();
+    $lightboxData = $images->map(fn ($i) => ['url' => $i['url'], 'caption' => $i['caption'], 'href' => $i['slug'] ? route('tours.show', $i['slug']) : null])->values();
 @endphp
 
 @push('head')
@@ -62,6 +62,7 @@
     .gl-lb-foot b { font-family: 'Gloock', Georgia, serif; font-weight: 400; font-size: 1.15rem; }
     .gl-lb-foot a { display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1rem; border-radius: 6px 6px 16px 6px; background: var(--lg-lime); color: var(--lg-teal); font-size: .82rem; font-weight: 700; text-decoration: none; }
     body.gl-locked { overflow: hidden; }
+    .gl-lb-foot a[hidden] { display: none; }
     @media (min-width: 1024px) { .hm-cta-lite { grid-template-columns: minmax(0, 1fr) auto; } }
 </style>
 @endpush
@@ -78,7 +79,7 @@
         @else
             <div class="flex flex-wrap items-end justify-between gap-3" data-reveal>
                 <div>
-                    <span class="lg-eyebrow">{{ $images->count() }} Fotos aus {{ $filters->count() }} {{ $filters->count() === 1 ? 'Tour' : 'Touren' }}</span>
+                    <span class="lg-eyebrow">{{ $images->count() }} Fotos @if ($filters->count())aus {{ $filters->count() }} {{ $filters->count() === 1 ? 'Tour' : 'Touren' }}@endif</span>
                     <h2 class="lg-title" style="font-size:clamp(1.6rem, 3vw, 2.3rem);">Momente unserer Gäste</h2>
                 </div>
             </div>
@@ -94,9 +95,9 @@
 
             <div class="gl-grid" id="gl-grid">
                 @foreach ($images as $i => $img)
-                    <button type="button" class="gl-item" data-gl="{{ $i }}" data-tour="{{ $img['tour_id'] }}" aria-label="Foto vergrößern: {{ $img['tour'] }}">
-                        <img src="{{ $img['url'] }}" width="{{ $img['w'] }}" height="{{ $img['h'] }}" alt="{{ $img['tour'] }} – Sansibar" loading="{{ $i < 8 ? 'eager' : 'lazy' }}" decoding="async">
-                        <span class="gl-cap"><span>{{ $img['tour'] }}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+                    <button type="button" class="gl-item" data-gl="{{ $i }}" data-tour="{{ $img['tour_id'] ?? '' }}" aria-label="Foto vergrößern: {{ $img['caption'] }}">
+                        <img src="{{ $img['url'] }}" width="{{ $img['w'] }}" height="{{ $img['h'] }}" alt="{{ $img['caption'] }} – Sansibar" loading="{{ $i < 8 ? 'eager' : 'lazy' }}" decoding="async">
+                        <span class="gl-cap"><span>{{ $img['caption'] }}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
                     </button>
                 @endforeach
             </div>
@@ -164,11 +165,12 @@
         const d = data[+list[cur].dataset.gl];
         img.classList.add('is-loading');
         const pre = new Image();
-        pre.onload = pre.onerror = () => { img.src = d.url; img.alt = d.tour; img.classList.remove('is-loading'); };
+        pre.onload = pre.onerror = () => { img.src = d.url; img.alt = d.caption; img.classList.remove('is-loading'); };
         pre.src = d.url;
         count.textContent = (cur + 1) + ' / ' + list.length;
-        title.textContent = d.tour;
-        link.href = d.href;
+        title.textContent = d.caption;
+        link.hidden = !d.href;
+        if (d.href) link.href = d.href;
         // warm up the neighbours
         [cur + 1, cur - 1].forEach(n => { const it = list[(n + list.length) % list.length]; if (it) new Image().src = data[+it.dataset.gl].url; });
     }

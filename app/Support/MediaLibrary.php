@@ -141,6 +141,11 @@ class MediaLibrary
         foreach (\App\Models\Destination::ready() ? \App\Models\Destination::get(['id', 'name', 'image', 'slug']) : [] as $d) {
             $add($d->image, 'Destination: '.$d->name, route('admin.destinations.edit', $d));
         }
+        if (GalleryContent::isCustom()) {
+            foreach (GalleryContent::saved() as $i => $g) {
+                $add($g['path'] ?? null, 'Gallery photo '.($i + 1), route('admin.gallery.index'));
+            }
+        }
         // Images chosen in Site Content → Home Page / Header & Footer
         foreach ([[HomeContent::class, 'Home page', 'admin.content.home'], [LayoutContent::class, 'Header & footer', 'admin.content.layout']] as [$store, $name, $route]) {
             foreach ($store::imageUsages() as [$path, $label, $section]) {

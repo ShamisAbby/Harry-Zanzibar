@@ -511,6 +511,7 @@
                 ['route' => 'admin.hero-slides.index', 'pattern' => 'admin.hero-slides.*', 'icon' => 'fa-solid fa-sliders', 'text' => 'Hero Slider'],
                 ['route' => 'admin.content.home', 'pattern' => 'admin.content.home*', 'icon' => 'fa-solid fa-house', 'text' => 'Home Page'],
                 ['route' => 'admin.content.layout', 'pattern' => 'admin.content.layout*', 'icon' => 'fa-solid fa-table-columns', 'text' => 'Header & Footer'],
+                ['route' => 'admin.gallery.index', 'pattern' => 'admin.gallery.*', 'icon' => 'fa-regular fa-images', 'text' => 'Gallery'],
                 ['route' => 'admin.content.about', 'pattern' => 'admin.content.about*', 'icon' => 'fa-solid fa-circle-info', 'text' => 'About Page'],
                 ['route' => 'admin.media.index', 'pattern' => 'admin.media.*', 'icon' => 'fa-solid fa-photo-film', 'text' => 'Media Library'],
             ],
