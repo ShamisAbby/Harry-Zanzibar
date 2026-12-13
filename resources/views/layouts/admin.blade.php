@@ -342,6 +342,10 @@
         /* Cards with an inner heading row */
         main .rounded-xl.bg-white > h2:first-child, main .rounded-xl.bg-white > h3:first-child { font-size: .95rem; color: var(--zw-ink); }
 
+        /* Clickable table rows (see the row-link script at the bottom) */
+        main tr.zw-row-link { cursor: pointer; }
+        main tr.zw-row-link:focus-visible { outline: 2px solid var(--zw-blue); outline-offset: -2px; }
+        main tr.zw-row-link:hover td:first-child { box-shadow: inset 3px 0 0 var(--zw-blue); }
         /* Dark theme for the polish layer */
         [data-theme="dark"] main form[method="GET"].flex { background: #131c2e; }
         [data-theme="dark"] main form[method="GET"].flex input, [data-theme="dark"] main form[method="GET"].flex select { background-color: #182236 !important; }
@@ -722,6 +726,40 @@ document.addEventListener('click', (e) => {
 </script>
 
 @include('admin.partials.confirm-dialog')
+
+<script>
+/*
+ * Whole-row navigation for admin tables: clicking anywhere on a row opens the
+ * item, exactly like its "view" (eye) or "edit" (pencil) button. Buttons,
+ * links, checkboxes, selects and forms inside the row keep their own
+ * behaviour. Ctrl/⌘-click or middle-click opens a new tab; Enter works too.
+ * A row can name its target explicitly with data-row-href.
+ */
+(function () {
+    const INTERACTIVE = 'a, button, input, select, textarea, label, form, summary, [data-no-row-click]';
+    const targetFor = row => row.dataset.rowHref
+        || row.querySelector('a[href]:has(> i.fa-eye)')?.href
+        || row.querySelector('a[href]:has(> i.fa-pen)')?.href
+        || row.querySelector('a[href]:not([target="_blank"]):not([href^="mailto:"]):not([href^="tel:"]):not([href^="#"])')?.href;
+
+    document.querySelectorAll('main table tbody tr').forEach(row => {
+        const href = targetFor(row);
+        if (!href) return;
+        row.classList.add('zw-row-link');
+        row.tabIndex = 0;
+        row.dataset.rowHref = href;
+
+        const go = (e, newTab) => {
+            if (e.target.closest(INTERACTIVE)) return;
+            if (window.getSelection()?.toString()) return;   // let people copy text from the row
+            if (newTab) window.open(href, '_blank'); else window.location.href = href;
+        };
+        row.addEventListener('click', e => go(e, e.ctrlKey || e.metaKey || e.shiftKey));
+        row.addEventListener('auxclick', e => { if (e.button === 1) go(e, true); });
+        row.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target === row) go(e, false); });
+    });
+})();
+</script>
 
 @include('admin.partials.media-picker')
 
