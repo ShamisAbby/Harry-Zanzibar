@@ -20,9 +20,9 @@
 @once
 @push('head')
 <style>
-    .dc { --dc-bg: color-mix(in srgb, var(--lg-teal) 13%, #eef4f4); --dc-w: clamp(11.5rem, 60vw, 15rem); --dc-h: 23rem; --dc-gap: .9rem;
+    .dc { --dc-bg: color-mix(in srgb, var(--lg-teal) 13%, #eef4f4); --dc-w: clamp(11.5rem, 60vw, 15rem); --dc-h: 23rem; --dc-gap: 1rem;
           position: relative; background: var(--dc-bg); padding: clamp(3.5rem, 7vw, 5.5rem) 0 clamp(3rem, 6vw, 4.5rem); overflow: hidden; }
-    @media (min-width: 768px)  { .dc { --dc-w: clamp(14rem, 20vw, 17rem); --dc-h: 28rem; --dc-gap: 1.1rem; } }
+    @media (min-width: 768px)  { .dc { --dc-w: clamp(14rem, 20vw, 17rem); --dc-h: 28rem; --dc-gap: 1.25rem; } }
     @media (min-width: 1280px) { .dc { --dc-w: 17.5rem; --dc-h: 31rem; } }
     .dc-head { position: relative; z-index: 3; text-align: center; padding: 0 1rem; }
     .dc-stage { position: relative; height: var(--dc-h); margin-top: clamp(1.8rem, 4vw, 2.75rem); perspective: 1500px; perspective-origin: 50% 50%;
@@ -114,21 +114,24 @@
     function layout() {
         const w = cards[0].offsetWidth;
         const gap = parseFloat(getComputedStyle(root).getPropertyValue('--dc-gap')) * 16 || 16;
-        const step = w + gap;
         const narrow = window.innerWidth < 768;
         const visible = narrow ? 1.8 : 3.2;
         const centre = Math.round(pos);
+        // Cards sit on the inside of a cylinder (concave strip). Each card is placed
+        // at an angle on the circle and turned to face the centre, so the gap between
+        // neighbours follows the curve and stays even all the way out.
+        const R = w * (narrow ? 2.6 : 3.1);          // radius: bigger = flatter curve
+        const step = (w + gap) / R;                  // angle between card centres
         cards.forEach((card, i) => {
             const d = wrap(i - pos);
             const a = Math.abs(d);
-            // concave strip: side cards turn towards the viewer and come forward
-            const x = d * step * (1 - Math.min(a, 4) * .035);
-            const rot = -d * (narrow ? 16 : 13);
-            const z = Math.min(a, 4) * (narrow ? 35 : 55);
+            const theta = d * step;
+            const x = R * Math.sin(theta);
+            const z = R * (1 - Math.cos(theta));     // side cards come towards the viewer
             // a card jumping from one end to the other must not fly across the strip
             const jump = lastD[i] !== null && Math.abs(d - lastD[i]) > n / 2;
             card.classList.toggle('no-anim', jump || dragging);
-            card.style.transform = `translateX(${x}px) translateZ(${z}px) rotateY(${rot}deg)`;
+            card.style.transform = `translateX(${x.toFixed(1)}px) translateZ(${z.toFixed(1)}px) rotateY(${(-theta * 180 / Math.PI).toFixed(2)}deg)`;
             card.style.opacity = a > visible ? 0 : 1;
             card.style.zIndex = String(100 - Math.round(a * 10));
             card.style.pointerEvents = a > visible ? 'none' : '';
