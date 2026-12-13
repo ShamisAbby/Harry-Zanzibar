@@ -90,6 +90,18 @@
     .hm-feat-ico { width: 2.9rem; height: 2.9rem; color: var(--lg-teal); }
     .hm-feat h3 { margin-top: .7rem; font-family: 'Gloock', Georgia, serif; font-size: 1.22rem; color: var(--lg-teal); }
     .hm-feat p { margin-top: .35rem; font-size: .9rem; line-height: 1.65; color: var(--lg-text); }
+    .hm-feat-ico-wrap { display: inline-flex; }
+    /* Phones: compact cards — icon tile on the left, title and text beside it */
+    @media (max-width: 559px) {
+        .hm-feats { gap: .7rem; margin-top: 1.6rem; }
+        .hm-feat { display: flex; align-items: flex-start; gap: .95rem; padding: 1rem 1.05rem; border-radius: 1rem 1rem 1.6rem 1rem;
+                   background: #fff; border: 1px solid var(--lg-line); box-shadow: 0 10px 24px -20px rgba(var(--lg-teal-rgb), .55); }
+        .hm-feat-ico-wrap { flex: none; display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border-radius: .8rem .8rem 1.1rem .8rem; background: var(--lg-sky); }
+        .hm-feat-ico { width: 1.55rem; height: 1.55rem; stroke-width: 1.7; }
+        .hm-feat-txt { min-width: 0; padding-top: .1rem; }
+        .hm-feat h3 { margin-top: 0; font-size: 1.08rem; line-height: 1.25; }
+        .hm-feat p { margin-top: .25rem; font-size: .86rem; line-height: 1.55; }
+    }
 
     /* ─── DESTINATIONS ──────────────────────────────────────────── */
     .hm-dest-grid { display: grid; grid-template-columns: 1fr; gap: 1.25rem; margin-top: 2.75rem; }
@@ -304,15 +316,17 @@
             <div class="hm-feats">
                 @foreach ([
                     ['t' => 'Deutschsprachig', 'd' => 'Persönliche Beratung und Begleitung auf Deutsch durch Harry und sein Team.', 'i' => '<path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.97-4.03 9-9 9-1.5 0-2.9-.37-4.14-1.02L3 21l1.02-3.86A8.96 8.96 0 0 1 3 12c0-4.97 4.03-9 9-9s9 4.03 9 9Z"/>'],
-                    ['t' => 'Maßgeschneidert', 'd' => 'Individuelle Touren statt Pauschalprogramm – abgestimmt auf Ihre Wünsche.', 'i' => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'],
+                    ['t' => 'Maßgeschneidert', 'd' => 'Individuelle Touren statt Pauschalprogramm – abgestimmt auf Ihre Wünsche.', 'i' => '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'],
                     ['t' => 'Sicher & zuverlässig', 'd' => 'Lokale Erfahrung, persönliche Betreuung und sorgfältige Organisation.', 'i' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>'],
                     ['t' => 'Lokal & respektvoll', 'd' => 'Lokale Guides und Fahrer, respektvoller Umgang mit Natur und Menschen.', 'i' => '<path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/>'],
                 ] as $fi => $f)
                     @php $f['t'] = $c['about']['features'][$fi]['title'] ?? $f['t']; $f['d'] = $c['about']['features'][$fi]['text'] ?? $f['d']; @endphp
                     <div class="hm-feat">
-                        <svg class="hm-feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $f['i'] !!}</svg>
-                        <h3>{{ $f['t'] }}</h3>
-                        <p>{{ $f['d'] }}</p>
+                        <span class="hm-feat-ico-wrap"><svg class="hm-feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $f['i'] !!}</svg></span>
+                        <div class="hm-feat-txt">
+                            <h3>{{ $f['t'] }}</h3>
+                            <p>{{ $f['d'] }}</p>
+                        </div>
                     </div>
                 @endforeach
             </div>
