@@ -26,14 +26,14 @@
     .db-link:hover { text-decoration: underline; }
 
     /* Stat cards */
-    .db-stat { display: flex; align-items: center; gap: 1rem; padding: 1.15rem 1.25rem; border-radius: 1.1rem; background: var(--zw-blue-soft); border: 1px solid transparent; }
+    .db-stat { display: flex; align-items: center; gap: 1rem; padding: 1.15rem 1.25rem; border-radius: 1.1rem; background: #fff; border: 1px solid var(--zw-line); box-shadow: 0 1px 2px rgba(15,23,42,.03); }
     .db-stat-icon { display: flex; align-items: center; justify-content: center; flex: none; width: 3.1rem; height: 3.1rem;
-                    border-radius: .85rem; background: #fff; color: var(--zw-blue); font-size: 1.25rem; }
+                    border-radius: .85rem; background: var(--zw-blue-soft); color: var(--zw-blue); font-size: 1.25rem; }
     .db-stat-label { font-size: .8rem; color: #64748b; margin-bottom: .2rem; }
     .db-stat-value { font-size: 1.65rem; font-weight: 800; color: var(--zw-ink); line-height: 1.05; letter-spacing: -.02em; }
-    .db-chip { margin-left: auto; align-self: flex-end; padding: .2rem .5rem; border-radius: .45rem; font-size: .72rem; font-weight: 700; background: #fff; color: #334155; white-space: nowrap; }
+    .db-chip { margin-left: auto; align-self: flex-end; padding: .2rem .5rem; border-radius: .45rem; font-size: .72rem; font-weight: 700; background: #f1f5f9; color: #334155; white-space: nowrap; }
     .db-chip.is-down { background: #fde2e2; color: #dc2626; }
-    .db-chip.is-up   { color: #16a34a; }
+    .db-chip.is-up   { background: #dcfce7; color: #16a34a; }
 
     /* Segmented / pill toggles */
     .db-pill { display: inline-flex; padding: .2rem; border-radius: .6rem; background: var(--zw-blue-soft); }
@@ -93,10 +93,11 @@
 
     /* Dark theme */
     [data-theme="dark"] .db-card, [data-theme="dark"] .db-tour, [data-theme="dark"] .db-nav-btn { background: #131c2e; }
-    [data-theme="dark"] .db-stat-icon, [data-theme="dark"] .db-chip { background: #0f1828; color: #cbd5e1; }
+    [data-theme="dark"] .db-stat { background: #131c2e; }
+    [data-theme="dark"] .db-stat-icon, [data-theme="dark"] .db-chip { background: #14263f; color: #cbd5e1; }
     [data-theme="dark"] .db-stat-icon { color: #7cc4ff; }
     [data-theme="dark"] .db-chip.is-down { background: #3b1620; color: #fca5a5; }
-    [data-theme="dark"] .db-chip.is-up { color: #4ade80; }
+    [data-theme="dark"] .db-chip.is-up { background: #10301f; color: #4ade80; }
     [data-theme="dark"] .db-cal-day { color: #cbd5e1; }
     [data-theme="dark"] .db-cal-day.is-out { color: #3b4a60; }
     [data-theme="dark"] .db-cal-day.has-trip { color: #9fd2ff; }

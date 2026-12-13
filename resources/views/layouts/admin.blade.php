@@ -283,7 +283,7 @@
         main a.border.border-slate-300, main button.border.border-slate-300 { border-color: #dbe5f0 !important; border-radius: .7rem !important; }
 
         /* Small stat boxes (Bookings / Enquiries / Newsletter) match the dashboard */
-        main .grid > .rounded-xl.bg-white.p-4:has(> .text-xs + .text-xl) { background: var(--zw-blue-soft) !important; border-color: transparent !important;
+        main .grid > .rounded-xl.bg-white.p-4:has(> .text-xs + .text-xl) { background: #fff !important; border-color: var(--zw-line) !important;
                                                                               padding: 1rem 1.25rem !important; }
         main .grid > .rounded-xl.bg-white.p-4 > .text-xs { font-size: .78rem; color: #64748b; }
         main .grid > .rounded-xl.bg-white.p-4 > .text-xl { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; margin-top: .15rem; }
@@ -331,7 +331,7 @@
         [data-theme="dark"] main td button:has(> i.fa-trash) { background: #3a1820; color: #fca5a5 !important; }
         [data-theme="dark"] main td a:has(> i.fa-pen), [data-theme="dark"] main td a:has(> i.fa-eye),
         [data-theme="dark"] main td a:has(> i.fa-file-pdf) { color: #9fd2ff !important; }
-        [data-theme="dark"] main .grid > .rounded-xl.bg-white.p-4:has(> .text-xs + .text-xl) { background: var(--zw-blue-soft) !important; }
+        [data-theme="dark"] main .grid > .rounded-xl.bg-white.p-4:has(> .text-xs + .text-xl) { background: #131c2e !important; }
         [data-theme="dark"] main input, [data-theme="dark"] main select, [data-theme="dark"] main textarea { border-color: #2a3954 !important; }
 
         /* New shell in dark mode */
