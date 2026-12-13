@@ -40,8 +40,9 @@ class TourAdminController extends Controller
     {
         $categories = TourCategory::orderBy('name')->get();
         $tour = new Tour();
+        $destinations = \App\Models\Destination::ready() ? \App\Models\Destination::ordered()->get(['id', 'name']) : collect();
 
-        return view('admin.tours.create', compact('categories', 'tour'));
+        return view('admin.tours.create', compact('categories', 'tour', 'destinations'));
     }
 
     public function store(Request $request)
@@ -58,6 +59,7 @@ class TourAdminController extends Controller
         $tour = Tour::create($validated);
 
         $this->handleGalleryUploads($request, $tour);
+        $this->syncDestinations($request, $tour);
 
         return redirect()->route('admin.tours.edit', $tour)->with('success', "Tour \"{$tour->title}\" created.");
     }
@@ -70,9 +72,10 @@ class TourAdminController extends Controller
     public function edit(Tour $tour)
     {
         $categories = TourCategory::orderBy('name')->get();
-        $tour->load('gallery');
+        $tour->load(\App\Models\Destination::ready() ? ['gallery', 'destinations'] : ['gallery']);
+        $destinations = \App\Models\Destination::ready() ? \App\Models\Destination::ordered()->get(['id', 'name']) : collect();
 
-        return view('admin.tours.edit', compact('tour', 'categories'));
+        return view('admin.tours.edit', compact('tour', 'categories', 'destinations'));
     }
 
     public function update(Request $request, Tour $tour)
@@ -95,6 +98,7 @@ class TourAdminController extends Controller
         $tour->update($validated);
 
         $this->handleGalleryUploads($request, $tour);
+        $this->syncDestinations($request, $tour);
 
         return redirect()->route('admin.tours.edit', $tour)->with('success', "Tour \"{$tour->title}\" updated.");
     }
@@ -289,5 +293,15 @@ class TourAdminController extends Controller
         }
 
         return $slug;
+    }
+
+    /** Destinations ticked on the tour form (only when the form section was shown). */
+    private function syncDestinations(Request $request, Tour $tour): void
+    {
+        if (! $request->has('destinations_present') || ! \App\Models\Destination::ready()) {
+            return;
+        }
+        $ids = array_filter(array_map('intval', (array) $request->input('destinations', [])));
+        $tour->destinations()->sync(\App\Models\Destination::whereIn('id', $ids)->pluck('id'));
     }
 }

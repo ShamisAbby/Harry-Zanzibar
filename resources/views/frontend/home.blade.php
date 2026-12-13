@@ -335,21 +335,19 @@
             <span class="lg-eyebrow">{{ $c['destinations']['eyebrow'] }}</span>
             <h2 class="lg-title">{!! $t($c['destinations']['title']) !!}</h2>
         </div>
-        @php $destinations = collect($c['destinations']['items'])->map(fn ($d) => $d + ['url' => $u($d['image'])]); @endphp
+        @php
+            $destinations = \App\Models\Destination::ready()
+                ? \App\Models\Destination::active()->where('show_on_home', true)->ordered()
+                    ->withCount(['tours' => fn ($q) => $q->where('is_active', true)])->take(8)->get()
+                : collect();
+        @endphp
         <div class="hm-dest-grid">
             @foreach ($destinations as $dest)
-                <a href="{{ route('tours.index') }}" class="hm-dest" data-reveal style="transition-delay:{{ $loop->index * .08 }}s;">
-                    <img src="{{ $dest['url'] }}" alt="{{ $dest['title'] }} auf Sansibar" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
-                    <span class="hm-dest-go" aria-hidden="true"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
-                    <div class="hm-dest-body">
-                        <h3>{{ $dest['title'] }}</h3>
-                        <p>{{ $dest['text'] }}</p>
-                    </div>
-                </a>
+                <div data-reveal style="transition-delay:{{ $loop->index * .08 }}s;"><x-destination-card :destination="$dest" /></div>
             @endforeach
         </div>
         <div class="mt-11 text-center">
-            <a href="{{ route('tours.index') }}" class="lg-btn lg-btn-teal">{{ $c['destinations']['button'] }}</a>
+            <a href="{{ route('destinations.index') }}" class="lg-btn lg-btn-teal">{{ $c['destinations']['button'] }}</a>
         </div>
     </div>
 </section>

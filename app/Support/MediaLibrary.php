@@ -138,6 +138,9 @@ class MediaLibrary
         foreach (Setting::whereIn('key', array_keys($labels))->get(['key', 'value']) as $s) {
             $add($s->value, $labels[$s->key], route('admin.content.home'));
         }
+        foreach (\App\Models\Destination::ready() ? \App\Models\Destination::get(['id', 'name', 'image', 'slug']) : [] as $d) {
+            $add($d->image, 'Destination: '.$d->name, route('admin.destinations.edit', $d));
+        }
         // Images chosen in Site Content → Home Page / Header & Footer
         foreach ([[HomeContent::class, 'Home page', 'admin.content.home'], [LayoutContent::class, 'Header & footer', 'admin.content.layout']] as [$store, $name, $route]) {
             foreach ($store::imageUsages() as [$path, $label, $section]) {

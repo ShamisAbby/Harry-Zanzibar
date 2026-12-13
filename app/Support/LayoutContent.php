@@ -112,6 +112,7 @@ class LayoutContent extends ContentStore
                     'col1_links' => ['type' => 'repeater', 'label' => 'Column 1 links', 'item' => 'Link', 'min' => 0, 'max' => 10, 'fields' => $linkFields, 'default' => [
                         ['label' => 'Über Harry', 'url' => $p('about')],
                         ['label' => 'Sansibar Touren', 'url' => $p('tours.index')],
+                        ['label' => 'Reiseziele', 'url' => $p('destinations.index')],
                         ['label' => 'Tagesausflüge', 'url' => $p('tours.dayTrips')],
                         ['label' => 'Mehrtagestouren', 'url' => $p('tours.multiDay')],
                         ['label' => 'Tansania Safaris', 'url' => $p('safaris.redirect')],

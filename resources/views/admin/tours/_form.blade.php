@@ -170,6 +170,26 @@
     </div>
 
     <div class="rounded-xl bg-white p-5 shadow-sm">
+        <div class="mb-3 flex items-center justify-between gap-3">
+            <h2 class="text-sm font-bold text-slate-700">Destinations</h2>
+            <a href="{{ route('admin.destinations.index') }}" class="text-xs font-semibold text-[var(--zanzibar-primary)]">Manage destinations</a>
+        </div>
+        <p class="mb-3 text-xs text-slate-400">The tour is listed on the page of each ticked destination.</p>
+        <input type="hidden" name="destinations_present" value="1">
+        @php $tourDest = array_map('intval', old('destinations', $tour->exists && $tour->relationLoaded('destinations') ? $tour->destinations->pluck('id')->all() : [])); @endphp
+        <div class="flex flex-wrap gap-2">
+            @forelse ($destinations ?? [] as $dest)
+                <label class="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:border-[var(--zanzibar-primary)] has-[:checked]:border-[var(--zanzibar-primary)] has-[:checked]:bg-sky-50 has-[:checked]:text-slate-800">
+                    <input type="checkbox" name="destinations[]" value="{{ $dest->id }}" class="rounded border-slate-300" @checked(in_array($dest->id, $tourDest))>
+                    {{ $dest->name }}
+                </label>
+            @empty
+                <p class="text-sm text-slate-400">No destinations yet.</p>
+            @endforelse
+        </div>
+    </div>
+
+    <div class="rounded-xl bg-white p-5 shadow-sm">
         <h2 class="mb-4 text-sm font-bold text-slate-700">SEO & visibility</h2>
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>

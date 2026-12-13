@@ -486,6 +486,7 @@
             'label' => 'Tours',
             'items' => [
                 ['route' => 'admin.tours.index', 'pattern' => 'admin.tours.*', 'icon' => 'fa-solid fa-umbrella-beach', 'text' => 'Tours'],
+                ['route' => 'admin.destinations.index', 'pattern' => 'admin.destinations.*', 'icon' => 'fa-solid fa-map-location-dot', 'text' => 'Destinations'],
                 ['route' => 'admin.categories.index', 'pattern' => 'admin.categories.*', 'icon' => 'fa-solid fa-tags', 'text' => 'Categories'],
             ],
         ],

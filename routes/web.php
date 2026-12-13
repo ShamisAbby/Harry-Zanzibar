@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\BlogCategoryController as AdminBlogCategoryContro
 use App\Http\Controllers\Admin\BookingAdminController;
 use App\Http\Controllers\Admin\CategoryController as AdminCategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DestinationController;
 use App\Http\Controllers\Admin\EnquiryAdminController;
 use App\Http\Controllers\Admin\HeroSlideController;
 use App\Http\Controllers\Admin\MediaController;
@@ -20,6 +21,7 @@ use App\Http\Controllers\Frontend\ContactController;
 use App\Http\Controllers\Frontend\EnquiryController;
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\ReviewController;
+use App\Http\Controllers\Frontend\DestinationPageController;
 use App\Http\Controllers\Frontend\TourController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,6 +40,8 @@ Route::get('/sitemap.xml', [HomeController::class, 'sitemap'])->name('sitemap');
 // mirrors the reference project's Route::redirect()->away() pattern.
 Route::redirect('/tansania-safaris', 'https://safarimitharry.com', 301)->name('safaris.redirect');
 
+Route::get('/reiseziele', [DestinationPageController::class, 'index'])->name('destinations.index');
+Route::get('/reiseziele/{slug}', [DestinationPageController::class, 'show'])->name('destinations.show');
 Route::get('/sansibar-touren', [TourController::class, 'index'])->name('tours.index');
 Route::get('/sansibar-touren/tagesausfluege', [TourController::class, 'dayTrips'])->name('tours.dayTrips');
 Route::get('/sansibar-touren/mehrtagestouren', [TourController::class, 'multiDay'])->name('tours.multiDay');
@@ -97,6 +101,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('tours/{tour}/gallery', [TourAdminController::class, 'uploadGallery'])->name('tours.gallery.upload');
         Route::delete('tours/{tour}/gallery/{gallery}', [TourAdminController::class, 'destroyGalleryImage'])->name('tours.gallery.destroy');
 
+        Route::resource('destinations', DestinationController::class);
+        Route::post('destinations/{destination}/toggle/{field}', [DestinationController::class, 'toggle'])->name('destinations.toggle');
+        Route::post('destinations/{destination}/move/{direction}', [DestinationController::class, 'move'])->name('destinations.move')->whereIn('direction', ['up', 'down']);
         Route::resource('categories', AdminCategoryController::class);
         Route::resource('blog-categories', AdminBlogCategoryController::class);
         Route::resource('blog', BlogAdminController::class);

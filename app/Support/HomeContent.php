@@ -76,21 +76,12 @@ class HomeContent extends ContentStore
             ],
 
             'destinations' => [
-                'title' => 'Destinations', 'icon' => 'fa-solid fa-map-location-dot', 'desc' => '4 places with photos',
+                'title' => 'Destinations', 'icon' => 'fa-solid fa-map-location-dot', 'desc' => 'Headings of the places section',
+                'note' => 'The places themselves are managed in <a href="'.route('admin.destinations.index').'">Destinations</a>: every destination marked <b>Show on home page</b> appears here, in its order.',
                 'fields' => [
                     'eyebrow' => ['type' => 'text', 'label' => 'Small heading', 'default' => 'Orte, die Sie erleben werden'],
                     'title' => ['type' => 'textarea', 'rows' => 2, 'label' => 'Heading', 'default' => 'Sansibars schönste Orte entdecken'],
-                    'items' => ['type' => 'group', 'label' => 'Places', 'item' => 'Place', 'fields' => [
-                        'image' => ['type' => 'image', 'label' => 'Photo'],
-                        'title' => ['type' => 'text', 'label' => 'Name'],
-                        'text' => ['type' => 'text', 'label' => 'Short line'],
-                    ], 'default' => [
-                        ['title' => 'Nungwi', 'text' => 'Weiße Strände · Sonnenuntergänge · Dhau-Boote', 'image' => $legacy('hero_image_1', 'tours/nord-sansibar.jpg')],
-                        ['title' => 'Stone Town', 'text' => 'Gewürzmärkte · Altstadtgassen · Geschichte', 'image' => $legacy('about_image', 'tours/stone-town.jpg')],
-                        ['title' => 'Mnemba', 'text' => 'Schnorcheln · Korallenriff · Klares Wasser', 'image' => $legacy('hero_image_2', 'tours/mnemba.jpg')],
-                        ['title' => 'Jozani Forest', 'text' => 'Regenwald · Rote Stummelaffen · Mangroven', 'image' => 'tours/jozani.jpg'],
-                    ]],
-                    'button' => ['type' => 'text', 'label' => 'Button', 'default' => 'Alle Touren ansehen', 'half' => true],
+                    'button' => ['type' => 'text', 'label' => 'Button (opens the destinations page)', 'default' => 'Alle Reiseziele ansehen', 'half' => true],
                 ],
             ],
 

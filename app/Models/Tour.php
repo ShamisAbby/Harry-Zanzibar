@@ -59,6 +59,11 @@ class Tour extends Model
         'price_hidden',
     ];
 
+    public function destinations(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Destination::class);
+    }
+
     protected function casts(): array
     {
         return [

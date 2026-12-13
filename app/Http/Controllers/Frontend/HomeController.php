@@ -124,6 +124,13 @@ class HomeController extends Controller
             ]);
         });
 
+        if (\App\Models\Destination::ready()) {
+            $urls->push(['loc' => route('destinations.index'), 'priority' => '0.8']);
+        }
+        (\App\Models\Destination::ready() ? \App\Models\Destination::active()->get(['slug', 'updated_at']) : collect())->each(function ($d) use ($urls) {
+            $urls->push(['loc' => route('destinations.show', $d->slug), 'lastmod' => $d->updated_at?->toAtomString(), 'priority' => '0.8']);
+        });
+
         BlogPost::published()->get(['slug', 'updated_at'])->each(function (BlogPost $post) use ($urls) {
             $urls->push([
                 'loc' => route('blog.show', $post->slug),
