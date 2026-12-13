@@ -352,6 +352,45 @@
         .lg-foot-ico { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.3rem; height: 2.3rem; border-radius: 6px 6px 14px 6px; background: var(--lg-lime); color: var(--lg-teal); }
         .lg-news input { width: 100%; height: 3rem; padding: 0 1rem; border: 0; border-radius: 6px; background: #fff; color: var(--lg-teal); font: inherit; font-size: .9rem; }
         .lg-news input:focus { outline: 3px solid rgba(var(--lg-lime-rgb),.55); }
+        /* Footer on phones: compact layout */
+        .lg-foot-short { display: none; }
+        @media (max-width: 639px) {
+            .lg-foot-main { padding: 2.25rem 1.1rem 6.5rem; }
+            .lg-foot-word { font-size: 5.5rem; bottom: 4.5rem; left: 50%; transform: translateX(-50%); opacity: .55; }
+            /* newsletter as a card, field + button on one line */
+            .lg-foot-news { gap: 1rem; padding: 1.35rem 1.2rem 1.2rem; border: 0 !important; border-radius: 1.1rem 1.1rem 2rem 1.1rem; background: rgba(255,255,255,.07); }
+            .lg-foot-news h2 { font-size: 1.3rem !important; margin-top: .5rem !important; }
+            .lg-news-row { flex-direction: row !important; gap: .5rem !important; }
+            .lg-news-row input { min-width: 0; height: 2.9rem; }
+            .lg-news-row .lg-btn { min-height: 2.9rem !important; padding: 0 1.1rem; }
+            /* link columns: two side by side, contact and tours full width */
+            .lg-foot-cols { grid-template-columns: 1fr 1fr !important; gap: 2rem 1.25rem !important; padding: 2.25rem 0 2rem !important; }
+            .lg-foot h3 { font-size: 1.12rem; }
+            .lg-foot-links ul { margin-top: .9rem !important; }
+            .lg-foot-links ul > li + li { margin-top: .55rem !important; }
+            .lg-foot-links a { font-size: .9rem; }
+            .lg-foot-contact, .lg-foot-tours { grid-column: 1 / -1; }
+            /* contact: three big tap targets + the address */
+            .lg-foot-contact ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-top: .9rem !important; }
+            .lg-foot-contact ul > li { margin: 0 !important; }
+            .lg-foot-contact ul > li > a { flex-direction: column; justify-content: center; gap: .45rem !important; height: 100%; padding: .85rem .4rem; border-radius: .9rem .9rem 1.4rem .9rem;
+                                          background: rgba(255,255,255,.07); font-size: .8rem; font-weight: 600; color: #fff; text-align: center; }
+            .lg-foot-contact ul > li > a:active { background: rgba(255,255,255,.14); }
+            .lg-foot-contact .lg-foot-long { display: none; }
+            .lg-foot-contact .lg-foot-short { display: inline; }
+            .lg-foot-contact .lg-foot-addr { grid-column: 1 / -1; justify-content: center; margin-top: .3rem !important; font-size: .85rem; }
+            .lg-foot-contact .lg-foot-addr .lg-foot-ico { width: 1.9rem; height: 1.9rem; background: transparent; color: var(--lg-lime); }
+            /* popular tours as chips */
+            .lg-foot-tours ul { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .9rem !important; }
+            .lg-foot-tours ul > li { margin: 0 !important; }
+            .lg-foot-tours ul a { display: inline-flex; padding: .45rem .85rem; border-radius: 99px; border: 1px solid rgba(255,255,255,.22); font-size: .82rem; }
+            /* bottom: centred */
+            .lg-foot-bottom { align-items: center; gap: 1.1rem !important; padding-top: 1.6rem !important; text-align: center; }
+            .lg-foot-brand { display: flex; flex-direction: column; align-items: center; }
+            .lg-foot-social { order: -1; justify-content: center; }
+            .lg-foot-legal { justify-content: center; margin-top: .75rem !important; font-size: .82rem; }
+            .lg-foot-brand p { font-size: .8rem; }
+        }
         .lg-social { display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); }
         .lg-social:hover { background: var(--lg-lime); border-color: var(--lg-lime); color: var(--lg-teal) !important; }
 
@@ -552,7 +591,7 @@
         <span class="lg-foot-word" aria-hidden="true">{{ $lc['footer']['word'] }}</span>
 
         {{-- Newsletter --}}
-        <div class="grid grid-cols-1 items-center gap-6 border-b border-white/10 pb-10 xl:grid-cols-2 xl:gap-10">
+        <div class="lg-foot-news grid grid-cols-1 items-center gap-6 border-b border-white/10 pb-10 xl:grid-cols-2 xl:gap-10">
             <div>
                 <span class="lg-eyebrow" style="color:rgba(255,255,255,.75);">{{ $lc['newsletter']['eyebrow'] }}</span>
                 <h2 class="mt-3 text-[1.6rem] leading-tight text-white sm:text-[1.85rem]" style="font-family:'Gloock',Georgia,serif;">{!! nl2br(e($lc['newsletter']['title'])) !!}</h2>
@@ -567,7 +606,7 @@
                     <form action="{{ route('newsletter.store') }}" method="POST" class="lg-news">
                         @csrf
                         @include('partials.antispam')
-                        <div class="flex flex-col gap-3 sm:flex-row">
+                        <div class="lg-news-row flex flex-col gap-3 sm:flex-row">
                             <input type="email" name="email" value="{{ old('email') }}" placeholder="{{ $lc['newsletter']['placeholder'] }}" aria-label="E-Mail-Adresse" required>
                             <button type="submit" class="lg-btn lg-btn-lime shrink-0" style="min-height:3rem;">{{ $lc['newsletter']['button'] }}</button>
                         </div>
@@ -581,9 +620,9 @@
         </div>
 
         {{-- Link columns --}}
-        <div class="grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 xl:grid-cols-[.85fr_.85fr_1.5fr_1.1fr]">
+        <div class="lg-foot-cols grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 xl:grid-cols-[.85fr_.85fr_1.5fr_1.1fr]">
             @foreach ([['col1_title', 'col1_links'], ['col2_title', 'col2_links']] as [$colTitle, $colLinks])
-                <div>
+                <div class="lg-foot-links">
                     <h3>{{ $lc['footer'][$colTitle] }}</h3>
                     <ul class="mt-5 space-y-3 text-[15px]">
                         @foreach ($lc['footer'][$colLinks] as $fl)
@@ -592,34 +631,34 @@
                     </ul>
                 </div>
             @endforeach
-            <div>
+            <div class="lg-foot-contact">
                 <h3>{{ $lc['footer']['contact_title'] }}</h3>
                 <ul class="mt-5 space-y-3.5 text-[15px]">
                     <li>
                         <a data-zw-track="whatsapp_click" data-zw-label="footer" href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Hallo Harry, wir interessieren uns für eine private Tour auf Sansibar.') }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3">
                             <span class="lg-foot-ico"><svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 2a8 8 0 0 1 6.6 12.6l-.3.4.7 2.6-2.7-.7-.4.2A8 8 0 1 1 12 4Z"/></svg></span>
-                            {{ $lc['footer']['whatsapp_label'] }}
+                            <span class="lg-foot-long">{{ $lc['footer']['whatsapp_label'] }}</span><span class="lg-foot-short">WhatsApp</span>
                         </a>
                     </li>
                     <li>
                         <a href="tel:+{{ $whatsapp }}" class="flex items-center gap-3">
                             <span class="lg-foot-ico"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2Z"/></svg></span>
-                            {{ $contactPhone }}
+                            <span class="lg-foot-long">{{ $contactPhone }}</span><span class="lg-foot-short">Anrufen</span>
                         </a>
                     </li>
                     <li>
                         <a href="mailto:{{ $contactEmail }}" class="flex items-center gap-3" style="overflow-wrap:anywhere;">
                             <span class="lg-foot-ico"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
-                            {{ $contactEmail }}
+                            <span class="lg-foot-long">{{ $contactEmail }}</span><span class="lg-foot-short">E-Mail</span>
                         </a>
                     </li>
-                    <li class="flex items-center gap-3">
+                    <li class="lg-foot-addr flex items-center gap-3">
                         <span class="lg-foot-ico"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
                         {{ \App\Models\Setting::get('contact_address', 'Sansibar, Tansania') }}
                     </li>
                 </ul>
             </div>
-            <div>
+            <div class="lg-foot-tours">
                 <h3>{{ $lc['footer']['tours_title'] }}</h3>
                 <ul class="mt-5 space-y-3 text-[15px]">
                     @forelse ($footerTours as $footerTour)
@@ -632,8 +671,8 @@
         </div>
 
         {{-- Bottom bar --}}
-        <div class="flex flex-col gap-5 border-t border-white/10 pt-7 text-sm text-white/65 md:flex-row md:items-center md:justify-between">
-            <div>
+        <div class="lg-foot-bottom flex flex-col gap-5 border-t border-white/10 pt-7 text-sm text-white/65 md:flex-row md:items-center md:justify-between">
+            <div class="lg-foot-brand">
                 <a href="{{ route('home') }}" class="mb-3 inline-block" aria-label="{{ $siteName }} – Startseite">
                     <img src="{{ $logoLight }}" alt="{{ $siteName }}" class="zw-footer-logo" width="350" height="120" loading="lazy" decoding="async">
                 </a>
@@ -641,14 +680,14 @@
                 <p class="mt-1 text-white/55">Entwickelt von
                     <a href="https://shamisaziz.com" target="_blank" rel="noopener" class="font-semibold text-white/85 underline decoration-[var(--lg-lime)] decoration-2 underline-offset-4 transition hover:text-[var(--lg-lime)]">Shamis Aziz</a>
                 </p>
-                <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+                <div class="lg-foot-legal mt-2 flex flex-wrap gap-x-4 gap-y-1">
                     <a href="{{ route('legal.impressum') }}">Impressum</a>
                     <a href="{{ route('legal.datenschutz') }}">Datenschutz</a>
                     <a href="{{ route('legal.cookies') }}">Cookie-Richtlinie</a>
                     <a href="{{ route('legal.agb') }}">AGB</a>
                 </div>
             </div>
-            <div class="flex items-center gap-2.5">
+            <div class="lg-foot-social flex items-center gap-2.5">
                 @if (\App\Models\Setting::get('social_instagram'))
                     <a href="{{ \App\Models\Setting::get('social_instagram') }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="lg-social">
                         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
