@@ -212,6 +212,15 @@ class TourAdminController extends Controller
             'featured_image_media' => 'nullable|integer|exists:media_files,id',
             'gallery_images_media' => 'nullable|array',
             'gallery_images_media.*' => 'integer|exists:media_files,id',
+            'highlights' => 'nullable|array',
+            'highlights.*' => 'nullable|string|max:500',
+            'included' => 'nullable|array',
+            'included.*' => 'nullable|string|max:500',
+            'excluded' => 'nullable|array',
+            'excluded.*' => 'nullable|string|max:500',
+            'faqs' => 'nullable|array',
+            'faqs.*.question' => 'nullable|string|max:500',
+            'faqs.*.answer' => 'nullable|string|max:5000',
             'highlights_input' => 'nullable|string',
             'included_input' => 'nullable|string',
             'excluded_input' => 'nullable|string',
@@ -236,10 +245,19 @@ class TourAdminController extends Controller
      */
     private function mergeJsonFields(Request $request, array $validated): array
     {
-        $validated['highlights'] = $this->splitList($request->input('highlights_input'));
-        $validated['included'] = $this->splitList($request->input('included_input'));
-        $validated['excluded'] = $this->splitList($request->input('excluded_input'));
-        $validated['faqs'] = $this->pairLines($request->input('faq_questions'), $request->input('faq_answers'));
+        // New form: real lists (one entry per field, commas allowed inside an entry).
+        // Old textarea fields are still understood as a fallback.
+        foreach (['highlights', 'included', 'excluded'] as $list) {
+            $validated[$list] = $request->has($list.'_present')
+                ? array_values(array_filter(array_map(fn ($v) => trim((string) $v), (array) $request->input($list, [])), 'strlen'))
+                : $this->splitList($request->input($list.'_input'));
+        }
+        $validated['faqs'] = $request->has('faqs_present')
+            ? collect((array) $request->input('faqs', []))
+                ->map(fn ($f) => ['question' => trim((string) ($f['question'] ?? '')), 'answer' => trim((string) ($f['answer'] ?? ''))])
+                ->filter(fn ($f) => $f['question'] !== '')
+                ->values()->all()
+            : $this->pairLines($request->input('faq_questions'), $request->input('faq_answers'));
         $validated['available_days'] = array_values(array_intersect(self::WEEKDAYS, $request->input('available_days', [])));
 
         unset(
