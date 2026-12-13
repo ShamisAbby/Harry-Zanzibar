@@ -50,4 +50,24 @@ class User extends Authenticatable
             'is_active' => 'boolean',
         ];
     }
+
+    /** Public URL of the profile picture, or null when none is set. */
+    public function getAvatarUrlAttribute(): ?string
+    {
+        if (! $this->avatar) {
+            return null;
+        }
+
+        return str_starts_with($this->avatar, 'http') ? $this->avatar : asset('storage/'.ltrim($this->avatar, '/'));
+    }
+
+    /** Up to two initials for the avatar placeholder, e.g. "SA" for "Shamis Aziz". */
+    public function getInitialsAttribute(): string
+    {
+        $parts = preg_split('/\s+/', trim((string) $this->name)) ?: [];
+        $first = mb_substr($parts[0] ?? '', 0, 1);
+        $last = count($parts) > 1 ? mb_substr(end($parts), 0, 1) : '';
+
+        return mb_strtoupper($first.$last) ?: '?';
+    }
 }

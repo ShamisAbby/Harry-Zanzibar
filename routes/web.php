@@ -126,6 +126,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::delete('messages/bulk', [SettingsController::class, 'bulkDestroyMessages'])->name('messages.bulk-destroy');
         Route::delete('messages/{contactMessage}', [SettingsController::class, 'destroyMessage'])->name('messages.destroy');
 
+        Route::get('profile', [\App\Http\Controllers\Admin\ProfileController::class, 'edit'])->name('profile.edit');
+        Route::put('profile', [\App\Http\Controllers\Admin\ProfileController::class, 'update'])->name('profile.update');
+        Route::put('profile/password', [\App\Http\Controllers\Admin\ProfileController::class, 'updatePassword'])->name('profile.password');
+
         Route::get('media', [MediaController::class, 'index'])->name('media.index');
         Route::get('media/browse', [MediaController::class, 'browse'])->name('media.browse');
         Route::post('media', [MediaController::class, 'upload'])->name('media.upload');

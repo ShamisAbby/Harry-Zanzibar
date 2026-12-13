@@ -93,7 +93,26 @@
         @media (min-width: 1024px) { #sidebar-toggle { display: none !important; } }
         .zw-user { display: flex; align-items: center; gap: .7rem; padding: .3rem .5rem .3rem .3rem; border-radius: .9rem; cursor: pointer; }
         .zw-user:hover { background: #fff; }
-        .zw-avatar { display: flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem;
+        .zw-avatar img { width: 100%; height: 100%; object-fit: cover; }
+        .zw-menu { overflow: hidden; border-radius: 1rem; border: 1px solid var(--zw-line); background: #fff; box-shadow: 0 20px 40px -16px rgba(15,23,42,.3); cursor: default; }
+        .zw-menu-head { display: flex; align-items: center; gap: .75rem; padding: .9rem 1rem; border-bottom: 1px solid var(--zw-line); background: #f8fbff; }
+        .zw-menu-foot { border-top: 1px solid var(--zw-line); }
+        .zw-menu-item { display: flex; width: 100%; align-items: center; gap: .7rem; padding: .6rem .75rem; border-radius: .65rem; font-size: .86rem; font-weight: 500;
+                        color: #475569; text-align: left; text-decoration: none; transition: background-color .15s ease, color .15s ease; }
+        .zw-menu-item i { width: 1rem; text-align: center; font-size: .85rem; color: #94a3b8; }
+        .zw-menu-item:hover, .zw-menu-item.is-active { background: var(--zw-blue-soft); color: var(--zw-blue-dark); }
+        .zw-menu-item:hover i, .zw-menu-item.is-active i { color: var(--zw-blue); }
+        .zw-menu-item.is-danger { color: #dc2626; }
+        .zw-menu-item.is-danger i { color: #ef4444; }
+        .zw-menu-item.is-danger:hover { background: #fef2f2; color: #b91c1c; }
+        [data-theme="dark"] .zw-menu { background: #131c2e; border-color: #1f2c43; }
+        [data-theme="dark"] .zw-menu-head { background: #0f1828; border-color: #1f2c43; }
+        [data-theme="dark"] .zw-menu-foot { border-color: #1f2c43; }
+        [data-theme="dark"] .zw-menu-item { color: #cbd5e1; }
+        [data-theme="dark"] .zw-menu-item:hover, [data-theme="dark"] .zw-menu-item.is-active { background: #14263f; color: #9fd2ff; }
+        [data-theme="dark"] .zw-menu-item.is-danger { color: #f87171; }
+        [data-theme="dark"] .zw-menu-item.is-danger:hover { background: #3a1820; }
+        .zw-avatar { display: flex; overflow: hidden; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem;
                      border-radius: .8rem; background: linear-gradient(135deg, var(--zw-blue), #7cc4ff); color: #fff; font-weight: 700; }
 
         /* ── Generic panels used across every admin view ─────────────── */
@@ -533,23 +552,45 @@
                     </div>
                 </div>
 
-                <div class="zw-user relative" id="user-menu-trigger">
-                    <div class="zw-avatar">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</div>
+                @php $me = auth()->user(); @endphp
+                <div class="zw-user relative" id="user-menu-trigger" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">
+                    <div class="zw-avatar">
+                        @if ($me->avatar_url)<img src="{{ $me->avatar_url }}" alt="">@else{{ $me->initials }}@endif
+                    </div>
                     <div class="hidden leading-tight sm:block">
-                        <div class="text-sm font-bold text-slate-800">{{ auth()->user()->name }}</div>
-                        <div class="text-xs text-slate-400">{{ \Illuminate\Support\Str::headline(auth()->user()->roles->first()?->name ?? 'Admin') }}</div>
+                        <div class="text-sm font-bold text-slate-800">{{ $me->name }}</div>
+                        <div class="text-xs text-slate-400">{{ \Illuminate\Support\Str::headline($me->roles->first()?->name ?? 'Admin') }}</div>
                     </div>
                     <i class="fa-solid fa-chevron-down hidden text-[10px] text-slate-400 sm:inline"></i>
-                    <div id="user-dropdown" class="absolute right-0 top-full z-50 mt-2 hidden w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg">
-                        <a href="{{ route('home') }}" target="_blank" rel="noopener" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-600 hover:bg-slate-50">
-                            <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i> View Website
-                        </a>
-                        <form action="{{ route('admin.logout') }}" method="POST">
-                            @csrf
-                            <button type="submit" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50">
-                                <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
-                            </button>
-                        </form>
+                    <div id="user-dropdown" class="zw-menu absolute right-0 top-full z-50 mt-2 hidden w-64" role="menu">
+                        <div class="zw-menu-head">
+                            <div class="zw-avatar" style="width:2.5rem;height:2.5rem;font-size:.85rem;">
+                                @if ($me->avatar_url)<img src="{{ $me->avatar_url }}" alt="">@else{{ $me->initials }}@endif
+                            </div>
+                            <div class="min-w-0">
+                                <div class="truncate text-sm font-bold text-slate-800">{{ $me->name }}</div>
+                                <div class="truncate text-xs text-slate-400">{{ $me->email }}</div>
+                            </div>
+                        </div>
+                        <div class="p-1.5">
+                            <a href="{{ route('admin.profile.edit') }}" class="zw-menu-item {{ request()->routeIs('admin.profile.*') ? 'is-active' : '' }}" role="menuitem">
+                                <i class="fa-regular fa-user"></i> My Profile
+                            </a>
+                            <a href="{{ route('admin.profile.edit') }}#password" class="zw-menu-item" role="menuitem">
+                                <i class="fa-solid fa-key"></i> Change Password
+                            </a>
+                            <a href="{{ route('home') }}" target="_blank" rel="noopener" class="zw-menu-item" role="menuitem">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> View Website
+                            </a>
+                        </div>
+                        <div class="zw-menu-foot p-1.5">
+                            <form action="{{ route('admin.logout') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="zw-menu-item is-danger" role="menuitem">
+                                    <i class="fa-solid fa-arrow-right-from-bracket"></i> Sign Out
+                                </button>
+                            </form>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -656,9 +697,21 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
 })();
 
-document.getElementById('user-menu-trigger')?.addEventListener('click', (e) => {
-    document.getElementById('user-dropdown').classList.toggle('hidden');
-});
+(function () {
+    const trigger = document.getElementById('user-menu-trigger');
+    const menu = document.getElementById('user-dropdown');
+    if (!trigger || !menu) return;
+    const toggle = (force) => {
+        const open = force ?? menu.classList.contains('hidden');
+        menu.classList.toggle('hidden', !open);
+        trigger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+    trigger.addEventListener('click', (e) => { if (!e.target.closest('#user-dropdown')) toggle(); });
+    trigger.addEventListener('keydown', (e) => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target === trigger) { e.preventDefault(); toggle(); }
+        if (e.key === 'Escape') toggle(false);
+    });
+})();
 document.addEventListener('click', (e) => {
     const trigger = document.getElementById('user-menu-trigger');
     const dropdown = document.getElementById('user-dropdown');

@@ -49,6 +49,7 @@
         .mf-btn-primary { background: var(--zw-blue-soft); border-color: transparent; color: var(--zw-blue-dark); }
         .mf-btn-primary:hover { background: var(--zw-blue-mid); }
         .mf-btn-ghost { border-color: transparent; color: #94a3b8; }
+        .mf-btn.hidden { display: none; }
         .mf-list { display: flex; flex-wrap: wrap; gap: .6rem; }
         .mf-list:empty { display: none; }
         .mf-chip { position: relative; width: 6.5rem; height: 4.6rem; border-radius: .6rem; overflow: hidden; border: 2px solid var(--zw-blue); }

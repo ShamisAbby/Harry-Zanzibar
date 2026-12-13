@@ -8,6 +8,7 @@ use App\Models\MediaFile;
 use App\Models\Setting;
 use App\Models\Tour;
 use App\Models\TourGallery;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
@@ -124,6 +125,9 @@ class MediaLibrary
         }
         foreach (HeroSlide::get(['id', 'title', 'image_path']) as $s) {
             $add($s->image_path, 'Hero slide: '.($s->title ?: '#'.$s->id), route('admin.hero-slides.edit', $s));
+        }
+        foreach (User::whereNotNull('avatar')->get(['id', 'name', 'avatar']) as $u) {
+            $add($u->avatar, 'Profile picture: '.$u->name, null);
         }
         $labels = [
             'hero_image_1' => 'Site image: Hero 1', 'hero_image_2' => 'Site image: Hero 2', 'hero_image_3' => 'Site image: Hero 3',
