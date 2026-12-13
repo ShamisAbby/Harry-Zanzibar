@@ -74,7 +74,12 @@
         .zw-nav-link.is-active .zw-nav-badge { background: #fff; color: var(--zw-blue); }
 
         /* ── Topbar ──────────────────────────────────────────────────── */
-        .zw-top { background: color-mix(in srgb, var(--zw-bg) 82%, transparent); backdrop-filter: blur(10px); }
+        .zw-top { background: #fff; border-bottom: 1px solid var(--zw-line); box-shadow: 0 1px 2px rgba(15,23,42,.03); }
+        .zw-top .zw-search { background: #f6f9fd; }
+        .zw-top .zw-search:focus-within { background: #fff; }
+        .zw-top .zw-icon-btn { background: #f6f9fd; }
+        .zw-top .zw-icon-btn:hover { background: var(--zw-blue-soft); color: var(--zw-blue-dark); border-color: transparent; }
+        .zw-top .zw-user:hover { background: #f6f9fd; }
         .zw-page-title { font-size: 1.55rem; font-weight: 800; color: var(--zw-ink); letter-spacing: -.02em; }
         .zw-search { display: flex; align-items: center; gap: .6rem; width: 17rem; height: 2.75rem; padding: 0 1rem;
                      border-radius: .8rem; background: #fff; border: 1px solid var(--zw-line); color: var(--zw-muted); }
@@ -130,10 +135,18 @@
                        color: rgb(100 116 139); cursor: pointer; font-size: 15px;
                        transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
         .zw-icon-btn:hover { background: rgb(248 250 252); color: rgb(30 41 59); }
-        .zw-bell-badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px;
-                         padding: 0 5px; border-radius: 9999px; background: #ef4444; color: #fff;
-                         font-size: 10px; font-weight: 700; line-height: 18px; text-align: center;
-                         border: 2px solid #fff; }
+        .zw-bell-badge { position: absolute; top: -7px; right: -7px; z-index: 1;
+                         display: inline-flex; align-items: center; justify-content: center;
+                         box-sizing: border-box; min-width: 1.35rem; height: 1.35rem; padding: 0 .38rem;
+                         border-radius: 9999px; border: 2px solid #fff;
+                         background: linear-gradient(135deg, #ff5a5f, #e5383b); color: #fff;
+                         font-size: .66rem; font-weight: 800; line-height: 1; letter-spacing: .01em;
+                         font-variant-numeric: tabular-nums; box-shadow: 0 3px 8px -2px rgba(229,56,59,.55); }
+        /* soft ping so new items get noticed, without being noisy */
+        .zw-bell-badge::after { content: ''; position: absolute; inset: -2px; z-index: -1; border-radius: inherit;
+                                background: rgba(229,56,59,.45); animation: zw-ping 2.4s cubic-bezier(0,0,.2,1) infinite; }
+        @keyframes zw-ping { 0% { transform: scale(1); opacity: .7; } 70%, 100% { transform: scale(1.8); opacity: 0; } }
+        @media (prefers-reduced-motion: reduce) { .zw-bell-badge::after { animation: none; display: none; } }
         .zw-bell-badge.is-empty { display: none; }
         @keyframes zw-bell-ring {
             0%, 88%, 100% { transform: rotate(0); }
@@ -204,7 +217,10 @@
         /* Topbar chrome */
         [data-theme="dark"] .zw-icon-btn { border-color: #26324a; color: #94a3b8; background: #131c2e; }
         [data-theme="dark"] .zw-icon-btn:hover { background: #182236; color: #f1f5f9; }
-        [data-theme="dark"] .zw-bell-badge { border-color: #131c2e; }
+        [data-theme="dark"] .zw-bell-badge { border-color: #0f1828; }
+        [data-theme="dark"] .zw-top { background: #0f1828; border-color: #1f2c43; box-shadow: none; }
+        [data-theme="dark"] .zw-top .zw-search, [data-theme="dark"] .zw-top .zw-icon-btn { background: #162133; }
+        [data-theme="dark"] .zw-top .zw-user:hover { background: #162133; }
         [data-theme="dark"] .zw-dropdown { background: #131c2e; border-color: #26324a;
                                            box-shadow: 0 12px 34px rgba(0,0,0,.5); }
         [data-theme="dark"] .zw-dd-head  { border-color: #1e293b; color: #f1f5f9; }
@@ -454,7 +470,7 @@
 
     {{-- Main --}}
     <div class="flex min-h-screen flex-1 flex-col lg:pl-64">
-        <header class="zw-top sticky top-0 z-30 flex items-center justify-between gap-4 px-4 py-4 sm:px-8 lg:py-6">
+        <header class="zw-top sticky top-0 z-30 mb-6 flex items-center justify-between gap-4 px-4 py-3.5 sm:px-8 lg:py-4">
             <div class="flex min-w-0 items-center gap-3">
                 <button id="sidebar-toggle" class="zw-icon-btn lg:hidden" aria-label="Open menu">
                     <i class="fa-solid fa-bars"></i>
