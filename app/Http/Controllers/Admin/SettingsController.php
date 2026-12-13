@@ -41,6 +41,28 @@ class SettingsController extends Controller
         return view('admin.settings.index', compact('settings', 'colors', 'colorDefaults', 'colorPresets'));
     }
 
+    /** Send every public page to the IndexNow search engines (Bing, Yandex, …). */
+    public function indexNow()
+    {
+        if (\App\Support\Seo::isLocal()) {
+            return response()->json(['ok' => false, 'message' => 'This only works on the live website.'], 422);
+        }
+        $urls = collect([
+            route('home'), route('tours.index'), route('tours.dayTrips'), route('tours.multiDay'),
+            route('about'), route('blog.index'), route('reviews.index'), route('gallery'), route('contact'),
+        ])
+            ->merge(\App\Models\Tour::active()->pluck('slug')->map(fn ($s) => route('tours.show', $s)))
+            ->merge(\App\Models\BlogPost::published()->pluck('slug')->map(fn ($s) => route('blog.show', $s)));
+        if (\App\Models\Destination::ready()) {
+            $urls = $urls->push(route('destinations.index'))
+                ->merge(\App\Models\Destination::active()->pluck('slug')->map(fn ($s) => route('destinations.show', $s)));
+        }
+        \App\Support\Seo::notify($urls->unique()->values()->all());
+
+        return response()->json(['ok' => true, 'count' => $urls->unique()->count(),
+            'message' => $urls->unique()->count().' pages sent to Bing, Yandex and the other IndexNow search engines.']);
+    }
+
     public function update(Request $request)
     {
         $validated = $request->validate([

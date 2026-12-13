@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'antispam' => BlockSpam::class,
         ]);
 
+        $middleware->prepend(\App\Http\Middleware\CanonicalHost::class);
         $middleware->append(SecurityHeaders::class);
         $middleware->appendToGroup('web', TrackPageVisit::class);
     })

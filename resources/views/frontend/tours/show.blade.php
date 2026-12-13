@@ -9,24 +9,53 @@
 @endphp
 
 @push('schema')
+@php
+    $seoUrl = \App\Support\Seo::canonical(route('tours.show', $tour->slug));
+    $hasOffer = ! $tour->price_hidden && (float) $tour->price_from > 0;
+    $hasRating = $tour->review_count_cache > 0;
+    $tourImages = collect([$tour->featured_image_url])
+        ->merge($tour->gallery->take(5)->map(fn ($g) => asset('storage/'.$g->image_path)))
+        ->reject(fn ($u) => str_contains($u, 'placeholder-'))->map(fn ($u) => \App\Support\Seo::absolute($u))->unique()->values()->all();
+    $tourSchema = array_filter([
+        '@context' => 'https://schema.org',
+        // "Product" lets Google show the price and the star rating in results;
+        // it is only valid when one of the two exists.
+        '@type' => ($hasOffer || $hasRating) ? ['TouristTrip', 'Product'] : 'TouristTrip',
+        '@id' => $seoUrl.'#tour',
+        'name' => $tour->title,
+        'description' => \App\Support\Seo::plain($tour->excerpt ?: $tour->description, 500),
+        'url' => $seoUrl,
+        'image' => $tourImages ?: null,
+        'touristType' => ['Leisure', 'Deutschsprachige Reisende'],
+        'availableLanguage' => ['de', 'en'],
+        'provider' => ['@id' => \App\Support\Seo::base().'/#organization'],
+        'brand' => ($hasOffer || $hasRating) ? ['@type' => 'Brand', 'name' => 'Harry Sansibar'] : null,
+        'itinerary' => (\App\Models\Destination::ready() && $tour->destinations->isNotEmpty()) ? [
+            '@type' => 'ItemList',
+            'itemListElement' => $tour->destinations->values()->map(fn ($d, $i) => [
+                '@type' => 'ListItem', 'position' => $i + 1,
+                'item' => ['@type' => 'TouristDestination', 'name' => $d->name, 'url' => \App\Support\Seo::canonical(route('destinations.show', $d->slug))],
+            ])->all(),
+        ] : null,
+        'offers' => $hasOffer ? [
+            '@type' => 'Offer',
+            'price' => number_format((float) $tour->price_from, 2, '.', ''),
+            'priceCurrency' => $tour->currency ?: 'EUR',
+            'availability' => 'https://schema.org/InStock',
+            'url' => $seoUrl,
+            'seller' => ['@id' => \App\Support\Seo::base().'/#organization'],
+        ] : null,
+        'aggregateRating' => $hasRating ? [
+            '@type' => 'AggregateRating',
+            'ratingValue' => (string) $tour->rating_cache,
+            'reviewCount' => (int) $tour->review_count_cache,
+            'bestRating' => '5',
+            'worstRating' => '1',
+        ] : null,
+    ]);
+@endphp
 <script type="application/ld+json">
-{!! json_encode(array_filter([
-    '@context' => 'https://schema.org',
-    '@type' => 'TouristTrip',
-    'name' => $tour->title,
-    'description' => $tour->excerpt,
-    'touristType' => 'Leisure',
-    'offers' => $tour->price_hidden ? null : [
-        '@type' => 'Offer',
-        'price' => (string) $tour->price_from,
-        'priceCurrency' => $tour->currency,
-    ],
-    'aggregateRating' => $tour->review_count_cache > 0 ? [
-        '@type' => 'AggregateRating',
-        'ratingValue' => (string) $tour->rating_cache,
-        'reviewCount' => $tour->review_count_cache,
-    ] : null,
-]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+{!! json_encode($tourSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
 </script>
 <script type="application/ld+json">
 {!! json_encode([

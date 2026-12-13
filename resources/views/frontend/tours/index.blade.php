@@ -1,8 +1,16 @@
 @extends('layouts.frontend')
 
 @php
-    $title = $heading;
-    $description = 'Alle Sansibar Touren im Überblick: Tagesausflüge und Mehrtagestouren, persönlich geführt von Ihrem deutschsprachigen Guide Harry.';
+    $description = match ($activeType ?? null) {
+        'day-trip' => 'Tagesausflüge auf Sansibar mit deutschsprachigem Guide: Safari Blue, Mnemba Schnorcheln, Stone Town, Prison Island & Jozani Forest – privat und flexibel.',
+        'multi-day' => 'Mehrtagestouren auf Sansibar und Safaris in Tansania – individuell geplant und persönlich auf Deutsch begleitet von Harry, Ihrem Reiseleiter vor Ort.',
+        default => 'Alle Sansibar Touren im Überblick: Tagesausflüge und Mehrtagestouren, privat und persönlich geführt von Ihrem deutschsprachigen Guide Harry.',
+    };
+    $title = match ($activeType ?? null) {
+        'day-trip' => 'Sansibar Tagesausflüge mit deutschem Guide',
+        'multi-day' => 'Sansibar Mehrtagestouren & Rundreisen',
+        default => 'Sansibar Touren & Ausflüge auf Deutsch',
+    };
 @endphp
 
 @section('content')

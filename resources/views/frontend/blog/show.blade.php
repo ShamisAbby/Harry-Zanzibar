@@ -12,14 +12,23 @@
 {!! json_encode(array_filter([
     '@context' => 'https://schema.org',
     '@type' => 'BlogPosting',
-    'headline' => $post->title,
-    'description' => $post->excerpt,
+    '@id' => \App\Support\Seo::canonical(route('blog.show', $post->slug)).'#article',
+    'mainEntityOfPage' => \App\Support\Seo::canonical(route('blog.show', $post->slug)),
+    'headline' => \Illuminate\Support\Str::limit($post->title, 110, ''),
+    'description' => $post->meta_description ?: $post->excerpt,
+    'inLanguage' => 'de-DE',
     'datePublished' => optional($post->published_at)->toAtomString(),
-    'image' => $post->featured_image_url,
-    'publisher' => [
-        '@type' => 'Organization',
-        'name' => \App\Models\Setting::get('site_name', 'Harry Deutscher Reiseleiter Zanzibar'),
+    'dateModified' => optional($post->updated_at ?? $post->published_at)->toAtomString(),
+    'wordCount' => str_word_count(strip_tags((string) $post->content), 0, 'äöüÄÖÜß'),
+    'articleSection' => $post->category->name ?? null,
+    'image' => str_contains($post->featured_image_url, 'placeholder-') ? null : [\App\Support\Seo::absolute($post->featured_image_url)],
+    'author' => [
+        '@type' => 'Person',
+        'name' => 'Harry',
+        'jobTitle' => 'Deutschsprachiger Reiseleiter auf Sansibar',
+        'url' => \App\Support\Seo::canonical(route('about')),
     ],
+    'publisher' => ['@id' => \App\Support\Seo::base().'/#organization'],
 ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
 </script>
 <script type="application/ld+json">

@@ -18,6 +18,23 @@ class Destination extends Model
         'is_active', 'show_on_home', 'order', 'meta_title', 'meta_description',
     ];
 
+    protected static function booted(): void
+    {
+        // Tell search engines (IndexNow) about the changed page; reordering alone does not count
+        $ping = function (Destination $d) {
+            if ($d->exists && ! $d->wasRecentlyCreated && ! $d->wasChanged(array_diff($d->getFillable(), ['order']))) {
+                return;
+            }
+            $urls = [route('destinations.show', $d->slug), route('destinations.index')];
+            if ($d->wasChanged('slug') && $d->getOriginal('slug')) {
+                $urls[] = route('destinations.show', $d->getOriginal('slug'));
+            }
+            \App\Support\Seo::notify($urls);
+        };
+        static::saved($ping);
+        static::deleted($ping);
+    }
+
     protected function casts(): array
     {
         return [

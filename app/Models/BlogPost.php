@@ -12,6 +12,20 @@ class BlogPost extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected static function booted(): void
+    {
+        // Tell search engines (IndexNow) about the changed post right away
+        $ping = function (BlogPost $post) {
+            $urls = [route('blog.show', $post->slug), route('blog.index')];
+            if ($post->wasChanged('slug') && $post->getOriginal('slug')) {
+                $urls[] = route('blog.show', $post->getOriginal('slug'));
+            }
+            \App\Support\Seo::notify($urls);
+        };
+        static::saved($ping);
+        static::deleted($ping);
+    }
+
     protected $fillable = [
         'blog_category_id',
         'title',

@@ -1,7 +1,7 @@
 @extends('layouts.frontend')
 
 @php
-    $title = 'Über Harry';
+    $title = 'Über Harry – Ihr deutschsprachiger Reiseleiter auf Sansibar';
     $description = 'Harry ist auf Sansibar geboren und aufgewachsen und begleitet seit vielen Jahren deutschsprachige Gäste auf seiner Heimatinsel.';
 
     $aboutImage = \App\Models\Setting::get('about_image');

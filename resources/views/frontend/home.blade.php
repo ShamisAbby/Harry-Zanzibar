@@ -4,7 +4,7 @@
     $c = \App\Support\HomeContent::get();
     $u = fn ($path) => \App\Support\HomeContent::url($path);
     $t = fn ($text) => nl2br(e($text));   // keep line breaks the admin typed
-    $title = null;
+    $title = $c['seo']['title'] ?? null;
     $description = $c['seo']['description'];
     $keywords = $c['seo']['keywords'];
 

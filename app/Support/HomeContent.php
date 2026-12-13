@@ -192,9 +192,10 @@ class HomeContent extends ContentStore
             ],
 
             'seo' => [
-                'title' => 'SEO', 'icon' => 'fa-solid fa-magnifying-glass', 'desc' => 'Google title snippet text',
+                'title' => 'SEO', 'icon' => 'fa-solid fa-magnifying-glass', 'desc' => 'Title and text shown in Google',
                 'fields' => [
-                    'description' => ['type' => 'textarea', 'rows' => 3, 'label' => 'Meta description', 'help' => 'Shown under the page title in Google results. About 150–160 characters.', 'default' => 'Individuelle Sansibar Touren, Safari Blue Bootsausflüge und Insel-Erlebnisse mit einem deutschsprachigen, ortsansässigen Reiseleiter. Persönlich geplant, auf Deutsch begleitet.'],
+                    'title' => ['type' => 'text', 'label' => 'Page title in Google', 'help' => 'The blue headline in Google results – the most important text for ranking. Put the main search words first. About 50–60 characters.', 'default' => 'Sansibar Touren mit deutschem Reiseleiter | Harry Sansibar'],
+                    'description' => ['type' => 'textarea', 'rows' => 3, 'label' => 'Meta description', 'help' => 'Shown under the page title in Google results. About 150–160 characters.', 'default' => 'Private Sansibar Touren mit Harry, Ihrem deutschsprachigen Reiseleiter vor Ort: Safari Blue, Stone Town, Mnemba & mehr – persönlich geplant und begleitet.'],
                     'keywords' => ['type' => 'textarea', 'rows' => 3, 'label' => 'Keywords', 'help' => 'Comma separated.', 'default' => 'Sansibar Touren, Zanzibar Tours, Sansibar Safari, Safari Blue, Zanzibar Safari, deutschsprachiger Reiseleiter Sansibar, lokaler Tourguide Zanzibar, Sansibar Ausflüge, Sansibar Reiseleiter Deutsch, Tansania Safari kombinieren'],
                 ],
             ],

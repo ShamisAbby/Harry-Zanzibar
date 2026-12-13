@@ -15,19 +15,20 @@
         $lhref = fn ($url) => \App\Support\LayoutContent::href($url);
         $whatsapp = \App\Models\Setting::get('whatsapp_number', '255628256724');
         $defaultDescription = 'Individuelle Sansibar Touren, Tagesausflüge und Insel-Erlebnisse mit einem deutschsprachigen Reiseleiter vor Ort.';
-        // Append the site name only when the page title does not already carry
-        // the brand. Every tour's stored meta_title ends with "| Harry Sansibar",
-        // so the old unconditional concatenation produced
-        // "… | Harry Sansibar | Harry Deutscher Reiseleiter Zanzibar" — 110+
-        // characters, truncated mid-brand in Google.
-        $pageTitle = trim($title ?? '');
-        if ($pageTitle === '') {
-            $pageTitle = $siteName;
-        } elseif (stripos($pageTitle, 'Harry') === false) {
-            $pageTitle .= ' | '.$siteName;
-        }
-        $pageDescription = $description ?? $defaultDescription;
-        $ogImage = $ogImage ?? asset('images/og-default.jpg');
+        // Titles that fit in Google: the short brand is added only while it fits
+        $pageTitle = \App\Support\Seo::title($title ?? null, $siteName);
+        $pageDescription = \App\Support\Seo::plain($description ?? $defaultDescription, 300);
+        $canonicalUrl = \App\Support\Seo::canonical($canonical ?? null);
+        $ogImage = \App\Support\Seo::absolute($ogImage ?? asset('images/og-default.jpg'));
+        $seoBase = \App\Support\Seo::base();
+        $contactEmail = \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com');
+        $sameAs = array_values(array_filter([
+            \App\Models\Setting::get('social_instagram'),
+            \App\Models\Setting::get('social_facebook'),
+            \App\Models\Setting::get('social_tripadvisor'),
+            \App\Models\Setting::get('social_youtube'),
+            \App\Models\Setting::get('social_tiktok'),
+        ], fn ($u) => is_string($u) && str_starts_with($u, 'http')));
     @endphp
 
     <title>{{ $pageTitle }}</title>
@@ -35,57 +36,85 @@
     @isset($keywords)
         <meta name="keywords" content="{{ $keywords }}">
     @endisset
-    <meta name="robots" content="{{ $robots ?? 'index, follow' }}">
-    <link rel="canonical" href="{{ url()->current() }}">
+    <meta name="robots" content="{{ $robots ?? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }}">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    <link rel="alternate" hreflang="de" href="{{ $canonicalUrl }}">
+    <link rel="alternate" hreflang="x-default" href="{{ $canonicalUrl }}">
+    <link rel="sitemap" type="application/xml" href="{{ $seoBase }}/sitemap.xml">
 
-    @if (\App\Models\Setting::get('google_site_verification'))
-        <meta name="google-site-verification" content="{{ \App\Models\Setting::get('google_site_verification') }}">
+    @if ($gsv = \App\Models\Setting::get('google_site_verification'))
+        <meta name="google-site-verification" content="{{ trim(preg_replace('/^.*content="([^"]+)".*$/s', '$1', $gsv)) }}">
+    @endif
+    @if ($bing = \App\Models\Setting::get('bing_webmaster_id'))
+        <meta name="msvalidate.01" content="{{ trim(preg_replace('/^.*content="([^"]+)".*$/s', '$1', $bing)) }}">
     @endif
 
-    <!-- Open Graph -->
+    <!-- Open Graph / social sharing -->
     <meta property="og:type" content="{{ $ogType ?? 'website' }}">
     <meta property="og:title" content="{{ $pageTitle }}">
     <meta property="og:description" content="{{ $pageDescription }}">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
     <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:alt" content="{{ $title ?? $siteName }}">
     <meta property="og:site_name" content="{{ $siteName }}">
     <meta property="og:locale" content="de_DE">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $pageDescription }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
+    <meta name="geo.region" content="TZ-15">
+    <meta name="geo.placename" content="Sansibar">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Gloock&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <!-- Organization / TravelAgency JSON-LD -->
+    <!-- Website + business details for Google (name in results, knowledge panel) -->
     <script type="application/ld+json">
     {!! json_encode([
         '@context' => 'https://schema.org',
-        '@type' => 'TravelAgency',
-        '@id' => config('app.url').'/#organization',
-        'name' => $siteName,
-        'alternateName' => 'Harry Sansibar',
-        'url' => config('app.url'),
-        // Google uses this for the knowledge panel / rich results.
-        'logo' => $logoDark,
-        'image' => asset('images/icon-512.png'),
-        'description' => $defaultDescription,
-        'telephone' => '+'.$whatsapp,
-        'email' => \App\Models\Setting::get('contact_email', 'harrisonharuna7@gmail.com'),
-        // No street address is published: there is no public office. Stating a
-        // private location as a business address would be inaccurate, and
-        // inaccurate address data in schema can harm local search trust.
-        'address' => [
-            '@type' => 'PostalAddress',
-            'addressLocality' => 'Sansibar',
-            'addressCountry' => 'TZ',
+        '@graph' => [
+            [
+                '@type' => 'WebSite',
+                '@id' => $seoBase.'/#website',
+                'url' => $seoBase.'/',
+                'name' => $siteName,
+                'alternateName' => ['Harry Sansibar', 'Harry Zanzibar'],
+                'inLanguage' => 'de-DE',
+                'publisher' => ['@id' => $seoBase.'/#organization'],
+            ],
+            array_filter([
+                '@type' => ['TravelAgency', 'LocalBusiness'],
+                '@id' => $seoBase.'/#organization',
+                'name' => $siteName,
+                'alternateName' => 'Harry Sansibar',
+                'url' => $seoBase.'/',
+                'logo' => \App\Support\Seo::absolute($logoDark),
+                'image' => [\App\Support\Seo::absolute(asset('images/harry-mit-gaesten.jpg')), \App\Support\Seo::absolute(asset('images/icon-512.png'))],
+                'description' => $defaultDescription,
+                'telephone' => '+'.$whatsapp,
+                'email' => $contactEmail,
+                'priceRange' => '$$',
+                'currenciesAccepted' => 'EUR, USD',
+                'knowsLanguage' => ['de', 'en', 'sw'],
+                // No street address is published: there is no public office.
+                'address' => ['@type' => 'PostalAddress', 'addressLocality' => 'Sansibar', 'addressRegion' => 'Zanzibar', 'addressCountry' => 'TZ'],
+                'areaServed' => [
+                    ['@type' => 'Place', 'name' => 'Sansibar'],
+                    ['@type' => 'Country', 'name' => 'Tansania'],
+                ],
+                'contactPoint' => [[
+                    '@type' => 'ContactPoint',
+                    'contactType' => 'customer service',
+                    'telephone' => '+'.$whatsapp,
+                    'email' => $contactEmail,
+                    'availableLanguage' => ['German', 'English'],
+                ]],
+                'founder' => ['@type' => 'Person', 'name' => 'Harry', 'jobTitle' => 'Deutschsprachiger Reiseleiter auf Sansibar', 'knowsLanguage' => ['de', 'en', 'sw']],
+                'sameAs' => $sameAs ?: null,
+            ]),
         ],
-        'sameAs' => array_values(array_filter([
-            \App\Models\Setting::get('social_instagram'),
-            \App\Models\Setting::get('social_facebook'),
-            \App\Models\Setting::get('social_tripadvisor'),
-        ])),
-        'areaServed' => ['@type' => 'Place', 'name' => 'Sansibar, Tansania'],
     ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
     </script>
 

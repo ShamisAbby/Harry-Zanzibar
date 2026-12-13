@@ -32,10 +32,10 @@
         'google_ads_id' => ['Google Ads', 'AW-XXXXXXXXX', 'fa-solid fa-bullhorn'],
         'meta_pixel_id' => ['Meta (Facebook) Pixel', '123456789012345', 'fa-brands fa-meta'],
         'ms_clarity_id' => ['Microsoft Clarity', 'abcd1234ef', 'fa-brands fa-microsoft'],
-        'bing_webmaster_id' => ['Bing Webmaster', 'Verification code', 'fa-brands fa-microsoft'],
+        'bing_webmaster_id' => ['Bing Webmaster', 'Code or the whole <meta> tag', 'fa-brands fa-microsoft'],
         'tiktok_pixel_id' => ['TikTok Pixel', 'CXXXXXXXXXXXXXXXXX', 'fa-brands fa-tiktok'],
         'pinterest_tag_id' => ['Pinterest Tag', '2612345678901', 'fa-brands fa-pinterest'],
-        'google_site_verification' => ['Google Search Console', 'Verification code', 'fa-solid fa-magnifying-glass'],
+        'google_site_verification' => ['Google Search Console', 'Code or the whole <meta> tag', 'fa-solid fa-magnifying-glass'],
     ];
     $trackingOn = collect(array_keys($tracking))->filter(fn ($k) => filled($settings[$k]))->count();
 @endphp
@@ -240,6 +240,45 @@
                             </div>
                         @endforeach
                     </div>
+
+                    @php
+                        $seoBase = \App\Support\Seo::base();
+                        $lastPing = \Illuminate\Support\Facades\Cache::get('seo.indexnow.last');
+                    @endphp
+                    <div class="mt-7 rounded-2xl border border-slate-200 p-5" id="seo-engines">
+                        <div class="flex flex-wrap items-start gap-3">
+                            <span class="grid h-10 w-10 flex-none place-items-center rounded-xl bg-sky-50 text-sky-600"><i class="fa-solid fa-earth-europe"></i></span>
+                            <div class="min-w-0 flex-1">
+                                <h3 class="text-sm font-extrabold text-slate-900">Search engines</h3>
+                                <p class="mt-0.5 text-xs leading-relaxed text-slate-500">New and changed tours, blog posts and destinations are sent to Bing, Yandex and the other IndexNow search engines automatically. For Google, add the sitemap below once in Google Search Console.</p>
+                            </div>
+                        </div>
+                        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+                            <div class="rounded-xl bg-slate-50 px-4 py-3">
+                                <p class="text-[.7rem] font-bold uppercase tracking-wide text-slate-400">Sitemap</p>
+                                <div class="mt-1 flex items-center gap-2">
+                                    <a href="{{ $seoBase }}/sitemap.xml" target="_blank" rel="noopener" class="min-w-0 flex-1 truncate text-sm font-semibold text-sky-700 hover:underline">{{ $seoBase }}/sitemap.xml</a>
+                                    <button type="button" class="st-btn st-btn-ghost text-xs" data-copy="{{ $seoBase }}/sitemap.xml" title="Copy"><i class="fa-regular fa-copy"></i></button>
+                                </div>
+                            </div>
+                            <div class="rounded-xl bg-slate-50 px-4 py-3">
+                                <p class="text-[.7rem] font-bold uppercase tracking-wide text-slate-400">Last sent to search engines</p>
+                                <p class="mt-1 text-sm font-semibold text-slate-700" id="seo-last">
+                                    @if ($lastPing)
+                                        {{ \Illuminate\Support\Carbon::parse($lastPing['at'])->diffForHumans() }} · {{ $lastPing['count'] }} {{ \Illuminate\Support\Str::plural('page', $lastPing['count']) }}
+                                        @if (in_array($lastPing['status'], [200, 202]))<span class="text-emerald-600">· accepted</span>@else<span class="text-amber-600">· status {{ $lastPing['status'] }}</span>@endif
+                                    @else
+                                        Not yet
+                                    @endif
+                                </p>
+                            </div>
+                        </div>
+                        <div class="mt-4 flex flex-wrap items-center gap-2">
+                            <button type="button" class="st-btn st-btn-primary text-sm" id="seo-indexnow"><i class="fa-solid fa-paper-plane"></i> Send all pages now</button>
+                            <a href="https://search.google.com/search-console" target="_blank" rel="noopener" class="st-btn st-btn-ghost border border-slate-200 text-sm"><i class="fa-brands fa-google"></i> Search Console</a>
+                            <a href="https://www.bing.com/webmasters" target="_blank" rel="noopener" class="st-btn st-btn-ghost border border-slate-200 text-sm"><i class="fa-brands fa-microsoft"></i> Bing Webmaster</a>
+                        </div>
+                    </div>
                 </div>
             </section>
 
@@ -270,6 +309,19 @@
         form.querySelector('.st-tab.is-active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
     }
     tabs.forEach(t => t.addEventListener('click', () => show(t.dataset.tab, true)));
+    document.getElementById('seo-indexnow')?.addEventListener('click', async e => {
+        const btn = e.currentTarget; btn.disabled = true;
+        try {
+            const r = await fetch(@json(route('admin.settings.indexnow')), { method: 'POST', headers: { 'X-CSRF-TOKEN': form.querySelector('[name=_token]').value, 'Accept': 'application/json' } });
+            const d = await r.json().catch(() => ({}));
+            window.showToast?.(d.message || (r.ok ? 'Sent.' : 'Could not send. Please try again later.'), r.ok ? 'success' : 'error');
+            if (r.ok) document.getElementById('seo-last').textContent = 'Just now · ' + d.count + ' pages';
+        } catch (_) { window.showToast?.('Could not send. Please try again later.', 'error'); }
+        btn.disabled = false;
+    });
+    form.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+        navigator.clipboard?.writeText(b.dataset.copy); window.showToast?.('Copied', 'success');
+    }));
     show(@json($errorTab) || location.hash.slice(1) || 'general', false);
     window.addEventListener('hashchange', () => show(location.hash.slice(1), false));
 

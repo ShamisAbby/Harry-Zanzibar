@@ -35,6 +35,13 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/ueber-harry', [HomeController::class, 'about'])->name('about');
 Route::get('/galerie', [HomeController::class, 'gallery'])->name('gallery');
 Route::get('/sitemap.xml', [HomeController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [HomeController::class, 'robots'])->name('robots');
+// IndexNow key file: proves to Bing/Yandex that this site sends the change notifications
+Route::get('/{key}.txt', function (string $key) {
+    abort_unless(hash_equals(\App\Support\Seo::indexNowKey(), $key), 404);
+
+    return response($key, 200)->header('Content-Type', 'text/plain; charset=UTF-8');
+})->where('key', '[a-f0-9]{32}')->name('indexnow.key');
 
 // Tanzania Safaris is served by a sister site to avoid duplicate content -
 // mirrors the reference project's Route::redirect()->away() pattern.
@@ -129,6 +136,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
         Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::post('settings/indexnow', [SettingsController::class, 'indexNow'])->name('settings.indexnow')->middleware('throttle:6,1');
         Route::get('newsletter', [SettingsController::class, 'newsletter'])->name('newsletter.index');
         Route::get('newsletter/export', [SettingsController::class, 'exportNewsletter'])->name('newsletter.export');
         Route::delete('newsletter/bulk', [SettingsController::class, 'bulkDestroySubscribers'])->name('newsletter.bulk-destroy');

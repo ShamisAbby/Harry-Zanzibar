@@ -22,6 +22,17 @@ class Tour extends Model
         };
         static::saved($flush);
         static::deleted($flush);
+
+        // Tell search engines (IndexNow) about the changed page right away
+        $ping = function (Tour $tour) {
+            $urls = [route('tours.show', $tour->slug), route('tours.index')];
+            if ($tour->wasChanged('slug') && $tour->getOriginal('slug')) {
+                $urls[] = route('tours.show', $tour->getOriginal('slug'));
+            }
+            \App\Support\Seo::notify($urls);
+        };
+        static::saved($ping);
+        static::deleted($ping);
     }
 
     /**
