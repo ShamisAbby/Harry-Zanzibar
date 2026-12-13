@@ -303,7 +303,7 @@
 
             <div class="hm-feats">
                 @foreach ([
-                    ['t' => '', 'd' => '', 'i' => '<path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.97-4.03 9-9 9-1.5 0-2.9-.37-4.14-1.02L3 21l1.02-3.86A8.96 8.96 0 0 1 3 12c0-4.97 4.03-9 9-9s9 4.03 9 9Z"/>'],
+                    ['t' => 'Deutschsprachig', 'd' => 'Persönliche Beratung und Begleitung auf Deutsch durch Harry und sein Team.', 'i' => '<path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.97-4.03 9-9 9-1.5 0-2.9-.37-4.14-1.02L3 21l1.02-3.86A8.96 8.96 0 0 1 3 12c0-4.97 4.03-9 9-9s9 4.03 9 9Z"/>'],
                     ['t' => 'Maßgeschneidert', 'd' => 'Individuelle Touren statt Pauschalprogramm – abgestimmt auf Ihre Wünsche.', 'i' => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'],
                     ['t' => 'Sicher & zuverlässig', 'd' => 'Lokale Erfahrung, persönliche Betreuung und sorgfältige Organisation.', 'i' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>'],
                     ['t' => 'Lokal & respektvoll', 'd' => 'Lokale Guides und Fahrer, respektvoller Umgang mit Natur und Menschen.', 'i' => '<path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/>'],
