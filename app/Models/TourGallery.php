@@ -20,6 +20,14 @@ class TourGallery extends Model
         ];
     }
 
+    /** A changed gallery means the public gallery page must be rebuilt. */
+    protected static function booted(): void
+    {
+        $flush = fn () => \Illuminate\Support\Facades\Cache::forget('gallery.images');
+        static::saved($flush);
+        static::deleted($flush);
+    }
+
     public function tour(): BelongsTo
     {
         return $this->belongsTo(Tour::class);

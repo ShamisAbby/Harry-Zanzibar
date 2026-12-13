@@ -67,15 +67,61 @@ class HomeController extends Controller
 
     public function gallery()
     {
-        // Improvement over the old Next.js placeholder-tile gallery: pull real
-        // uploaded images from TourGallery across all active tours, newest first.
-        $images = TourGallery::whereHas('tour', fn ($q) => $q->where('is_active', true))
-            ->with('tour:id,title,slug')
-            ->latest('id')
-            ->take(48)
-            ->get();
+        // Every photo of the active tours (main photo + gallery), each shown once.
+        // The same picture is often uploaded more than once (or to several tours)
+        // under a different file name, so duplicates are found by file content.
+        // Cached for 10 minutes; tour saves clear the cache (see Tour::booted()).
+        $images = \Illuminate\Support\Facades\Cache::remember('gallery.images', 600, function () {
+            $tours = \App\Models\Tour::active()
+                ->with(['gallery', 'category:id,name'])
+                ->orderByDesc('is_featured')->orderBy('order')
+                ->get(['id', 'title', 'slug', 'featured_image', 'tour_category_id', 'is_featured', 'order']);
 
-        return view('frontend.galerie.index', compact('images'));
+            $seen = [];
+            $items = [];
+            $add = function (?string $path, $tour) use (&$seen, &$items) {
+                $path = ltrim((string) $path, '/');
+                if ($path === '' || str_starts_with($path, 'http')) {
+                    return;
+                }
+                $file = storage_path('app/public/'.$path);
+                if (! is_file($file)) {
+                    return;
+                }
+                $key = md5_file($file) ?: $path;
+                if (isset($seen[$key])) {
+                    return;
+                }
+                $seen[$key] = true;
+                $size = @getimagesize($file) ?: [4, 3];
+                $items[] = [
+                    'url' => asset('storage/'.$path),
+                    'w' => (int) ($size[0] ?: 4),
+                    'h' => (int) ($size[1] ?: 3),
+                    'tour' => $tour->title,
+                    'slug' => $tour->slug,
+                    'tour_id' => $tour->id,
+                ];
+            };
+
+            // gallery photos first (newest first), then the main photos
+            foreach ($tours as $tour) {
+                foreach ($tour->gallery->sortByDesc('id') as $g) {
+                    $add($g->image_path, $tour);
+                }
+            }
+            foreach ($tours as $tour) {
+                $add($tour->featured_image, $tour);
+            }
+
+            return array_slice($items, 0, 150);
+        });
+
+        $images = collect($images);
+        // filter chips: tours that have photos, in tour order
+        $filters = $images->groupBy('tour_id')->map(fn ($g) => ['id' => $g->first()['tour_id'], 'title' => $g->first()['tour'], 'count' => $g->count()])->values();
+
+        return view('frontend.galerie.index', compact('images', 'filters'));
     }
 
     public function impressum()

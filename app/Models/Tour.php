@@ -16,7 +16,10 @@ class Tour extends Model
     /** Refresh the cached tours menu in the website header. */
     protected static function booted(): void
     {
-        $flush = fn () => \Illuminate\Support\Facades\Cache::forget('nav.tour-menu');
+        $flush = function () {
+            \Illuminate\Support\Facades\Cache::forget('nav.tour-menu');
+            \Illuminate\Support\Facades\Cache::forget('gallery.images');
+        };
         static::saved($flush);
         static::deleted($flush);
     }
