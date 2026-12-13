@@ -346,6 +346,84 @@
         main tr.zw-row-link { cursor: pointer; }
         main tr.zw-row-link:focus-visible { outline: 2px solid var(--zw-blue); outline-offset: -2px; }
         main tr.zw-row-link:hover td:first-child { box-shadow: inset 3px 0 0 var(--zw-blue); }
+
+        /* ══════════════════════════════════════════════════════════════
+           MOBILE (≤ 767px)
+           ══════════════════════════════════════════════════════════════ */
+        html { overflow-x: clip; }
+        @media (max-width: 767px) {
+            .zw-page-title { font-size: 1.15rem; }
+            .zw-top { gap: .5rem; padding-top: .7rem !important; padding-bottom: .7rem !important; margin-bottom: 1rem !important; }
+            .zw-top .zw-icon-btn { width: 2.4rem; height: 2.4rem; }
+            .zw-avatar { width: 2.35rem; height: 2.35rem; }
+            .zw-user { padding: .15rem; }
+            main { padding-bottom: 6rem !important; }
+
+            /* Filter bars: search on its own line, the rest share the row */
+            main form[method="GET"].flex { width: 100%; }
+            main form[method="GET"].flex > input, main form[method="GET"].flex > div:has(> input) { flex: 1 1 100%; min-width: 0 !important; }
+            main form[method="GET"].flex > select { flex: 1 1 calc(50% - .5rem); min-width: 0 !important; }
+            main form[method="GET"].flex > button, main form[method="GET"].flex > a { flex: 1 1 auto; justify-content: center; }
+            main form[method="GET"].flex input[type="text"], main form[method="GET"].flex input[type="search"] { min-width: 0 !important; }
+            /* Toolbar rows (filters + "New …" button) stack */
+            main > .flex.justify-between, main > div > .flex.justify-between { flex-wrap: wrap; }
+            main .mb-4.flex.flex-wrap.items-center.justify-between > *, main .mb-4.flex.items-center.justify-between > * { max-width: 100%; }
+
+            /* Forms: two-column grids collapse, fields use the full width */
+            main form .grid { grid-template-columns: minmax(0, 1fr) !important; }
+            main input, main select, main textarea { max-width: 100%; }
+            main .max-w-2xl, main .max-w-xl, main .max-w-3xl { max-width: 100%; }
+            main .p-5, main .p-6 { padding: 1rem; }
+            main pre, main code { white-space: pre-wrap; word-break: break-word; }
+            main p, main dd, main td, main a { overflow-wrap: anywhere; }
+
+            /* iOS zooms into inputs under 16px on focus: keep fields at 16px */
+            main input:not([type=checkbox]):not([type=radio]), main select, main textarea, .zw-modal input, .zw-modal select { font-size: 16px !important; }
+            /* stat strips with 3+ small cards: allow wrapping */
+            main .grid.grid-cols-3 { grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr)) !important; }
+            /* ── Tables become cards (classes set by the table script) ── */
+            main .zw-cards-wrap { background: transparent !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; }
+            main table.zw-cards, main table.zw-cards tbody, main table.zw-cards tr, main table.zw-cards td { display: block; width: 100%; }
+            main table.zw-cards thead { display: none; }
+            main table.zw-cards tbody tr { position: relative; margin: 0 0 .75rem; padding: .85rem 1rem .6rem; border: 1px solid var(--zw-line) !important;
+                                           border-radius: 1rem; background: #fff; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+            main table.zw-cards tbody tr:hover { background: #fff; }
+            main table.zw-cards tbody tr.zw-row-link:hover td:first-child { box-shadow: none; }
+            main table.zw-cards tbody td { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem;
+                                           padding: .32rem 0 !important; border: 0 !important; text-align: right; font-size: .85rem; }
+            main table.zw-cards tbody td::before { content: attr(data-label); flex: none; max-width: 45%; text-align: left;
+                                                   font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #94a3b8; }
+            main table.zw-cards tbody td[data-label=""]::before { display: none; }
+            main table.zw-cards tbody td > * { min-width: 0; }
+            /* first text column reads as the card title */
+            main table.zw-cards tbody td.zw-td-title { display: block; text-align: left; padding: 0 2.5rem .45rem 0 !important; margin-bottom: .3rem;
+                                                       border-bottom: 1px solid var(--zw-line) !important; font-size: .95rem; }
+            main table.zw-cards tbody td.zw-td-title::before { display: none; }
+            /* photo column: full-width image on top */
+            main table.zw-cards tbody td.zw-td-media { display: block; padding: 0 0 .6rem !important; }
+            main table.zw-cards tbody td.zw-td-media::before { display: none; }
+            main table.zw-cards tbody td.zw-td-media img { width: 100% !important; height: 9.5rem !important; border-radius: .75rem; object-fit: cover; }
+            /* selection checkbox: top-right corner */
+            main table.zw-cards tbody td.zw-td-check { position: absolute; top: .8rem; right: .85rem; width: auto; padding: 0 !important; z-index: 2; }
+            main table.zw-cards tbody td.zw-td-check::before { display: none; }
+            main table.zw-cards tbody td.zw-td-check input { width: 1.15rem; height: 1.15rem; }
+            /* actions: footer row */
+            main table.zw-cards tbody td.zw-td-actions { justify-content: flex-end; gap: .4rem; margin-top: .45rem; padding-top: .6rem !important;
+                                                         border-top: 1px solid var(--zw-line) !important; }
+            main table.zw-cards tbody td.zw-td-actions::before { display: none; }
+            main table.zw-cards tbody td.zw-td-actions a:has(> i), main table.zw-cards tbody td.zw-td-actions button:has(> i) { width: 2.4rem !important; height: 2.4rem !important; font-size: .9rem !important; }
+            /* empty state row */
+            main table.zw-cards tbody tr.zw-empty-row { border-style: dashed !important; text-align: center; }
+            main table.zw-cards tbody tr.zw-empty-row td { display: block; text-align: center; }
+            main table.zw-cards tbody tr.zw-empty-row td::before { display: none; }
+            [data-theme="dark"] main table.zw-cards tbody tr { background: #131c2e !important; }
+
+            /* small tables that stay tables: scroll inside their card */
+            main .zw-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+
+            /* pagination: compact */
+            main nav[role="navigation"] { overflow-x: auto; }
+        }
         /* Dark theme for the polish layer */
         [data-theme="dark"] main form[method="GET"].flex { background: #131c2e; }
         [data-theme="dark"] main form[method="GET"].flex input, [data-theme="dark"] main form[method="GET"].flex select { background-color: #182236 !important; }
@@ -492,7 +570,7 @@
     <div id="admin-sidebar-backdrop" class="fixed inset-0 z-30 hidden bg-slate-900/30 lg:hidden"></div>
 
     {{-- Main --}}
-    <div class="flex min-h-screen flex-1 flex-col lg:pl-64">
+    <div class="flex min-h-screen min-w-0 w-full flex-1 flex-col lg:pl-64">
         <header class="zw-top sticky top-0 z-30 mb-6 flex items-center justify-between gap-4 px-4 py-3.5 sm:px-8 lg:py-4">
             <div class="flex min-w-0 items-center gap-3">
                 <button id="sidebar-toggle" class="zw-icon-btn lg:hidden" aria-label="Open menu">
@@ -600,7 +678,7 @@
             </div>
         </header>
 
-        <main class="flex-1 px-4 pb-8 sm:px-8">
+        <main class="min-w-0 flex-1 px-4 pb-10 sm:px-8">
             @yield('content')
         </main>
     </div>
@@ -726,6 +804,42 @@ document.addEventListener('click', (e) => {
 </script>
 
 @include('admin.partials.confirm-dialog')
+
+<script>
+/*
+ * Mobile tables → cards. Copies each column header into its cells
+ * (data-label) and tags the special columns, so the CSS above can lay a row
+ * out as a card on small screens. Desktop is untouched. Tables with ≤ 3
+ * columns stay tables (scrolling inside their card if needed).
+ */
+(function () {
+    document.querySelectorAll('main table').forEach(table => {
+        const heads = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.replace(/\s+/g, ' ').trim());
+        const wrap = table.closest('.rounded-xl, .rounded-2xl, .db-card, .zw-card') || table.parentElement;
+        if (heads.length <= 3) { table.parentElement.classList.add('zw-table-scroll'); return; }
+        table.classList.add('zw-cards');
+        wrap?.classList.add('zw-cards-wrap');
+        if (table.parentElement !== wrap) table.parentElement.classList.add('zw-table-scroll');
+
+        table.querySelectorAll('tbody tr').forEach(tr => {
+            const cells = Array.from(tr.children).filter(c => c.tagName === 'TD');
+            if (cells.length === 1 && cells[0].colSpan > 1) { tr.classList.add('zw-empty-row'); return; }
+            let titled = false;
+            cells.forEach((td, i) => {
+                const label = heads[i] || '';
+                td.dataset.label = label;
+                const hasCheck = td.querySelector('input[type="checkbox"]') && td.textContent.trim() === '';
+                const hasImg = td.querySelector('img') && td.textContent.trim() === '';
+                const isActions = /^(actions?|aktionen)$/i.test(label) || (i === cells.length - 1 && td.querySelector('button, a') && td.textContent.trim().length < 3);
+                if (hasCheck) { td.classList.add('zw-td-check'); td.dataset.label = ''; }
+                else if (hasImg) { td.classList.add('zw-td-media'); td.dataset.label = ''; }
+                else if (isActions) { td.classList.add('zw-td-actions'); td.dataset.label = ''; }
+                else if (!titled && td.textContent.trim() !== '') { td.classList.add('zw-td-title'); titled = true; }
+            });
+        });
+    });
+})();
+</script>
 
 <script>
 /*
