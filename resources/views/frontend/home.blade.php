@@ -328,29 +328,26 @@
     </div>
 </section>
 
-{{-- ═══════════════ DESTINATIONS ═══════════════ --}}
-<section class="lg-sec lg-sky" id="tours-anchor">
-    <div class="lg-wrap">
-        <div class="lg-head-c" data-reveal>
+{{-- ═══════════════ DESTINATIONS (curved carousel) ═══════════════ --}}
+@php
+    $destinations = \App\Models\Destination::ready()
+        ? \App\Models\Destination::active()->where('show_on_home', true)->ordered()
+            ->withCount(['tours' => fn ($q) => $q->where('is_active', true)])->take(12)->get()
+        : collect();
+@endphp
+@if ($destinations->isNotEmpty())
+<section id="tours-anchor">
+    <x-destination-carousel :destinations="$destinations" :interval="3000">
+        <x-slot:head>
             <span class="lg-eyebrow">{{ $c['destinations']['eyebrow'] }}</span>
             <h2 class="lg-title">{!! $t($c['destinations']['title']) !!}</h2>
-        </div>
-        @php
-            $destinations = \App\Models\Destination::ready()
-                ? \App\Models\Destination::active()->where('show_on_home', true)->ordered()
-                    ->withCount(['tours' => fn ($q) => $q->where('is_active', true)])->take(8)->get()
-                : collect();
-        @endphp
-        <div class="hm-dest-grid">
-            @foreach ($destinations as $dest)
-                <div data-reveal style="transition-delay:{{ $loop->index * .08 }}s;"><x-destination-card :destination="$dest" /></div>
-            @endforeach
-        </div>
-        <div class="mt-11 text-center">
+        </x-slot:head>
+        <x-slot:foot>
             <a href="{{ route('destinations.index') }}" class="lg-btn lg-btn-teal">{{ $c['destinations']['button'] }}</a>
-        </div>
-    </div>
+        </x-slot:foot>
+    </x-destination-carousel>
 </section>
+@endif
 
 {{-- ═══════════════ SERVICES + PROMO ═══════════════ --}}
 <section class="lg-sec">

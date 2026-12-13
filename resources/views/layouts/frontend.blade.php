@@ -756,6 +756,7 @@
 
     if (!prefersReducedMotion) {
         document.addEventListener('click', function (e) {
+            if (e.defaultPrevented) return;   // another script (e.g. a carousel drag) already handled this click
             var a = e.target.closest && e.target.closest('a[href]');
             if (!a) return;
             var url;
