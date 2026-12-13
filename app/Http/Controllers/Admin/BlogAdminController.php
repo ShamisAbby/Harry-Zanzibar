@@ -44,7 +44,7 @@ class BlogAdminController extends Controller
     {
         $validated = $this->validatePost($request);
         $validated['slug'] = $this->uniqueSlug($validated['title']);
-        $validated['faqs'] = $this->pairLines($request->input('faq_questions'), $request->input('faq_answers'));
+        $validated['faqs'] = $this->faqsFromRequest($request);
 
         if ($validated['is_published'] ?? false) {
             $validated['published_at'] = $request->filled('published_at')
@@ -86,12 +86,14 @@ class BlogAdminController extends Controller
             $validated['slug'] = $this->uniqueSlug($validated['title'], $blog->id);
         }
 
-        $validated['faqs'] = $this->pairLines($request->input('faq_questions'), $request->input('faq_answers'));
+        $validated['faqs'] = $this->faqsFromRequest($request);
 
         if (($validated['is_published'] ?? false) && ! $blog->published_at) {
             $validated['published_at'] = $request->filled('published_at') ? $request->date('published_at') : now();
         } elseif ($request->filled('published_at')) {
-            $validated['published_at'] = $request->date('published_at');
+            // The form only has a date: keep the original time when the day is unchanged
+            $picked = $request->date('published_at');
+            $validated['published_at'] = $blog->published_at && $blog->published_at->isSameDay($picked) ? $blog->published_at : $picked;
         }
 
         unset($validated['faq_questions'], $validated['faq_answers']);
@@ -130,7 +132,23 @@ class BlogAdminController extends Controller
             'featured_image_media' => 'nullable|integer|exists:media_files,id',
             'faq_questions' => 'nullable|string',
             'faq_answers' => 'nullable|string',
+            'faqs' => 'nullable|array',
+            'faqs.*.question' => 'nullable|string|max:500',
+            'faqs.*.answer' => 'nullable|string|max:5000',
         ]);
+    }
+
+    /** New form: question/answer pairs. Old two-textarea form still understood. */
+    private function faqsFromRequest(Request $request): array
+    {
+        if (! $request->has('faqs_present')) {
+            return $this->pairLines($request->input('faq_questions'), $request->input('faq_answers'));
+        }
+
+        return collect((array) $request->input('faqs', []))
+            ->map(fn ($f) => ['question' => trim((string) ($f['question'] ?? '')), 'answer' => trim((string) ($f['answer'] ?? ''))])
+            ->filter(fn ($f) => $f['question'] !== '')
+            ->values()->all();
     }
 
     private function pairLines(?string $questions, ?string $answers): array
