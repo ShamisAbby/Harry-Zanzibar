@@ -75,7 +75,13 @@
     .hm-about { display: grid; grid-template-columns: 1fr; gap: 3rem; align-items: center; }
     @media (min-width: 1024px) { .hm-about { grid-template-columns: .95fr 1.05fr; gap: 4.5rem; } }
     .hm-about-media { position: relative; }
-    .hm-about-media img { display: block; width: 100%; border-radius: 1.25rem; box-shadow: 0 30px 60px -30px rgba(var(--lg-teal-rgb),.55); }
+    .hm-about-media img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 1.25rem; box-shadow: 0 30px 60px -30px rgba(var(--lg-teal-rgb),.55); }
+    /* Desktop: the photo runs the full height of the text column next to it */
+    @media (min-width: 1024px) {
+        .hm-about { align-items: stretch; }
+        .hm-about-media { display: flex; }
+        .hm-about-media img { flex: 1; height: 100%; min-height: 28rem; aspect-ratio: auto; }
+    }
     .hm-stamp { position: absolute; width: 7.5rem; height: 7.5rem; top: -1.5rem; left: -1rem; color: var(--lg-teal); background: #fff; border-radius: 999px; box-shadow: 0 10px 30px -10px rgba(var(--lg-teal-rgb),.4); }
     .hm-stamp svg.ring { animation: lg-spin 22s linear infinite; }
     @media (min-width: 1024px) { .hm-stamp { left: -2.5rem; } }
