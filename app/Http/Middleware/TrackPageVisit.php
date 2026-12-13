@@ -19,7 +19,7 @@ class TrackPageVisit
     /** Path prefixes never worth tracking. */
     private const EXCLUDED_PREFIXES = [
         '/admin', '/_debugbar', '/telescope', '/horizon',
-        '/livewire', '/_ignition', '/storage',
+        '/livewire', '/_ignition', '/storage', '/csrf-token',
     ];
 
     private const EXCLUDED_EXTENSIONS = [

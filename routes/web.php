@@ -66,6 +66,9 @@ Route::view('/danke', 'frontend.danke.index')->name('thank-you');
 
 Route::get('/kontakt', [ContactController::class, 'index'])->name('contact');
 Route::post('/kontakt', [ContactController::class, 'store'])->name('contact.store')->middleware(['throttle:public-forms', 'antispam']);
+// Fresh CSRF token for forms on pages that stayed open a long time (see frontend layout).
+Route::get('/csrf-token', fn () => response()->json(['token' => csrf_token()])->header('Cache-Control', 'no-store, private'))
+    ->middleware('throttle:60,1')->name('csrf.refresh');
 Route::post('/newsletter', [ContactController::class, 'newsletter'])->name('newsletter.store')->middleware(['throttle:public-forms', 'antispam']);
 
 Route::get('/impressum', [HomeController::class, 'impressum'])->name('legal.impressum');

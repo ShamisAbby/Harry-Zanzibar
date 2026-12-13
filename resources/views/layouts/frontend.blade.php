@@ -568,7 +568,7 @@
                         @csrf
                         @include('partials.antispam')
                         <div class="flex flex-col gap-3 sm:flex-row">
-                            <input type="email" name="email" placeholder="{{ $lc['newsletter']['placeholder'] }}" aria-label="E-Mail-Adresse" required>
+                            <input type="email" name="email" value="{{ old('email') }}" placeholder="{{ $lc['newsletter']['placeholder'] }}" aria-label="E-Mail-Adresse" required>
                             <button type="submit" class="lg-btn lg-btn-lime shrink-0" style="min-height:3rem;">{{ $lc['newsletter']['button'] }}</button>
                         </div>
                         @error('email')
@@ -696,6 +696,54 @@
         </div>
     </div>
 </div>
+
+@if (session('csrf_expired'))
+    <div id="zw-expired" role="alert" style="position:fixed; left:1rem; right:1rem; top:6.5rem; z-index:120; margin:0 auto; max-width:32rem; display:flex; align-items:flex-start; gap:.75rem; padding:1rem 1.1rem; border-radius:1rem; background:#fff; color:var(--lg-teal); font-size:.9rem; line-height:1.5; box-shadow:0 24px 50px -16px rgba(0,0,0,.35); border:1px solid rgba(0,0,0,.06);">
+        <svg style="width:1.25rem; height:1.25rem; flex:none; margin-top:.1rem; color:#d97706;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5v.5"/></svg>
+        <p style="flex:1; margin:0;">{{ session('csrf_expired') }}</p>
+        <button type="button" onclick="this.parentElement.remove()" style="flex:none; opacity:.6; background:none; border:0; cursor:pointer; font-size:1rem; color:inherit;" aria-label="Schließen">✕</button>
+    </div>
+@endif
+
+<script>
+/*
+ * Keep form tokens fresh. A page left open for hours (or across an admin
+ * login/logout in the same browser) holds an outdated CSRF token and the
+ * server would answer "419 Page Expired". Right before a normal form is
+ * sent, fetch the current token and put it into the form.
+ */
+(function () {
+    var url = @json(route('csrf.refresh'));
+    document.addEventListener('submit', function (e) {
+        var form = e.target;
+        if (e.defaultPrevented || !(form instanceof HTMLFormElement) || form.dataset.zwTokenFresh) return;
+        var tokenInput = form.querySelector('input[name="_token"]');
+        if (!tokenInput || (form.method || '').toLowerCase() !== 'post') return;
+        e.preventDefault();
+        var submitter = e.submitter;
+        var send = function () {
+            form.dataset.zwTokenFresh = '1';
+            // keep the clicked button's name/value, which form.submit() would drop
+            if (submitter && submitter.name) {
+                var h = document.createElement('input');
+                h.type = 'hidden'; h.name = submitter.name; h.value = submitter.value;
+                form.appendChild(h);
+            }
+            HTMLFormElement.prototype.submit.call(form);
+        };
+        fetch(url, { credentials: 'same-origin', cache: 'no-store', headers: { 'Accept': 'application/json' } })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+                if (d && d.token) {
+                    form.querySelectorAll('input[name="_token"]').forEach(function (i) { i.value = d.token; });
+                    var meta = document.querySelector('meta[name="csrf-token"]'); if (meta) meta.content = d.token;
+                }
+            })
+            .catch(function () {})
+            .then(send);
+    });
+})();
+</script>
 
 @stack('scripts')
 
