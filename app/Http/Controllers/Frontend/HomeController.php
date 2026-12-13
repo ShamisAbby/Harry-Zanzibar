@@ -68,7 +68,9 @@ class HomeController extends Controller
     public function gallery()
     {
         // Photos chosen in Admin → Gallery (until then: the tours' photos, each once).
-        $images = collect(\App\Support\GalleryContent::forPage());
+        $images = collect(\App\Support\GalleryContent::forPage())->map(fn ($i) => $i + [
+            'caption' => $i['tour'] ?? 'Sansibar', 'tour' => null, 'slug' => null, 'tour_id' => null,
+        ]);
         // filter chips: one per tour that has photos here
         $filters = $images->whereNotNull('tour_id')->groupBy('tour_id')
             ->map(fn ($g) => ['id' => $g->first()['tour_id'], 'title' => $g->first()['tour'], 'count' => $g->count()])->values();

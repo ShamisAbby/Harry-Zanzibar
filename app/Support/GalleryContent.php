@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Cache;
 class GalleryContent
 {
     public const SETTING = 'gallery_items';
-    public const CACHE = 'gallery.images';
+    public const CACHE = 'gallery.images.v2';   // new name: never read an older cached format
 
     /** Items the admin saved, or null if the gallery was never saved. */
     public static function saved(): ?array

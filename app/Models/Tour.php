@@ -18,7 +18,7 @@ class Tour extends Model
     {
         $flush = function () {
             \Illuminate\Support\Facades\Cache::forget('nav.tour-menu');
-            \Illuminate\Support\Facades\Cache::forget('gallery.images');
+            \Illuminate\Support\Facades\Cache::forget(\App\Support\GalleryContent::CACHE);
         };
         static::saved($flush);
         static::deleted($flush);
