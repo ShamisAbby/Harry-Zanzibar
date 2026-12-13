@@ -136,6 +136,19 @@ class MediaLibrary
         foreach (Setting::whereIn('key', array_keys($labels))->get(['key', 'value']) as $s) {
             $add($s->value, $labels[$s->key], route('admin.content.images'));
         }
+        // Images chosen in Site Content → Home Page
+        $home = HomeContent::get();
+        foreach (HomeContent::schema() as $sKey => $section) {
+            foreach ($section['fields'] as $fKey => $field) {
+                if ($field['type'] === 'image') {
+                    $add($home[$sKey][$fKey] ?? null, 'Home page: '.$section['title'].' – '.$field['label'], route('admin.content.home').'#'.$sKey);
+                } elseif ($field['type'] === 'group' && isset($field['fields']['image'])) {
+                    foreach ($home[$sKey][$fKey] as $i => $item) {
+                        $add($item['image'] ?? null, 'Home page: '.$section['title'].' – '.$field['item'].' '.($i + 1), route('admin.content.home').'#'.$sKey);
+                    }
+                }
+            }
+        }
 
         return $map;
     }

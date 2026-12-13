@@ -207,14 +207,14 @@
 
             field.querySelector('[data-mf-pick]').addEventListener('click', () => open({
                 multiple: false,
-                onSelect: ([m]) => { value.value = m.id; file.value = ''; show(m.url, 'Selected from library: ' + m.name); },
+                onSelect: ([m]) => { value.value = m.id; file.value = ''; show(m.url, 'Selected from library: ' + m.name); field.dispatchEvent(new Event('change', { bubbles: true })); },
             }));
             file.addEventListener('change', () => {
                 const f = file.files[0]; if (!f) return;
                 value.value = ''; show(URL.createObjectURL(f), 'New upload: ' + f.name + ' (saved to the library when you save)');
             });
             reset.addEventListener('click', () => {
-                value.value = ''; file.value = ''; preview.innerHTML = original;
+                value.value = ''; file.value = ''; preview.innerHTML = original; field.dispatchEvent(new Event('change', { bubbles: true }));
                 preview.classList.toggle('is-empty', !preview.querySelector('img'));
                 status.textContent = originalStatus; reset.classList.add('hidden');
             });

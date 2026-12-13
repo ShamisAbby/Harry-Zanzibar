@@ -1,50 +1,17 @@
 @extends('layouts.frontend')
 
 @php
+    $c = \App\Support\HomeContent::get();
+    $u = fn ($path) => \App\Support\HomeContent::url($path);
+    $t = fn ($text) => nl2br(e($text));   // keep line breaks the admin typed
     $title = null;
-    $description = 'Individuelle Sansibar Touren, Safari Blue Bootsausflüge und Insel-Erlebnisse mit einem deutschsprachigen, ortsansässigen Reiseleiter. Persönlich geplant, auf Deutsch begleitet.';
-    $keywords = 'Sansibar Touren, Zanzibar Tours, Sansibar Safari, Safari Blue, Zanzibar Safari, deutschsprachiger Reiseleiter Sansibar, lokaler Tourguide Zanzibar, Sansibar Ausflüge, Sansibar Reiseleiter Deutsch, Tansania Safari kombinieren';
+    $description = $c['seo']['description'];
+    $keywords = $c['seo']['keywords'];
 
-    /*
-     * Single source of truth for the homepage FAQ: used by the visible
-     * accordion AND the FAQPage structured data, so the two never drift.
-     */
-    $homeFaqs = [
-        [
-            'question' => 'Sprechen die Reiseleiter wirklich Deutsch?',
-            'answer'   => 'Ja. Harry und sein deutschsprachiges Team begleiten die Touren auf Deutsch – ohne Übersetzung und ohne Missverständnisse.',
-        ],
-        [
-            'question' => 'Bietet Harry auch Safari-Touren an?',
-            'answer'   => 'Auf Sansibar selbst ist die beliebteste Bootstour Safari Blue. Für eine klassische Safari auf dem tansanischen Festland arbeiten wir mit unserem erfahrenen Partnerteam in Arusha zusammen.',
-        ],
-        [
-            'question' => 'Wie läuft die Buchung und Bezahlung ab?',
-            'answer'   => 'Sie können uns über das Buchungsformular oder WhatsApp kontaktieren. Nach der persönlichen Bestätigung erhalten Sie alle weiteren Informationen zur Buchung und Bezahlung.',
-        ],
-        [
-            'question' => 'Sind die Touren auch für Familien mit Kindern geeignet?',
-            'answer'   => 'Ja. Viele unserer Touren sind auch für Familien geeignet. Das Programm und Tempo können wir gerne an die Kinder anpassen.',
-        ],
-    ];
+    /* Single source for the homepage FAQ: visible accordion AND FAQPage data. */
+    $homeFaqs = collect($c['faq']['items'])->filter(fn ($f) => trim($f['question'] ?? '') !== '')->values()->all();
 
-    /*
-     * Resolve an image from a Settings key with a fallback path. Settings may
-     * hold a storage-relative path, a public-relative path or a full URL.
-     * NOTE: comments inside a PHP block must use PHP syntax (Blade comments
-     * here would survive into the compiled PHP and break the page).
-     */
-    $img = function (?string $key, string $fallback) {
-        $value = $key ? trim((string) \App\Models\Setting::get($key, '')) : '';
-        $path  = $value !== '' ? $value : $fallback;
-        if (str_starts_with($path, 'http')) {
-            return $path;
-        }
-        $disk = public_path('storage/'.ltrim($path, '/'));
-
-        return is_file($disk) ? asset('storage/'.ltrim($path, '/')) : asset($path);
-    };
-    $fallbackImg = asset('images/harry-mit-gaesten.jpg');
+    $fallbackImg = $u($c['hero']['fallback_image']);
     $whatsapp = \App\Models\Setting::get('whatsapp_number', '255628256724');
     $waText = rawurlencode('Hallo Harry, wir interessieren uns für eine private Tour auf Sansibar. Unser Hotel ist … und wir sind … Personen.');
     $heroThumbs = $featuredTours->take(3);
@@ -232,19 +199,14 @@
         </div>
     @empty
         <div class="hm-slide is-active">
-            <picture>
-                <source srcset="{{ asset('images/harry-mit-gaesten.webp') }}" type="image/webp">
-                <img src="{{ $fallbackImg }}" alt="Harry mit Gästen am Strand von Sansibar" fetchpriority="high">
-            </picture>
+            <img src="{{ $fallbackImg }}" alt="{{ $c['hero']['title'] }}" fetchpriority="high">
         </div>
     @endforelse
 
     <div class="hm-hero-body lg-wrap">
-        <span data-reveal class="lg-eyebrow" style="color:rgba(255,255,255,.9);">Ihr deutschsprachiger Reiseleiter auf Sansibar</span>
-        <h1 data-reveal style="transition-delay:.08s;">Deutschsprachige private Touren auf Sansibar</h1>
-        <p data-reveal class="hm-hero-lead" style="transition-delay:.16s;">
-            {{ \App\Models\Setting::get('home_intro_text', 'Private, deutschsprachige Touren und Ausflüge auf Sansibar – geplant von Harry, der auf der Insel geboren und aufgewachsen ist.') }}
-        </p>
+        <span data-reveal class="lg-eyebrow" style="color:rgba(255,255,255,.9);">{{ $c['hero']['eyebrow'] }}</span>
+        <h1 data-reveal style="transition-delay:.08s;">{!! $t($c['hero']['title']) !!}</h1>
+        <p data-reveal class="hm-hero-lead" style="transition-delay:.16s;">{!! $t($c['hero']['lead']) !!}</p>
 
         @if ($heroThumbs->count() === 3)
             <div data-reveal class="hm-thumbs" style="transition-delay:.24s;">
@@ -258,19 +220,18 @@
 
         <div data-reveal class="zw-cta-row mt-8" style="transition-delay:.32s;">
             <a href="{{ route('tours.index') }}" class="lg-btn lg-btn-lime">
-                Touren entdecken
+                {{ $c['hero']['btn_primary'] }}
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
-            <a href="{{ route('contact') }}" class="lg-btn lg-btn-ghost" data-zw-track="enquiry_click" data-zw-label="home-hero">Direkt anfragen</a>
+            <a href="{{ route('contact') }}" class="lg-btn lg-btn-ghost" data-zw-track="enquiry_click" data-zw-label="home-hero">{{ $c['hero']['btn_secondary'] }}</a>
         </div>
     </div>
 
     <div class="lg-wrap">
         <nav class="hm-tabs" aria-label="Reisearten">
-            <a href="{{ route('tours.dayTrips') }}" class="hm-tab is-on">01. Tagesausflüge</a>
-            <a href="{{ route('tours.multiDay') }}" class="hm-tab">02. Mehrtagestouren</a>
-            <a href="{{ route('safaris.redirect') }}" class="hm-tab">03. Tansania Safaris</a>
-            <a href="{{ route('contact') }}" class="hm-tab">04. Individuelle Tour</a>
+            @foreach ([route('tours.dayTrips'), route('tours.multiDay'), route('safaris.redirect'), route('contact')] as $i => $href)
+                <a href="{{ $href }}" class="hm-tab {{ $i === 0 ? 'is-on' : '' }}">{{ $c['hero']['tabs'][$i]['label'] }}</a>
+            @endforeach
         </nav>
     </div>
 </section>
@@ -280,8 +241,8 @@
     <div class="lg-wrap">
         <form id="zw-quick-inquiry" data-whatsapp="{{ $whatsapp }}" aria-label="Schnellanfrage per WhatsApp">
             <div class="hm-inq-cell">
-                <span class="hm-inq-label">Ihre Schnellanfrage</span>
-                <span class="mt-1 text-sm" style="color:var(--lg-text);">Antwort direkt von Harry per WhatsApp</span>
+                <span class="hm-inq-label">{{ $c['inquiry']['label'] }}</span>
+                <span class="mt-1 text-sm" style="color:var(--lg-text);">{{ $c['inquiry']['sub'] }}</span>
             </div>
             <div class="hm-inq-cell">
                 <span class="hm-inq-label">Erwachsene</span>
@@ -307,7 +268,7 @@
             </div>
             <button type="submit" class="hm-inq-go">
                 <svg class="size-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Z"/></svg>
-                Anfragen
+                {{ $c['inquiry']['button'] }}
             </button>
         </form>
     </div>
@@ -317,15 +278,12 @@
 <section class="lg-sec">
     <div class="lg-wrap hm-about">
         <div data-reveal="left" class="hm-about-media">
-            <picture>
-                <source srcset="{{ asset('images/about-harry-polaroid.webp') }}" type="image/webp">
-                <img src="{{ asset('images/about-harry-polaroid.png') }}" alt="Harry, deutschsprachiger Reiseleiter, an einem Strand auf Sansibar" width="483" height="269" loading="lazy" decoding="async">
-            </picture>
+            <img src="{{ $u($c['about']['image']) }}" alt="Harry, deutschsprachiger Reiseleiter, auf Sansibar" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
             <div class="hm-stamp" aria-hidden="true">
                 <svg class="ring absolute inset-0" viewBox="0 0 120 120">
                     <defs><path id="hm-circle" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0"/></defs>
                     <text font-size="10.5" font-weight="600" letter-spacing="2.6" fill="currentColor" font-family="Plus Jakarta Sans, sans-serif">
-                        <textPath href="#hm-circle">KARIBU SANSIBAR · POLE POLE · KARIBU ·</textPath>
+                        <textPath href="#hm-circle">{{ $c['about']['stamp'] }}</textPath>
                     </text>
                 </svg>
                 <svg class="absolute left-1/2 top-1/2 size-9 -translate-x-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg>
@@ -333,17 +291,18 @@
         </div>
 
         <div data-reveal="right">
-            <span class="lg-eyebrow">Ihr Sansibar-Partner</span>
-            <h2 class="lg-title">Ihr maßgeschneidertes Sansibar-Erlebnis &ndash; persönlich geplant auf Deutsch</h2>
-            <p class="lg-lead mt-4">Jambo! Ich bin Harry, auf Sansibar geboren und aufgewachsen. Gemeinsam mit meinem Team organisiere ich private, deutschsprachige Touren und zeige Ihnen nicht nur die bekannten Sehenswürdigkeiten, sondern auch das Leben, die Kultur und die Menschen unserer Insel.</p>
+            <span class="lg-eyebrow">{{ $c['about']['eyebrow'] }}</span>
+            <h2 class="lg-title">{!! $t($c['about']['title']) !!}</h2>
+            <p class="lg-lead mt-4">{!! $t($c['about']['text']) !!}</p>
 
             <div class="hm-feats">
                 @foreach ([
-                    ['t' => 'Deutschsprachig', 'd' => 'Persönliche Beratung und Begleitung auf Deutsch durch Harry und sein Team.', 'i' => '<path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.97-4.03 9-9 9-1.5 0-2.9-.37-4.14-1.02L3 21l1.02-3.86A8.96 8.96 0 0 1 3 12c0-4.97 4.03-9 9-9s9 4.03 9 9Z"/>'],
+                    ['t' => '', 'd' => '', 'i' => '<path d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.97-4.03 9-9 9-1.5 0-2.9-.37-4.14-1.02L3 21l1.02-3.86A8.96 8.96 0 0 1 3 12c0-4.97 4.03-9 9-9s9 4.03 9 9Z"/>'],
                     ['t' => 'Maßgeschneidert', 'd' => 'Individuelle Touren statt Pauschalprogramm – abgestimmt auf Ihre Wünsche.', 'i' => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>'],
                     ['t' => 'Sicher & zuverlässig', 'd' => 'Lokale Erfahrung, persönliche Betreuung und sorgfältige Organisation.', 'i' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/>'],
                     ['t' => 'Lokal & respektvoll', 'd' => 'Lokale Guides und Fahrer, respektvoller Umgang mit Natur und Menschen.', 'i' => '<path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/>'],
-                ] as $f)
+                ] as $fi => $f)
+                    @php $f['t'] = $c['about']['features'][$fi]['title'] ?? $f['t']; $f['d'] = $c['about']['features'][$fi]['text'] ?? $f['d']; @endphp
                     <div class="hm-feat">
                         <svg class="hm-feat-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $f['i'] !!}</svg>
                         <h3>{{ $f['t'] }}</h3>
@@ -353,10 +312,10 @@
             </div>
 
             <div class="mt-9 flex flex-wrap items-center gap-6 border-t pt-7" style="border-color:var(--lg-line);">
-                <a href="{{ route('about') }}" class="lg-btn lg-btn-lime">Mehr über Harry</a>
+                <a href="{{ route('about') }}" class="lg-btn lg-btn-lime">{{ $c['about']['button'] }}</a>
                 <div class="flex items-center gap-3">
                     <x-star-rating rating="5" size="size-4" />
-                    <span class="text-sm" style="color:var(--lg-text);">Bewertungen unserer Gäste<br>auf Google &amp; TripAdvisor</span>
+                    <span class="text-sm" style="color:var(--lg-text);">{!! $t($c['about']['rating_text']) !!}</span>
                 </div>
             </div>
         </div>
@@ -367,21 +326,14 @@
 <section class="lg-sec lg-sky" id="tours-anchor">
     <div class="lg-wrap">
         <div class="lg-head-c" data-reveal>
-            <span class="lg-eyebrow">Orte, die Sie erleben werden</span>
-            <h2 class="lg-title">Sansibars schönste Orte entdecken</h2>
+            <span class="lg-eyebrow">{{ $c['destinations']['eyebrow'] }}</span>
+            <h2 class="lg-title">{!! $t($c['destinations']['title']) !!}</h2>
         </div>
-        @php
-            $destinations = [
-                ['title' => 'Nungwi', 'text' => 'Weiße Strände · Sonnenuntergänge · Dhau-Boote', 'image' => $img('hero_image_1', 'tours/nord-sansibar.jpg')],
-                ['title' => 'Stone Town', 'text' => 'Gewürzmärkte · Altstadtgassen · Geschichte', 'image' => $img('about_image', 'tours/stone-town.jpg')],
-                ['title' => 'Mnemba', 'text' => 'Schnorcheln · Korallenriff · Klares Wasser', 'image' => $img('hero_image_2', 'tours/mnemba.jpg')],
-                ['title' => 'Jozani Forest', 'text' => 'Regenwald · Rote Stummelaffen · Mangroven', 'image' => $img(null, 'tours/jozani.jpg')],
-            ];
-        @endphp
+        @php $destinations = collect($c['destinations']['items'])->map(fn ($d) => $d + ['url' => $u($d['image'])]); @endphp
         <div class="hm-dest-grid">
             @foreach ($destinations as $dest)
                 <a href="{{ route('tours.index') }}" class="hm-dest" data-reveal style="transition-delay:{{ $loop->index * .08 }}s;">
-                    <img src="{{ $dest['image'] }}" alt="{{ $dest['title'] }} auf Sansibar" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
+                    <img src="{{ $dest['url'] }}" alt="{{ $dest['title'] }} auf Sansibar" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
                     <span class="hm-dest-go" aria-hidden="true"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
                     <div class="hm-dest-body">
                         <h3>{{ $dest['title'] }}</h3>
@@ -391,7 +343,7 @@
             @endforeach
         </div>
         <div class="mt-11 text-center">
-            <a href="{{ route('tours.index') }}" class="lg-btn lg-btn-teal">Alle Touren ansehen</a>
+            <a href="{{ route('tours.index') }}" class="lg-btn lg-btn-teal">{{ $c['destinations']['button'] }}</a>
         </div>
     </div>
 </section>
@@ -400,8 +352,8 @@
 <section class="lg-sec">
     <div class="lg-wrap hm-serv">
         <div data-reveal="left">
-            <span class="lg-eyebrow">Für eine entspannte Reise</span>
-            <h2 class="lg-title">Rundum gut betreut auf Sansibar</h2>
+            <span class="lg-eyebrow">{{ $c['services']['eyebrow'] }}</span>
+            <h2 class="lg-title">{!! $t($c['services']['title']) !!}</h2>
             <div class="hm-serv-grid">
                 @foreach ([
                     ['t' => 'Abholung vom Hotel', 'd' => 'Wir holen Sie direkt an Ihrer Unterkunft ab und bringen Sie wieder zurück.', 'i' => '<path d="M5 17h14M6 17V9.5L8.5 5h7L18 9.5V17M6 17v2M18 17v2M6 12h12"/><circle cx="8.5" cy="14.5" r=".8"/><circle cx="15.5" cy="14.5" r=".8"/>'],
@@ -410,7 +362,8 @@
                     ['t' => 'Flexible Planung', 'd' => 'Programm, Dauer und Startzeit planen wir gemeinsam nach Ihren Wünschen.', 'i' => '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="m9 15 2 2 4-4"/>'],
                     ['t' => 'Beratung per WhatsApp', 'd' => 'Schnelle, persönliche Antworten – vor und während Ihrer Reise.', 'i' => '<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.6-5.2A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8.5 10h7M8.5 13.5h4.5"/>'],
                     ['t' => 'Lokale Partner', 'd' => 'Wir arbeiten mit Fahrern, Bootsleuten und Guides von der Insel.', 'i' => '<path d="M3 20h18M5 20V10l7-6 7 6v10"/><path d="M10 20v-5h4v5"/>'],
-                ] as $s)
+                ] as $si => $s)
+                    @php $s['t'] = $c['services']['cards'][$si]['title'] ?? $s['t']; $s['d'] = $c['services']['cards'][$si]['text'] ?? $s['d']; @endphp
                     <div class="hm-serv-card">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $s['i'] !!}</svg>
                         <h3>{{ $s['t'] }}</h3>
@@ -421,15 +374,15 @@
         </div>
 
         <div data-reveal="right" class="hm-promo">
-            <img src="{{ $img('cta_image', 'tours/jozani.jpg') }}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
+            <img src="{{ $u($c['services']['promo_image']) }}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
             <div>
-                <span class="lg-eyebrow" style="color:rgba(255,255,255,.85);">Ganz nach Ihren Wünschen</span>
-                <div class="hm-promo-big mt-3">Ihre Tour,<br>Ihr Tempo</div>
-                <div class="hm-promo-badge">Unver&shy;bindlich<br><span style="font-size:.8rem; font-family:'Plus Jakarta Sans',sans-serif; font-weight:600;">anfragen</span></div>
+                <span class="lg-eyebrow" style="color:rgba(255,255,255,.85);">{{ $c['services']['promo_eyebrow'] }}</span>
+                <div class="hm-promo-big mt-3">{!! $t($c['services']['promo_title']) !!}</div>
+                <div class="hm-promo-badge" style="hyphens:auto;" lang="de">{{ $c['services']['promo_badge_1'] }}<br><span style="font-size:.8rem; font-family:'Plus Jakarta Sans',sans-serif; font-weight:600;">{{ $c['services']['promo_badge_2'] }}</span></div>
             </div>
             <div>
-                <p class="mx-auto max-w-xs text-sm leading-relaxed text-white/85">Kein Standardprogramm: Wir planen Ihren Tag auf Sansibar gemeinsam mit Ihnen &ndash; kostenlos und unverbindlich.</p>
-                <a href="{{ route('contact') }}" class="lg-btn lg-btn-lime mt-5" data-zw-track="enquiry_click" data-zw-label="home-promo">Tour planen</a>
+                <p class="mx-auto max-w-xs text-sm leading-relaxed text-white/85">{!! $t($c['services']['promo_text']) !!}</p>
+                <a href="{{ route('contact') }}" class="lg-btn lg-btn-lime mt-5" data-zw-track="enquiry_click" data-zw-label="home-promo">{{ $c['services']['promo_button'] }}</a>
             </div>
         </div>
     </div>
@@ -439,8 +392,8 @@
 <section class="lg-sec" style="padding-top:0;">
     <div class="lg-wrap">
         <div class="lg-head-c" data-reveal>
-            <span class="lg-eyebrow">Beliebte Reisen</span>
-            <h2 class="lg-title">Unsere meistgebuchten Touren</h2>
+            <span class="lg-eyebrow">{{ $c['tours']['eyebrow'] }}</span>
+            <h2 class="lg-title">{!! $t($c['tours']['title']) !!}</h2>
         </div>
 
         @if ($bentoTours->isNotEmpty())
@@ -465,64 +418,55 @@
                 @endforeach
             </div>
         @else
-            <p class="mt-10 text-center" style="color:var(--lg-text);">Bald finden Sie hier unsere Touren.</p>
+            <p class="mt-10 text-center" style="color:var(--lg-text);">{{ $c['tours']['empty'] }}</p>
         @endif
 
         <div class="zw-cta-row mt-11">
-            <a href="{{ route('tours.index') }}" class="lg-btn lg-btn-teal">Alle Sansibar Touren ansehen</a>
-            <a href="{{ route('safaris.redirect') }}" class="lg-btn lg-btn-line">Tansania Safaris</a>
+            <a href="{{ route('tours.index') }}" class="lg-btn lg-btn-teal">{{ $c['tours']['btn_primary'] }}</a>
+            <a href="{{ route('safaris.redirect') }}" class="lg-btn lg-btn-line">{{ $c['tours']['btn_secondary'] }}</a>
         </div>
     </div>
 </section>
 
 {{-- ═══════════════ GUEST REVIEWS ═══════════════ --}}
-@php
-    $testimonials = [
-        ['name' => 'Sabine & Markus', 'origin' => 'Österreich', 'tab' => 'Safari Blue', 'quote' => 'Harry hat uns Sansibar auf Deutsch so nahegebracht, wie es kein Reiseführer könnte. Safari Blue war der Höhepunkt unserer Flitterwochen.', 'tour' => 'Safari Blue & Nord-Sansibar Kombireise', 'source' => 'Google'],
-        ['name' => 'Familie Weber', 'origin' => 'Deutschland', 'tab' => 'Familie', 'quote' => 'Mit zwei Kindern war uns wichtig, dass alles reibungslos läuft. Harry hat jedes Detail durchdacht – von der Abholung bis zum letzten Sonnenuntergang.', 'tour' => 'Jozani Forest & Gewürztour', 'source' => 'TripAdvisor'],
-        ['name' => 'Thomas Keller', 'origin' => 'Schweiz', 'tab' => 'Schnorcheln', 'quote' => 'Persönlicher, authentischer und professioneller geht es nicht. Die Mnemba-Tour war eines der eindrücklichsten Erlebnisse meines Lebens.', 'tour' => 'Mnemba Island Schnorcheltour', 'source' => 'Google'],
-    ];
-@endphp
+@php $testimonials = collect($c['reviews']['items'])->filter(fn ($r) => trim(($r['quote'] ?? '').($r['name'] ?? '')) !== '')->values(); @endphp
 <section class="hm-rev lg-sec">
-    <img class="bg" src="{{ $img('hero_image_3', 'tours/nord-sansibar.jpg') }}" alt="" aria-hidden="true" loading="lazy" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
+    <img class="bg" src="{{ $u($c['reviews']['bg_image']) }}" alt="" aria-hidden="true" loading="lazy" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
     <div class="lg-wrap">
         <div class="lg-head-c" data-reveal>
-            <span class="lg-eyebrow" style="color:rgba(255,255,255,.8);">Echte Gäste &middot; Echte Erlebnisse</span>
-            <h2 class="lg-title" style="color:#fff;">Was unsere Gäste berichten</h2>
+            <span class="lg-eyebrow" style="color:rgba(255,255,255,.8);">{{ $c['reviews']['eyebrow'] }}</span>
+            <h2 class="lg-title" style="color:#fff;">{!! $t($c['reviews']['title']) !!}</h2>
         </div>
 
         <div class="hm-rev-grid">
             <div class="hm-rev-photo" data-reveal="left">
-                <picture>
-                    <source srcset="{{ asset('images/harry-mit-gaesten.webp') }}" type="image/webp">
-                    <img src="{{ $fallbackImg }}" alt="Harry mit Gästen am Strand" loading="lazy">
-                </picture>
+                <img src="{{ $u($c['reviews']['photo']) }}" alt="Harry mit Gästen" loading="lazy" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
             </div>
 
             <div data-reveal="right" id="hm-reviews">
                 <div class="hm-rev-tabs" role="tablist">
-                    @foreach ($testimonials as $i => $t)
+                    @foreach ($testimonials as $i => $rv)
                         <button type="button" role="tab" class="hm-rev-tab {{ $i === 0 ? 'is-on' : '' }}" data-rev="{{ $i }}" aria-selected="{{ $i === 0 ? 'true' : 'false' }}">
-                            {{ $t['tab'] }}
+                            {{ $rv['tab'] }}
                             <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg>
                         </button>
                     @endforeach
                 </div>
-                @foreach ($testimonials as $i => $t)
+                @foreach ($testimonials as $i => $rv)
                     <div class="hm-rev-panel {{ $i === 0 ? 'is-on' : '' }}" data-rev-panel="{{ $i }}" role="tabpanel">
                         <x-star-rating rating="5" size="size-4" />
-                        <h3>{{ $t['tour'] }}</h3>
-                        <blockquote>&bdquo;{{ $t['quote'] }}&ldquo;</blockquote>
+                        <h3>{{ $rv['tour'] }}</h3>
+                        <blockquote>&bdquo;{{ $rv['quote'] }}&ldquo;</blockquote>
                         <div class="mt-7 flex items-center gap-4">
-                            <span class="hm-rev-ava">{{ mb_strtoupper(mb_substr($t['name'], 0, 1)) }}</span>
+                            <span class="hm-rev-ava">{{ mb_strtoupper(mb_substr($rv['name'] ?: '?', 0, 1)) }}</span>
                             <div>
-                                <div class="text-lg" style="font-family:'Gloock',Georgia,serif;">{{ $t['name'] }}</div>
-                                <div class="text-sm text-white/70">{{ $t['origin'] }} &middot; via {{ $t['source'] }}</div>
+                                <div class="text-lg" style="font-family:'Gloock',Georgia,serif;">{{ $rv['name'] }}</div>
+                                <div class="text-sm text-white/70">{{ $rv['origin'] }}@if ($rv['origin'] && $rv['source']) &middot; @endif @if ($rv['source'])via {{ $rv['source'] }}@endif</div>
                             </div>
                         </div>
                     </div>
                 @endforeach
-                <a href="{{ route('reviews.index') }}" class="lg-btn lg-btn-lime mt-9">Alle Bewertungen lesen</a>
+                <a href="{{ route('reviews.index') }}" class="lg-btn lg-btn-lime mt-9">{{ $c['reviews']['button'] }}</a>
             </div>
         </div>
     </div>
@@ -534,12 +478,12 @@
     <div class="lg-wrap">
         <div class="grid grid-cols-1 items-end gap-5 lg:grid-cols-2" data-reveal>
             <div>
-                <span class="lg-eyebrow">Vom Reiseblog</span>
-                <h2 class="lg-title">Reisetipps &amp; Insider-Wissen</h2>
+                <span class="lg-eyebrow">{{ $c['blog']['eyebrow'] }}</span>
+                <h2 class="lg-title">{!! $t($c['blog']['title']) !!}</h2>
             </div>
             <div class="lg:pl-10">
-                <p class="lg-lead">Visum, beste Reisezeit, die schönsten Strände: Harry teilt, was Sie vor und während Ihrer Sansibar-Reise wissen sollten.</p>
-                <a href="{{ route('blog.index') }}" class="mt-2 inline-block font-semibold underline underline-offset-4" style="color:var(--lg-teal);">Alle Artikel ansehen</a>
+                <p class="lg-lead">{!! $t($c['blog']['text']) !!}</p>
+                <a href="{{ route('blog.index') }}" class="mt-2 inline-block font-semibold underline underline-offset-4" style="color:var(--lg-teal);">{{ $c['blog']['link'] }}</a>
             </div>
         </div>
         <div class="mt-11 grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3">
@@ -555,19 +499,19 @@
 <section id="faq" class="lg-sec lg-sky scroll-mt-24">
     <div class="lg-wrap hm-faq">
         <div data-reveal="left">
-            <span class="lg-eyebrow">Häufige Fragen</span>
-            <h2 class="lg-title">Gut zu wissen vor Ihrer Reise</h2>
-            <p class="lg-lead mt-4">Ihre Frage ist nicht dabei? Harry antwortet Ihnen persönlich &ndash; meist noch am selben Tag.</p>
+            <span class="lg-eyebrow">{{ $c['faq']['eyebrow'] }}</span>
+            <h2 class="lg-title">{!! $t($c['faq']['title']) !!}</h2>
+            <p class="lg-lead mt-4">{!! $t($c['faq']['text']) !!}</p>
             <div class="mt-7 flex flex-wrap gap-3">
-                <a href="{{ route('contact') }}" class="lg-btn lg-btn-teal">Frage stellen</a>
-                <a href="https://wa.me/{{ $whatsapp }}?text={{ $waText }}" target="_blank" rel="noopener noreferrer" class="lg-btn lg-btn-line" data-zw-track="whatsapp_click" data-zw-label="home-faq">WhatsApp</a>
+                <a href="{{ route('contact') }}" class="lg-btn lg-btn-teal">{{ $c['faq']['btn_primary'] }}</a>
+                <a href="https://wa.me/{{ $whatsapp }}?text={{ $waText }}" target="_blank" rel="noopener noreferrer" class="lg-btn lg-btn-line" data-zw-track="whatsapp_click" data-zw-label="home-faq">{{ $c['faq']['btn_secondary'] }}</a>
             </div>
         </div>
         <div data-reveal="right">
             @foreach ($homeFaqs as $faq)
                 <details {{ $loop->first ? 'open' : '' }}>
                     <summary>{{ $faq['question'] }}<span class="pm" aria-hidden="true"><svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></span></summary>
-                    <p>{{ $faq['answer'] }}</p>
+                    <p>{!! $t($faq['answer']) !!}</p>
                 </details>
             @endforeach
         </div>
@@ -579,17 +523,17 @@
     <div class="lg-wrap">
         <div class="hm-cta" data-reveal="zoom">
             <div>
-                <span class="lg-eyebrow" style="color:var(--lg-lime);">Bereit für Sansibar?</span>
-                <h2 class="lg-title" style="color:#fff;">Planen Sie jetzt Ihre private Tour &ndash; persönlich mit Harry</h2>
-                <p class="mt-4 max-w-xl text-white/80">Erzählen Sie uns, wann Sie auf der Insel sind und was Sie erleben möchten. Wir melden uns mit einem individuellen Vorschlag &ndash; unverbindlich und kostenlos.</p>
+                <span class="lg-eyebrow" style="color:var(--lg-lime);">{{ $c['cta']['eyebrow'] }}</span>
+                <h2 class="lg-title" style="color:#fff;">{!! $t($c['cta']['title']) !!}</h2>
+                <p class="mt-4 max-w-xl text-white/80">{!! $t($c['cta']['text']) !!}</p>
                 <div class="mt-8 flex flex-wrap gap-3">
-                    <a href="{{ route('contact') }}" class="lg-btn lg-btn-lime" data-zw-track="enquiry_click" data-zw-label="home-cta">Unverbindlich anfragen</a>
-                    <a href="https://wa.me/{{ $whatsapp }}?text={{ $waText }}" target="_blank" rel="noopener noreferrer" class="lg-btn lg-btn-ghost" data-zw-track="whatsapp_click" data-zw-label="home-cta">Harry auf WhatsApp schreiben</a>
+                    <a href="{{ route('contact') }}" class="lg-btn lg-btn-lime" data-zw-track="enquiry_click" data-zw-label="home-cta">{{ $c['cta']['btn_primary'] }}</a>
+                    <a href="https://wa.me/{{ $whatsapp }}?text={{ $waText }}" target="_blank" rel="noopener noreferrer" class="lg-btn lg-btn-ghost" data-zw-track="whatsapp_click" data-zw-label="home-cta">{{ $c['cta']['btn_secondary'] }}</a>
                 </div>
             </div>
             <div class="hm-cta-imgs" aria-hidden="true">
-                <img src="{{ $img('hero_image_2', 'tours/mnemba.jpg') }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
-                <img src="{{ $img('about_image', 'tours/stone-town.jpg') }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
+                <img src="{{ $u($c['cta']['image_1']) }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
+                <img src="{{ $u($c['cta']['image_2']) }}" alt="" loading="lazy" onerror="this.onerror=null;this.src='{{ $fallbackImg }}';">
             </div>
         </div>
     </div>

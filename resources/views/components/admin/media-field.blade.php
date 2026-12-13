@@ -4,12 +4,13 @@
     'value' => null,        // currently stored path on the public disk (single mode)
     'help' => null,
     'multiple' => false,    // gallery mode: add several images at once
+    'url' => null,          // optional preview URL (overrides the storage-path guess)
 ])
 
 @php
-    $currentUrl = $value
+    $currentUrl = $url ?: ($value
         ? (str_starts_with($value, 'http') ? $value : asset('storage/'.ltrim($value, '/')))
-        : null;
+        : null);
 @endphp
 
 {{--

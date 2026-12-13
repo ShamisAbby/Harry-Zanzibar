@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Setting;
+use App\Support\HomeContent;
 use App\Support\MediaLibrary;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -13,20 +14,75 @@ class SiteContentController extends Controller
     // ── Home page content ───────────────────────────────────────────────
     public function home()
     {
-        $homeIntroText = Setting::get('home_intro_text', '');
-
-        return view('admin.content.home', compact('homeIntroText'));
+        return view('admin.content.home', [
+            'schema' => HomeContent::schema(),
+            'content' => HomeContent::get(),
+        ]);
     }
 
     public function saveHome(Request $request)
     {
-        $validated = $request->validate([
-            'home_intro_text' => 'nullable|string|max:2000',
-        ]);
+        $schema = HomeContent::schema();
 
-        Setting::set('home_intro_text', $validated['home_intro_text'] ?? '');
+        // Every text is optional (empty = use the default) and length-capped.
+        $rules = ['c' => 'array'];
+        foreach ($request->allFiles() as $name => $file) {
+            if (str_starts_with($name, 'img__')) {
+                $rules[$name] = 'nullable|image|max:8192';
+            }
+        }
+        $request->validate($rules, ['*.image' => 'Please choose an image file.', '*.max' => 'Images can be at most 8 MB.']);
 
-        return redirect()->route('admin.content.home')->with('success', 'Home page text saved.');
+        $input = $request->input('c', []);
+        $reset = array_keys(array_filter((array) $request->input('reset_img', [])));
+        $saved = json_decode((string) Setting::get(HomeContent::SETTING, ''), true) ?: [];
+        $clean = fn ($v, $max = 3000) => is_string($v) ? mb_substr(trim(str_replace("\r\n", "\n", $v)), 0, $max) : '';
+        $image = function (string $inputName, ?string $now) use ($request, $reset) {
+            if (in_array($inputName, $reset, true)) {
+                return '';                                   // back to the default image
+            }
+
+            return MediaLibrary::fromRequest($request, $inputName, 'site') ?? ($now ?? '');
+        };
+
+        $data = [];
+        foreach ($schema as $sKey => $section) {
+            foreach ($section['fields'] as $fKey => $field) {
+                $value = $input[$sKey][$fKey] ?? null;
+
+                if ($field['type'] === 'image') {
+                    $data[$sKey][$fKey] = $image(HomeContent::imageInput($sKey, $fKey), $saved[$sKey][$fKey] ?? '');
+                } elseif ($field['type'] === 'group') {
+                    foreach ($field['default'] as $i => $def) {
+                        foreach ($field['fields'] as $k => $sub) {
+                            $data[$sKey][$fKey][$i][$k] = $sub['type'] === 'image'
+                                ? $image(HomeContent::imageInput($sKey, $fKey, $i, $k), $saved[$sKey][$fKey][$i][$k] ?? '')
+                                : $clean($value[$i][$k] ?? '');
+                        }
+                    }
+                } elseif ($field['type'] === 'repeater') {
+                    $items = [];
+                    foreach (array_values(is_array($value) ? $value : []) as $row) {
+                        $item = [];
+                        foreach ($field['fields'] as $k => $sub) {
+                            $item[$k] = $clean($row[$k] ?? '');
+                        }
+                        if (implode('', $item) !== '') {
+                            $items[] = $item;
+                        }
+                    }
+                    $data[$sKey][$fKey] = array_slice($items, 0, $field['max'] ?? 20);
+                } else {
+                    $data[$sKey][$fKey] = $clean($value, $field['type'] === 'textarea' ? 3000 : 300);
+                }
+            }
+        }
+
+        Setting::set(HomeContent::SETTING, json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+
+        $tab = preg_replace('/[^a-z]/', '', (string) $request->input('_tab', ''));
+
+        return redirect()->to(route('admin.content.home').($tab ? '#'.$tab : ''))->with('success', 'Home page saved.');
     }
 
     // ── About page content ──────────────────────────────────────────────
