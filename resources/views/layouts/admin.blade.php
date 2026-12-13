@@ -53,6 +53,11 @@
                          border-radius: .7rem; background: var(--zw-blue); color: #fff; font-size: .95rem; }
         .zw-brand-name { font-size: 1.15rem; font-weight: 800; color: var(--zw-ink); line-height: 1.1; }
         .zw-brand-sub  { font-size: .66rem; font-weight: 600; color: var(--zw-muted); letter-spacing: .08em; text-transform: uppercase; }
+        .zw-side-scroll { scrollbar-width: thin; scrollbar-color: #d5e0ec transparent; }
+        .zw-side-scroll::-webkit-scrollbar { width: 6px; }
+        .zw-side-scroll::-webkit-scrollbar-thumb { background: #d5e0ec; border-radius: 9999px; }
+        .zw-side-foot { border-top: 1px solid var(--zw-line); }
+        .zw-side-foot .zw-nav-label { margin-top: .75rem; }
         .zw-nav-label { margin: .9rem .9rem .3rem; font-size: .65rem; font-weight: 700; letter-spacing: .12em;
                         text-transform: uppercase; color: #b3bfcd; }
         .zw-nav-link { display: flex; align-items: center; gap: .8rem; margin: .1rem 0; padding: .58rem .95rem;
@@ -407,8 +412,10 @@
 
 <div class="flex min-h-screen">
     {{-- Sidebar --}}
-    <aside id="admin-sidebar" class="zw-side fixed inset-y-0 left-0 z-40 w-64 -translate-x-full overflow-y-auto transition-transform duration-200 lg:translate-x-0">
-        <a href="{{ route('admin.dashboard') }}" class="zw-brand">
+    <aside id="admin-sidebar" class="zw-side fixed inset-y-0 left-0 z-40 flex w-64 -translate-x-full flex-col overflow-hidden transition-transform duration-200 lg:translate-x-0">
+        {{-- Brand stays pinned at the top; only the menu between it and the
+             "View Website" footer scrolls. --}}
+        <a href="{{ route('admin.dashboard') }}" class="zw-brand shrink-0">
             <span class="zw-brand-mark"><i class="fa-solid fa-location-dot"></i></span>
             <span>
                 <span class="zw-brand-name block">Harry Zanzibar</span>
@@ -416,7 +423,7 @@
             </span>
         </a>
 
-        <nav class="px-4 pb-6">
+        <nav class="zw-side-scroll min-h-0 flex-1 overflow-y-auto px-4 pb-4">
             @foreach ($navSections as $section)
                 @if ($section['label'])
                     <div class="zw-nav-label">{{ $section['label'] }}</div>
@@ -431,13 +438,15 @@
                     </a>
                 @endforeach
             @endforeach
+        </nav>
 
+        <div class="zw-side-foot shrink-0 px-4 pb-4 pt-1">
             <div class="zw-nav-label">Website</div>
             <a href="{{ route('home') }}" target="_blank" rel="noopener" class="zw-nav-link">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i>
                 <span class="flex-1">View Website</span>
             </a>
-        </nav>
+        </div>
     </aside>
 
     {{-- Mobile backdrop --}}
