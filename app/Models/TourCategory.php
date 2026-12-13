@@ -10,6 +10,14 @@ class TourCategory extends Model
 {
     use HasFactory;
 
+    /** Refresh the cached tours menu in the website header. */
+    protected static function booted(): void
+    {
+        $flush = fn () => \Illuminate\Support\Facades\Cache::forget('nav.tour-menu');
+        static::saved($flush);
+        static::deleted($flush);
+    }
+
     protected $fillable = [
         'name',
         'slug',

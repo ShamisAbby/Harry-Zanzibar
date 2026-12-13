@@ -220,11 +220,45 @@
         .lg-nav-link.is-active::after { content: ''; position: absolute; left: .85rem; right: .85rem; bottom: .2rem; height: 1.5px; background: currentColor; }
         #zw-header.is-scrolled .lg-nav-link { color: var(--lg-teal); }
         #zw-header.is-scrolled .lg-nav-link:hover, #zw-header.is-scrolled .lg-nav-link.is-active { color: #3f7d8f; }
-        .lg-dd { position: absolute; left: 0; top: 100%; min-width: 14rem; padding: .5rem; border-radius: .8rem; background: #fff;
-                 box-shadow: 0 18px 40px -16px rgba(var(--lg-teal-rgb),.35); opacity: 0; visibility: hidden; transform: translateY(6px); transition: all .18s ease; }
-        .group:hover > .lg-dd, .group:focus-within > .lg-dd { opacity: 1; visibility: visible; transform: translateY(0); }
-        .lg-dd a { display: block; padding: .6rem .8rem; border-radius: .55rem; font-size: .88rem; color: var(--lg-teal); text-decoration: none; }
-        .lg-dd a:hover { background: var(--lg-sky); }
+        /* Tours dropdown */
+        .lg-dd-caret { transition: transform .2s ease; }
+        .lg-dd-wrap:hover .lg-dd-caret, .lg-dd-wrap:focus-within .lg-dd-caret { transform: rotate(180deg); }
+        .lg-dd { position: absolute; left: 50%; top: 100%; z-index: 50; width: 36rem; padding-top: .85rem; /* hover bridge */
+                 opacity: 0; visibility: hidden; transform: translate(-50%, 8px); transition: opacity .2s ease, transform .2s ease, visibility .2s; }
+        .lg-dd::before { content: ''; position: absolute; top: .45rem; left: 50%; width: .9rem; height: .9rem; background: #fff; border-radius: 3px 0 0 0;
+                         transform: translateX(-50%) rotate(45deg); }
+        .group:hover > .lg-dd, .group:focus-within > .lg-dd { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+        .lg-dd-inner, .lg-dd-foot { position: relative; background: #fff; }
+        .lg-dd-inner { display: grid; grid-template-columns: minmax(0, 1fr) 12.5rem; gap: .75rem; padding: .85rem; border-radius: 1.1rem 1.1rem 0 0;
+                       box-shadow: 0 28px 60px -24px rgba(var(--lg-teal-rgb),.45); }
+        .lg-dd-eyebrow { padding: .35rem .7rem .5rem; font-size: .66rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--lg-text); opacity: .7; }
+        .lg-dd-item { display: flex; align-items: center; gap: .8rem; padding: .65rem .7rem; border-radius: .85rem; color: var(--lg-teal); text-decoration: none;
+                      transition: background-color .18s ease; }
+        .lg-dd-item:hover, .lg-dd-item:focus-visible, .lg-dd-item.is-current { background: var(--lg-sky-2); outline: none; }
+        .lg-dd-ico { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; flex: none; border-radius: .75rem; background: var(--lg-sky); color: var(--lg-teal);
+                     transition: background-color .18s ease, transform .18s ease; }
+        .lg-dd-ico svg { width: 1.2rem; height: 1.2rem; }
+        .lg-dd-item:hover .lg-dd-ico, .lg-dd-item.is-current .lg-dd-ico { background: var(--lg-lime); transform: scale(1.05); }
+        .lg-dd-txt { min-width: 0; flex: 1; }
+        .lg-dd-txt b { display: flex; align-items: center; gap: .45rem; font-size: .92rem; font-weight: 600; }
+        .lg-dd-txt em { padding: .05rem .45rem; border-radius: 99px; background: rgba(var(--lg-teal-rgb),.08); font-size: .68rem; font-style: normal; font-weight: 700; }
+        .lg-dd-txt small { display: block; margin-top: .1rem; font-size: .76rem; color: var(--lg-text); line-height: 1.35; }
+        .lg-dd-arrow { width: 1rem; height: 1rem; flex: none; opacity: 0; transform: translateX(-6px); transition: opacity .18s ease, transform .18s ease; }
+        .lg-dd-item:hover .lg-dd-arrow, .lg-dd-item:focus-visible .lg-dd-arrow { opacity: 1; transform: none; }
+        .lg-dd-feature { position: relative; display: block; overflow: hidden; border-radius: .9rem; min-height: 12rem; color: #fff; text-decoration: none; isolation: isolate; }
+        .lg-dd-feature img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.16,1,.3,1); }
+        .lg-dd-feature::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgba(var(--lg-teal-rgb),.92) 0%, rgba(var(--lg-teal-rgb),.15) 60%, transparent); }
+        .lg-dd-feature:hover img { transform: scale(1.07); }
+        .lg-dd-feature-tag { position: absolute; top: .65rem; left: .65rem; padding: .2rem .55rem; border-radius: 99px; background: var(--lg-lime); color: var(--lg-teal); font-size: .66rem; font-weight: 700; }
+        .lg-dd-feature-body { position: absolute; inset: auto .8rem .75rem; }
+        .lg-dd-feature-body b { display: block; font-family: 'Gloock', Georgia, serif; font-weight: 400; font-size: 1.05rem; line-height: 1.2; }
+        .lg-dd-feature-body small { display: block; margin-top: .25rem; font-size: .72rem; opacity: .85; }
+        .lg-dd-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .8rem 1.15rem; border-top: 1px solid var(--lg-line);
+                      border-radius: 0 0 1.1rem 1.1rem; background: var(--lg-sky-2); box-shadow: 0 28px 60px -24px rgba(var(--lg-teal-rgb),.45); font-size: .78rem; color: var(--lg-text); }
+        .lg-dd-foot a { display: inline-flex; align-items: center; gap: .35rem; flex: none; font-weight: 700; color: var(--lg-teal); text-decoration: none; }
+        .lg-dd-foot a svg { width: .9rem; height: .9rem; transition: transform .18s ease; }
+        .lg-dd-foot a:hover svg { transform: translateX(3px); }
+        @media (prefers-reduced-motion: reduce) { .lg-dd, .lg-dd-feature img, .lg-dd-arrow, .lg-dd-ico { transition: none; } }
         .lg-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem; border-radius: 6px 6px 16px 6px;
                        background: var(--lg-lime); color: var(--lg-teal); transition: background-color .2s ease; }
         .lg-icon-btn:hover { background: var(--lg-lime-d); }
@@ -380,15 +414,71 @@
         <nav class="hidden items-center lg:flex" aria-label="Hauptnavigation">
             <a href="{{ route('home') }}" class="lg-nav-link {{ $navActive('home') }}">Home</a>
             <a href="{{ route('about') }}" class="lg-nav-link {{ $navActive('about') }}">Über Harry</a>
-            <div class="group relative">
-                <a href="{{ route('tours.index') }}" class="lg-nav-link {{ $navActive('tours.*') }}">
+            @php
+                // Tour menu data: counts per type + one featured tour. Cached for
+                // 10 minutes so the menu adds no queries to most page views.
+                $tourMenu = \Illuminate\Support\Facades\Cache::remember('nav.tour-menu', 600, function () {
+                    try {
+                        $count = fn ($type) => \App\Models\Tour::active()->whereHas('category', fn ($q) => $q->where('type', $type))->count();
+                        $feat = \App\Models\Tour::active()->orderByDesc('is_featured')->orderBy('order')->first();
+                        return [
+                            'all' => \App\Models\Tour::active()->count(),
+                            'day' => $count('day-trip'),
+                            'multi' => $count('multi-day'),
+                            'featured' => $feat ? ['title' => $feat->title, 'slug' => $feat->slug, 'image' => $feat->featured_image_url, 'duration' => $feat->duration_label, 'location' => $feat->location_name] : null,
+                        ];
+                    } catch (\Throwable $e) {
+                        return ['all' => 0, 'day' => 0, 'multi' => 0, 'featured' => null];
+                    }
+                });
+                $ddItems = [
+                    ['route' => 'tours.index', 'title' => 'Alle Touren', 'text' => 'Das komplette Angebot auf einen Blick', 'count' => $tourMenu['all'],
+                     'icon' => '<path d="M3 6h18M3 12h18M3 18h12"/>'],
+                    ['route' => 'tours.dayTrips', 'title' => 'Tagesausflüge', 'text' => 'Inseln, Strände & Kultur an einem Tag', 'count' => $tourMenu['day'],
+                     'icon' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],
+                    ['route' => 'tours.multiDay', 'title' => 'Mehrtagestouren', 'text' => 'Rundreisen mit Übernachtung', 'count' => $tourMenu['multi'],
+                     'icon' => '<path d="M3 20h18M5 20V9l7-5 7 5v11"/><path d="M10 20v-5h4v5"/>'],
+                ];
+            @endphp
+            <div class="group relative lg-dd-wrap">
+                <a href="{{ route('tours.index') }}" class="lg-nav-link {{ $navActive('tours.*') }}" aria-haspopup="true">
                     Sansibar Touren
-                    <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+                    <svg class="lg-dd-caret size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                 </a>
-                <div class="lg-dd">
-                    <a href="{{ route('tours.index') }}">Alle Touren</a>
-                    <a href="{{ route('tours.dayTrips') }}">Tagesausflüge</a>
-                    <a href="{{ route('tours.multiDay') }}">Mehrtagestouren</a>
+                <div class="lg-dd" role="menu">
+                    <div class="lg-dd-inner">
+                        <div class="lg-dd-list">
+                            <p class="lg-dd-eyebrow">Touren entdecken</p>
+                            @foreach ($ddItems as $item)
+                                <a href="{{ route($item['route']) }}" role="menuitem" class="lg-dd-item {{ request()->routeIs($item['route']) ? 'is-current' : '' }}">
+                                    <span class="lg-dd-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{!! $item['icon'] !!}</svg></span>
+                                    <span class="lg-dd-txt">
+                                        <b>{{ $item['title'] }} @if ($item['count'])<em>{{ $item['count'] }}</em>@endif</b>
+                                        <small>{{ $item['text'] }}</small>
+                                    </span>
+                                    <svg class="lg-dd-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                </a>
+                            @endforeach
+                        </div>
+                        @if ($tourMenu['featured'])
+                            <a href="{{ route('tours.show', $tourMenu['featured']['slug']) }}" class="lg-dd-feature" role="menuitem">
+                                <img src="{{ $tourMenu['featured']['image'] }}" alt="" loading="lazy" decoding="async">
+                                <span class="lg-dd-feature-tag">Beliebt</span>
+                                <span class="lg-dd-feature-body">
+                                    <b>{{ $tourMenu['featured']['title'] }}</b>
+                                    <small>
+                                        @if ($tourMenu['featured']['duration']){{ $tourMenu['featured']['duration'] }}@endif
+                                        @if ($tourMenu['featured']['duration'] && $tourMenu['featured']['location']) · @endif
+                                        @if ($tourMenu['featured']['location']){{ $tourMenu['featured']['location'] }}@endif
+                                    </small>
+                                </span>
+                            </a>
+                        @endif
+                    </div>
+                    <div class="lg-dd-foot">
+                        <span>Wunschtour nicht dabei? Harry plant sie individuell.</span>
+                        <a href="{{ route('contact') }}">Tour anfragen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                    </div>
                 </div>
             </div>
             <a href="{{ route('safaris.redirect') }}" class="lg-nav-link">Tansania Safaris</a>

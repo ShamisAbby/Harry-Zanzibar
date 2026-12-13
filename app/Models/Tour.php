@@ -13,6 +13,14 @@ class Tour extends Model
 {
     use HasFactory, SoftDeletes;
 
+    /** Refresh the cached tours menu in the website header. */
+    protected static function booted(): void
+    {
+        $flush = fn () => \Illuminate\Support\Facades\Cache::forget('nav.tour-menu');
+        static::saved($flush);
+        static::deleted($flush);
+    }
+
     /**
      * Explicit in-memory defaults so a freshly-instantiated (not-yet-persisted)
      * Tour reports 0 rather than null - Eloquent doesn't read back DB column
