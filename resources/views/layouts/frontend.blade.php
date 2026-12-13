@@ -7,6 +7,12 @@
 
     @php
         $siteName = \App\Models\Setting::get('site_name', 'Harry Deutscher Reiseleiter Zanzibar');
+        // Header, menus & footer texts (Admin → Site Content → Header & Footer)
+        $lc = \App\Support\LayoutContent::get();
+        $logoLight = \App\Support\LayoutContent::url($lc['logos']['logo_light']);
+        $logoDark = \App\Support\LayoutContent::url($lc['logos']['logo_dark']);
+        $logoDarkIsDefault = $lc['logos']['logo_dark'] === 'images/logo.png';
+        $lhref = fn ($url) => \App\Support\LayoutContent::href($url);
         $whatsapp = \App\Models\Setting::get('whatsapp_number', '255628256724');
         $defaultDescription = 'Individuelle Sansibar Touren, Tagesausflüge und Insel-Erlebnisse mit einem deutschsprachigen Reiseleiter vor Ort.';
         // Append the site name only when the page title does not already carry
@@ -61,7 +67,7 @@
         'alternateName' => 'Harry Sansibar',
         'url' => config('app.url'),
         // Google uses this for the knowledge panel / rich results.
-        'logo' => asset('images/logo.png'),
+        'logo' => $logoDark,
         'image' => asset('images/icon-512.png'),
         'description' => $defaultDescription,
         'telephone' => '+'.$whatsapp,
@@ -396,24 +402,24 @@
                     {{ $contactPhone }}
                 </a>
             </div>
-            <p class="hidden xl:block">Private Touren auf Deutsch &ndash; <a href="{{ route('contact') }}" class="font-semibold underline underline-offset-2">jetzt unverbindlich anfragen</a></p>
+            <p class="hidden xl:block">{{ $lc['topbar']['promo'] }} <a href="{{ route('contact') }}" class="font-semibold underline underline-offset-2">{{ $lc['topbar']['promo_link'] }}</a></p>
             <div class="flex items-center gap-4">
-                <a href="{{ route('reviews.index') }}">Gästebewertungen</a>
-                <a href="{{ route('blog.index') }}">Reiseblog</a>
-                <a href="{{ route('gallery') }}">Galerie</a>
+                @foreach ($lc['topbar']['links'] as $tl)
+                    <a href="{{ $lhref($tl['url']) }}">{{ $tl['label'] }}</a>
+                @endforeach
             </div>
         </div>
     </div>
 
     <div class="lg-wrap flex h-[4.5rem] items-center justify-between gap-4">
         <a href="{{ route('home') }}" class="zw-brand leading-tight" aria-label="{{ $siteName }} – Startseite">
-            <img src="{{ asset('images/logo-white.png') }}" alt="{{ $siteName }}" class="zw-brand-logo zw-brand-logo--light" width="350" height="120" fetchpriority="high">
-            <img src="{{ asset('images/logo.png') }}" srcset="{{ asset('images/logo@2x.png') }} 2x" alt="" aria-hidden="true" class="zw-brand-logo zw-brand-logo--dark" width="350" height="120">
+            <img src="{{ $logoLight }}" alt="{{ $siteName }}" class="zw-brand-logo zw-brand-logo--light" width="350" height="120" fetchpriority="high">
+            <img src="{{ $logoDark }}" @if ($logoDarkIsDefault) srcset="{{ asset('images/logo@2x.png') }} 2x" @endif alt="" aria-hidden="true" class="zw-brand-logo zw-brand-logo--dark" width="350" height="120">
         </a>
 
         <nav class="hidden items-center lg:flex" aria-label="Hauptnavigation">
-            <a href="{{ route('home') }}" class="lg-nav-link {{ $navActive('home') }}">Home</a>
-            <a href="{{ route('about') }}" class="lg-nav-link {{ $navActive('about') }}">Über Harry</a>
+            <a href="{{ route('home') }}" class="lg-nav-link {{ $navActive('home') }}">{{ $lc['menu']['home'] }}</a>
+            <a href="{{ route('about') }}" class="lg-nav-link {{ $navActive('about') }}">{{ $lc['menu']['about'] }}</a>
             @php
                 // Tour menu data: counts per type + one featured tour. Cached for
                 // 10 minutes so the menu adds no queries to most page views.
@@ -432,23 +438,23 @@
                     }
                 });
                 $ddItems = [
-                    ['route' => 'tours.index', 'title' => 'Alle Touren', 'text' => 'Das komplette Angebot auf einen Blick', 'count' => $tourMenu['all'],
+                    ['route' => 'tours.index', 'title' => $lc['dropdown']['items'][0]['title'], 'text' => $lc['dropdown']['items'][0]['text'], 'count' => $tourMenu['all'],
                      'icon' => '<path d="M3 6h18M3 12h18M3 18h12"/>'],
-                    ['route' => 'tours.dayTrips', 'title' => 'Tagesausflüge', 'text' => 'Inseln, Strände & Kultur an einem Tag', 'count' => $tourMenu['day'],
+                    ['route' => 'tours.dayTrips', 'title' => $lc['dropdown']['items'][1]['title'], 'text' => $lc['dropdown']['items'][1]['text'], 'count' => $tourMenu['day'],
                      'icon' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'],
-                    ['route' => 'tours.multiDay', 'title' => 'Mehrtagestouren', 'text' => 'Rundreisen mit Übernachtung', 'count' => $tourMenu['multi'],
+                    ['route' => 'tours.multiDay', 'title' => $lc['dropdown']['items'][2]['title'], 'text' => $lc['dropdown']['items'][2]['text'], 'count' => $tourMenu['multi'],
                      'icon' => '<path d="M3 20h18M5 20V9l7-5 7 5v11"/><path d="M10 20v-5h4v5"/>'],
                 ];
             @endphp
             <div class="group relative lg-dd-wrap">
                 <a href="{{ route('tours.index') }}" class="lg-nav-link {{ $navActive('tours.*') }}" aria-haspopup="true">
-                    Sansibar Touren
+                    {{ $lc['menu']['tours'] }}
                     <svg class="lg-dd-caret size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
                 </a>
                 <div class="lg-dd" role="menu">
                     <div class="lg-dd-inner">
                         <div class="lg-dd-list">
-                            <p class="lg-dd-eyebrow">Touren entdecken</p>
+                            <p class="lg-dd-eyebrow">{{ $lc['dropdown']['eyebrow'] }}</p>
                             @foreach ($ddItems as $item)
                                 <a href="{{ route($item['route']) }}" role="menuitem" class="lg-dd-item {{ request()->routeIs($item['route']) ? 'is-current' : '' }}">
                                     <span class="lg-dd-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{!! $item['icon'] !!}</svg></span>
@@ -463,7 +469,7 @@
                         @if ($tourMenu['featured'])
                             <a href="{{ route('tours.show', $tourMenu['featured']['slug']) }}" class="lg-dd-feature" role="menuitem">
                                 <img src="{{ $tourMenu['featured']['image'] }}" alt="" loading="lazy" decoding="async">
-                                <span class="lg-dd-feature-tag">Beliebt</span>
+                                <span class="lg-dd-feature-tag">{{ $lc['dropdown']['badge'] }}</span>
                                 <span class="lg-dd-feature-body">
                                     <b>{{ $tourMenu['featured']['title'] }}</b>
                                     <small>
@@ -476,18 +482,18 @@
                         @endif
                     </div>
                     <div class="lg-dd-foot">
-                        <span>Wunschtour nicht dabei? Harry plant sie individuell.</span>
-                        <a href="{{ route('contact') }}">Tour anfragen <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+                        <span>{{ $lc['dropdown']['foot_text'] }}</span>
+                        <a href="{{ route('contact') }}">{{ $lc['dropdown']['foot_link'] }} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
                     </div>
                 </div>
             </div>
-            <a href="{{ route('safaris.redirect') }}" class="lg-nav-link">Tansania Safaris</a>
-            <a href="{{ route('blog.index') }}" class="lg-nav-link {{ $navActive('blog.*') }}">Blog</a>
-            <a href="{{ route('contact') }}" class="lg-nav-link {{ $navActive('contact') }}">Kontakt</a>
+            <a href="{{ route('safaris.redirect') }}" class="lg-nav-link">{{ $lc['menu']['safaris'] }}</a>
+            <a href="{{ route('blog.index') }}" class="lg-nav-link {{ $navActive('blog.*') }}">{{ $lc['menu']['blog'] }}</a>
+            <a href="{{ route('contact') }}" class="lg-nav-link {{ $navActive('contact') }}">{{ $lc['menu']['contact'] }}</a>
         </nav>
 
         <div class="hidden items-center gap-2.5 lg:flex">
-            <a href="{{ route('contact') }}" class="lg-btn lg-btn-lime" style="min-height:2.6rem; padding:.55rem 1.3rem; font-size:.86rem;">Unverbindlich anfragen</a>
+            <a href="{{ route('contact') }}" class="lg-btn lg-btn-lime" style="min-height:2.6rem; padding:.55rem 1.3rem; font-size:.86rem;">{{ $lc['menu']['button'] }}</a>
             <a href="{{ route('wishlist.index') }}" class="lg-icon-btn" aria-label="Wunschliste">
                 <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.6Z"/></svg>
             </a>
@@ -503,23 +509,23 @@
 <div id="zw-drawer-overlay" class="fixed inset-0 z-[60] hidden bg-[rgba(var(--lg-teal-rgb),.5)]"></div>
 <div id="zw-drawer" class="fixed inset-y-0 right-0 z-[70] flex w-80 max-w-[85vw] translate-x-full flex-col bg-white shadow-2xl transition-transform duration-300">
     <div class="flex items-center justify-between border-b px-5 py-4" style="border-color:var(--lg-line);">
-        <img src="{{ asset('images/logo.png') }}" alt="{{ $siteName }}" class="zw-drawer-logo" width="350" height="120">
+        <img src="{{ $logoDark }}" alt="{{ $siteName }}" class="zw-drawer-logo" width="350" height="120">
         <button id="zw-drawer-close" type="button" class="flex size-9 items-center justify-center rounded-full hover:bg-black/5" aria-label="Menü schließen">
             <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
     </div>
     <nav class="flex flex-1 flex-col gap-0.5 overflow-y-auto p-4 text-[15px]" style="color:var(--lg-teal);">
-        <a href="{{ route('home') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Home</a>
-        <a href="{{ route('about') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Über Harry</a>
-        <a href="{{ route('tours.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Alle Touren</a>
-        <a href="{{ route('tours.dayTrips') }}" class="ml-3 rounded-lg px-3 py-2 text-sm hover:bg-[var(--lg-sky)]" style="color:var(--lg-text);">Tagesausflüge</a>
-        <a href="{{ route('tours.multiDay') }}" class="ml-3 rounded-lg px-3 py-2 text-sm hover:bg-[var(--lg-sky)]" style="color:var(--lg-text);">Mehrtagestouren</a>
-        <a href="{{ route('safaris.redirect') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Tansania Safaris</a>
-        <a href="{{ route('blog.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Blog</a>
-        <a href="{{ route('reviews.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Gästebewertungen</a>
-        <a href="{{ route('wishlist.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Wunschliste</a>
-        <a href="{{ route('contact') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Kontakt</a>
-        <a href="{{ route('contact') }}" class="lg-btn lg-btn-lime mt-5">Unverbindlich anfragen</a>
+        <a href="{{ route('home') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">{{ $lc['menu']['home'] }}</a>
+        <a href="{{ route('about') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">{{ $lc['menu']['about'] }}</a>
+        <a href="{{ route('tours.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">{{ $lc['dropdown']['items'][0]['title'] }}</a>
+        <a href="{{ route('tours.dayTrips') }}" class="ml-3 rounded-lg px-3 py-2 text-sm hover:bg-[var(--lg-sky)]" style="color:var(--lg-text);">{{ $lc['dropdown']['items'][1]['title'] }}</a>
+        <a href="{{ route('tours.multiDay') }}" class="ml-3 rounded-lg px-3 py-2 text-sm hover:bg-[var(--lg-sky)]" style="color:var(--lg-text);">{{ $lc['dropdown']['items'][2]['title'] }}</a>
+        <a href="{{ route('safaris.redirect') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">{{ $lc['menu']['safaris'] }}</a>
+        <a href="{{ route('blog.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">{{ $lc['menu']['blog'] }}</a>
+        <a href="{{ route('reviews.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">{{ $lc['menu']['reviews'] }}</a>
+        <a href="{{ route('wishlist.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">{{ $lc['menu']['wishlist'] }}</a>
+        <a href="{{ route('contact') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">{{ $lc['menu']['contact'] }}</a>
+        <a href="{{ route('contact') }}" class="lg-btn lg-btn-lime mt-5">{{ $lc['menu']['button'] }}</a>
     </nav>
     <div class="border-t px-5 py-4 text-sm" style="border-color:var(--lg-line); color:var(--lg-text);">
         <a href="tel:+{{ $whatsapp }}" class="block">{{ $contactPhone }}</a>
@@ -534,10 +540,7 @@
 
 <!-- ============ FOOTER ============ -->
 @php
-    $footerImg = trim((string) \App\Models\Setting::get('cta_image', ''));
-    $footerImgSrc = $footerImg !== '' && is_file(public_path('storage/'.ltrim($footerImg, '/')))
-        ? asset('storage/'.ltrim($footerImg, '/'))
-        : asset('images/harry-mit-gaesten.jpg');
+    $footerImgSrc = \App\Support\LayoutContent::url($lc['footer']['image']);
     $footerTours = \App\Models\Tour::active()->featured()->orderBy('order')->take(5)->get(['title', 'slug']);
 @endphp
 <footer class="lg-foot" id="newsletter">
@@ -546,13 +549,13 @@
     </div>
 
     <div class="lg-foot-main">
-        <span class="lg-foot-word" aria-hidden="true">Sansibar</span>
+        <span class="lg-foot-word" aria-hidden="true">{{ $lc['footer']['word'] }}</span>
 
         {{-- Newsletter --}}
         <div class="grid grid-cols-1 items-center gap-6 border-b border-white/10 pb-10 xl:grid-cols-2 xl:gap-10">
             <div>
-                <span class="lg-eyebrow" style="color:rgba(255,255,255,.75);">Unser Newsletter</span>
-                <h2 class="mt-3 text-[1.6rem] leading-tight text-white sm:text-[1.85rem]" style="font-family:'Gloock',Georgia,serif;">Reisetipps &amp; Neuigkeiten von der Gewürzinsel &ndash; direkt in Ihr Postfach.</h2>
+                <span class="lg-eyebrow" style="color:rgba(255,255,255,.75);">{{ $lc['newsletter']['eyebrow'] }}</span>
+                <h2 class="mt-3 text-[1.6rem] leading-tight text-white sm:text-[1.85rem]" style="font-family:'Gloock',Georgia,serif;">{!! nl2br(e($lc['newsletter']['title'])) !!}</h2>
             </div>
             <div>
                 @if (session('newsletter_success'))
@@ -565,13 +568,13 @@
                         @csrf
                         @include('partials.antispam')
                         <div class="flex flex-col gap-3 sm:flex-row">
-                            <input type="email" name="email" placeholder="Ihre E-Mail-Adresse" aria-label="E-Mail-Adresse" required>
-                            <button type="submit" class="lg-btn lg-btn-lime shrink-0" style="min-height:3rem;">Anmelden</button>
+                            <input type="email" name="email" placeholder="{{ $lc['newsletter']['placeholder'] }}" aria-label="E-Mail-Adresse" required>
+                            <button type="submit" class="lg-btn lg-btn-lime shrink-0" style="min-height:3rem;">{{ $lc['newsletter']['button'] }}</button>
                         </div>
                         @error('email')
                             <p class="mt-2 text-xs" style="color:var(--lg-lime);">{{ $message }}</p>
                         @enderror
-                        <p class="mt-3 text-xs text-white/60">Kein Spam, jederzeit abmeldbar. Mit der Anmeldung akzeptieren Sie unsere <a href="{{ route('legal.datenschutz') }}" class="underline underline-offset-2">Datenschutzerklärung</a>.</p>
+                        <p class="mt-3 text-xs text-white/60">{{ $lc['newsletter']['note'] }} <a href="{{ route('legal.datenschutz') }}" class="underline underline-offset-2">{{ $lc['newsletter']['note_link'] }}</a>.</p>
                     </form>
                 @endif
             </div>
@@ -579,35 +582,23 @@
 
         {{-- Link columns --}}
         <div class="grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 xl:grid-cols-[.85fr_.85fr_1.5fr_1.1fr]">
+            @foreach ([['col1_title', 'col1_links'], ['col2_title', 'col2_links']] as [$colTitle, $colLinks])
+                <div>
+                    <h3>{{ $lc['footer'][$colTitle] }}</h3>
+                    <ul class="mt-5 space-y-3 text-[15px]">
+                        @foreach ($lc['footer'][$colLinks] as $fl)
+                            <li><a href="{{ $lhref($fl['url']) }}" @if (str_starts_with($fl['url'], 'http')) target="_blank" rel="noopener" @endif>{{ $fl['label'] }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
             <div>
-                <h3>Information</h3>
-                <ul class="mt-5 space-y-3 text-[15px]">
-                    <li><a href="{{ route('about') }}">Über Harry</a></li>
-                    <li><a href="{{ route('tours.index') }}">Sansibar Touren</a></li>
-                    <li><a href="{{ route('tours.dayTrips') }}">Tagesausflüge</a></li>
-                    <li><a href="{{ route('tours.multiDay') }}">Mehrtagestouren</a></li>
-                    <li><a href="{{ route('safaris.redirect') }}">Tansania Safaris</a></li>
-                    <li><a href="{{ route('blog.index') }}">Reiseblog</a></li>
-                </ul>
-            </div>
-            <div>
-                <h3>Hilfe</h3>
-                <ul class="mt-5 space-y-3 text-[15px]">
-                    <li><a href="{{ route('contact') }}">Kontakt</a></li>
-                    <li><a href="{{ route('home') }}#faq">Häufige Fragen</a></li>
-                    <li><a href="{{ route('reviews.index') }}">Gästebewertungen</a></li>
-                    <li><a href="{{ route('gallery') }}">Galerie</a></li>
-                    <li><a href="{{ route('wishlist.index') }}">Wunschliste</a></li>
-                    <li><a href="{{ route('legal.agb') }}">AGB</a></li>
-                </ul>
-            </div>
-            <div>
-                <h3>Kontakt</h3>
+                <h3>{{ $lc['footer']['contact_title'] }}</h3>
                 <ul class="mt-5 space-y-3.5 text-[15px]">
                     <li>
                         <a data-zw-track="whatsapp_click" data-zw-label="footer" href="https://wa.me/{{ $whatsapp }}?text={{ rawurlencode('Hallo Harry, wir interessieren uns für eine private Tour auf Sansibar.') }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3">
                             <span class="lg-foot-ico"><svg class="size-4" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15L2 22l5.2-1.4A10 10 0 1 0 12 2Zm0 2a8 8 0 0 1 6.6 12.6l-.3.4.7 2.6-2.7-.7-.4.2A8 8 0 1 1 12 4Z"/></svg></span>
-                            WhatsApp schreiben
+                            {{ $lc['footer']['whatsapp_label'] }}
                         </a>
                     </li>
                     <li>
@@ -629,7 +620,7 @@
                 </ul>
             </div>
             <div>
-                <h3>Beliebte Touren</h3>
+                <h3>{{ $lc['footer']['tours_title'] }}</h3>
                 <ul class="mt-5 space-y-3 text-[15px]">
                     @forelse ($footerTours as $footerTour)
                         <li><a href="{{ route('tours.show', $footerTour->slug) }}">{{ $footerTour->title }}</a></li>
@@ -644,9 +635,9 @@
         <div class="flex flex-col gap-5 border-t border-white/10 pt-7 text-sm text-white/65 md:flex-row md:items-center md:justify-between">
             <div>
                 <a href="{{ route('home') }}" class="mb-3 inline-block" aria-label="{{ $siteName }} – Startseite">
-                    <img src="{{ asset('images/logo-white.png') }}" alt="{{ $siteName }}" class="zw-footer-logo" width="350" height="120" loading="lazy" decoding="async">
+                    <img src="{{ $logoLight }}" alt="{{ $siteName }}" class="zw-footer-logo" width="350" height="120" loading="lazy" decoding="async">
                 </a>
-                <p>© {{ date('Y') }} {{ $siteName }}. Alle Rechte vorbehalten.</p>
+                <p>© {{ date('Y') }} {{ $siteName }}. {{ $lc['footer']['copyright'] }}</p>
                 <p class="mt-1 text-white/55">Entwickelt von
                     <a href="https://shamisaziz.com" target="_blank" rel="noopener" class="font-semibold text-white/85 underline decoration-[var(--lg-lime)] decoration-2 underline-offset-4 transition hover:text-[var(--lg-lime)]">Shamis Aziz</a>
                 </p>

@@ -148,6 +148,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('content/about', [SiteContentController::class, 'saveAbout'])->name('content.about');
         // The old Images page was replaced by Site Content → Home Page.
         Route::get('content/images', fn () => redirect()->route('admin.content.home'));
+        Route::get('content/layout', [SiteContentController::class, 'layout'])->name('content.layout');
+        Route::post('content/layout', [SiteContentController::class, 'saveLayout'])->name('content.layout');
         // Colours moved into Settings → Colors; keep the old address working.
         Route::get('content/colors', fn () => redirect()->to(route('admin.settings.index').'#colors'))->name('content.colors');
     });

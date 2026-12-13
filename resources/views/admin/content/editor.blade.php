@@ -1,10 +1,9 @@
 @extends('layouts.admin')
 
-@section('title', 'Home Page')
-@section('page-title', 'Site Content · Home Page')
+@section('title', $pageTitle)
+@section('page-title', 'Site Content · '.$pageTitle)
 
 @php
-    use App\Support\HomeContent;
     $firstTab = array_key_first($schema);
     // Defaults for "is this image customised?" checks and placeholders
     $defaultOf = function (array $field, $i = null, $k = null) {
@@ -38,23 +37,27 @@
     .hc-add:hover { background: var(--zw-blue-soft); border-color: var(--zw-blue); }
     .hc-add[disabled] { opacity: .45; pointer-events: none; }
     .hc-item .mf-preview { width: 6.5rem; height: 4.6rem; }
+    /* logo fields: show the whole logo, white logos on a dark tile */
+    .hc-preview-logo .mf-preview, .hc-preview-logo-dark .mf-preview { width: 9rem; padding: .5rem; background: #f8fafc; }
+    .hc-preview-logo .mf-preview img, .hc-preview-logo-dark .mf-preview img { object-fit: contain; }
+    .hc-preview-logo-dark .mf-preview { background: #0d3a48; }
     [data-theme="dark"] .hc-item { background: #0f172a; border-color: #23314a; }
     [data-theme="dark"] .hc-item-head { border-color: #23314a; }
     [data-theme="dark"] .hc-item-head b, [data-theme="dark"] .hc-note { color: #e2e8f0; }
     [data-theme="dark"] .hc-note { background: #14263f; }
 </style>
 
-<form method="POST" action="{{ route('admin.content.home') }}" id="st-form" enctype="multipart/form-data" novalidate>
+<form method="POST" action="{{ $action }}" id="st-form" enctype="multipart/form-data" novalidate>
     @csrf
     <input type="hidden" name="_tab" id="st-tab-input" value="{{ $firstTab }}">
 
     <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p class="text-sm text-slate-500">Edit every text and photo on the home page. Leave a text empty to use the original wording shown in grey.</p>
-        <a href="{{ route('home') }}" target="_blank" rel="noopener" class="st-btn st-btn-ghost border border-slate-200 bg-white"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open home page</a>
+        <p class="text-sm text-slate-500">{{ $intro }} Leave a text empty to use the original wording shown in grey.</p>
+        <a href="{{ $previewUrl }}" target="_blank" rel="noopener" class="st-btn st-btn-ghost border border-slate-200 bg-white"><i class="fa-solid fa-arrow-up-right-from-square"></i> Open website</a>
     </div>
 
     <div class="st-shell">
-        <nav class="st-nav" role="tablist" aria-label="Home page sections">
+        <nav class="st-nav" role="tablist" aria-label="{{ $pageTitle }} sections">
             @foreach ($schema as $sKey => $section)
                 <button type="button" class="st-tab" role="tab" data-tab="{{ $sKey }}" aria-controls="panel-{{ $sKey }}">
                     <span class="st-tab-ico"><i class="{{ $section['icon'] }}"></i></span>
@@ -88,13 +91,13 @@
                                                     <div class="hc-item-head"><b>{{ $field['item'] }} {{ $i + 1 }} <span>· {{ \Illuminate\Support\Str::limit($item['title'] ?? $item['label'] ?? '', 40) }}</span></b></div>
                                                     <div class="hc-item-body st-grid {{ count($field['fields']) > 2 ? '' : '' }}">
                                                         @foreach ($field['fields'] as $k => $sub)
-                                                            @include('admin.content._home-field', [
+                                                            @include('admin.content._field', [
                                                                 'field' => $sub,
                                                                 'name' => "c[$sKey][$fKey][$i][$k]",
                                                                 'id' => "f-$sKey-$fKey-$i-$k",
                                                                 'value' => old("c.$sKey.$fKey.$i.$k", $item[$k] ?? ''),
                                                                 'default' => $defaultOf($field, $i, $k),
-                                                                'imageInput' => HomeContent::imageInput($sKey, $fKey, $i, $k),
+                                                                'imageInput' => $store::imageInput($sKey, $fKey, $i, $k),
                                                             ])
                                                         @endforeach
                                                     </div>
@@ -110,22 +113,22 @@
                                         </div>
                                         <div class="hc-items" data-rep-list>
                                             @foreach ($content[$sKey][$fKey] as $i => $item)
-                                                @include('admin.content._home-repeater-item', ['index' => $i, 'item' => $item])
+                                                @include('admin.content._repeater-item', ['index' => $i, 'item' => $item])
                                             @endforeach
                                         </div>
                                         <template data-rep-template>
-                                            @include('admin.content._home-repeater-item', ['index' => '__I__', 'item' => []])
+                                            @include('admin.content._repeater-item', ['index' => '__I__', 'item' => []])
                                         </template>
                                         <button type="button" class="hc-add" data-rep-add><i class="fa-solid fa-plus"></i> Add {{ strtolower($field['item']) }}</button>
                                     </div>
                                 @else
-                                    @include('admin.content._home-field', [
+                                    @include('admin.content._field', [
                                         'field' => $field,
                                         'name' => "c[$sKey][$fKey]",
                                         'id' => "f-$sKey-$fKey",
                                         'value' => old("c.$sKey.$fKey", $content[$sKey][$fKey]),
                                         'default' => $defaultOf($field),
-                                        'imageInput' => HomeContent::imageInput($sKey, $fKey),
+                                        'imageInput' => $store::imageInput($sKey, $fKey),
                                     ])
                                 @endif
                             @endforeach
@@ -137,7 +140,7 @@
             <div class="st-save" id="st-save">
                 <p class="st-save-msg"><i class="fa-solid fa-circle-check" id="st-save-ico"></i><span id="st-save-text">All changes saved</span></p>
                 <button type="button" class="st-btn st-btn-ghost ml-auto" id="st-discard" disabled>Discard</button>
-                <button type="submit" class="st-btn st-btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save home page</button>
+                <button type="submit" class="st-btn st-btn-primary"><i class="fa-solid fa-floppy-disk"></i> {{ $saveLabel }}</button>
             </div>
         </div>
     </div>

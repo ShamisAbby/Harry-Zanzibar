@@ -17,7 +17,7 @@ use App\Models\Setting;
  *   group                   – fixed number of items (layout depends on it)
  *   repeater                – items can be added / removed / reordered
  */
-class HomeContent
+class HomeContent extends ContentStore
 {
     public const SETTING = 'home_content';
 
@@ -208,59 +208,5 @@ class HomeContent
                 ],
             ],
         ];
-    }
-
-    /** Saved values merged over the defaults, section by section. */
-    public static function get(): array
-    {
-        $saved = json_decode((string) Setting::get(self::SETTING, ''), true) ?: [];
-        $out = [];
-
-        foreach (self::schema() as $sKey => $section) {
-            foreach ($section['fields'] as $fKey => $field) {
-                $value = $saved[$sKey][$fKey] ?? null;
-                $out[$sKey][$fKey] = match ($field['type']) {
-                    'group' => self::mergeGroup($field, $value),
-                    'repeater' => is_array($value) ? array_values($value) : $field['default'],
-                    default => (is_string($value) && $value !== '') ? $value : ($field['default'] ?? ''),
-                };
-            }
-        }
-
-        return $out;
-    }
-
-    /** Fixed-length group: item i, field k → saved, else default. */
-    private static function mergeGroup(array $field, $saved): array
-    {
-        $items = [];
-        foreach ($field['default'] as $i => $def) {
-            foreach ($field['fields'] as $k => $sub) {
-                $v = $saved[$i][$k] ?? null;
-                $items[$i][$k] = (is_string($v) && $v !== '') ? $v : ($def[$k] ?? '');
-            }
-        }
-
-        return $items;
-    }
-
-    /** Public URL for a stored image path (storage file, public asset or full URL). */
-    public static function url(?string $path, string $fallback = 'images/harry-mit-gaesten.jpg'): string
-    {
-        $path = trim((string) $path) ?: $fallback;
-        if (str_starts_with($path, 'http')) {
-            return $path;
-        }
-        $path = ltrim($path, '/');
-
-        return is_file(storage_path('app/public/'.$path)) || is_file(public_path('storage/'.$path))
-            ? asset('storage/'.$path)
-            : asset($path);
-    }
-
-    /** Form field name used for an image so the media picker works (no brackets). */
-    public static function imageInput(string $section, string $field, ?int $index = null, ?string $sub = null): string
-    {
-        return 'img__'.$section.'__'.$field.($index !== null ? '__'.$index.'__'.$sub : '');
     }
 }

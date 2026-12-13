@@ -9,7 +9,7 @@
     </div>
     <div class="hc-item-body st-grid st-grid-2">
         @foreach ($field['fields'] as $k => $sub)
-            @include('admin.content._home-field', [
+            @include('admin.content._field', [
                 'field' => $sub,
                 'name' => "c[$sKey][$fKey][$index][$k]",
                 'id' => "f-$sKey-$fKey-$index-$k",
