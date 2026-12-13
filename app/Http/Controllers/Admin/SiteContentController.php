@@ -79,31 +79,4 @@ class SiteContentController extends Controller
 
         return redirect()->route('admin.content.images')->with('success', 'Images updated.');
     }
-
-    // ── Brand colors ─────────────────────────────────────────────────────
-    public function colors()
-    {
-        $colors = [
-            'color_primary' => Setting::get('color_primary', '#0E7490'),
-            'color_secondary' => Setting::get('color_secondary', '#F4B942'),
-            'color_accent' => Setting::get('color_accent', '#0F172A'),
-        ];
-
-        return view('admin.content.colors', compact('colors'));
-    }
-
-    public function saveColors(Request $request)
-    {
-        $validated = $request->validate([
-            'color_primary' => 'required|regex:/^#[0-9A-Fa-f]{6}$/',
-            'color_secondary' => 'required|regex:/^#[0-9A-Fa-f]{6}$/',
-            'color_accent' => 'required|regex:/^#[0-9A-Fa-f]{6}$/',
-        ]);
-
-        foreach ($validated as $key => $value) {
-            Setting::set($key, $value);
-        }
-
-        return redirect()->route('admin.content.colors')->with('success', 'Colours updated.');
-    }
 }

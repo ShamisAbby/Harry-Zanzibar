@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\ContactMessage;
 use App\Models\NewsletterSubscriber;
 use App\Models\Setting;
+use App\Support\ThemeColors;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -14,8 +15,9 @@ class SettingsController extends Controller
     /**
      * The Setting keys this controller's index/update pair is responsible
      * for. The remaining seeded keys (hero_image_*, about_image, cta_image,
-     * home_intro_text, about_intro_text, color_*) are edited on the
-     * dedicated SiteContentController pages instead.
+     * home_intro_text, about_intro_text) are edited on the dedicated
+     * SiteContentController pages instead. The website colours (theme_*)
+     * live here too, in the Colors section.
      */
     private const KEYS = [
         'site_name', 'contact_email', 'contact_phone', 'contact_address',
@@ -32,7 +34,11 @@ class SettingsController extends Controller
             $settings[$key] = Setting::get($key, '');
         }
 
-        return view('admin.settings.index', compact('settings'));
+        $colors = ThemeColors::current();
+        $colorDefaults = ThemeColors::DEFAULTS;
+        $colorPresets = ThemeColors::PRESETS;
+
+        return view('admin.settings.index', compact('settings', 'colors', 'colorDefaults', 'colorPresets'));
     }
 
     public function update(Request $request)
@@ -56,6 +62,13 @@ class SettingsController extends Controller
             'tiktok_pixel_id' => 'nullable|string|max:255',
             'pinterest_tag_id' => 'nullable|string|max:255',
             'google_site_verification' => 'nullable|string|max:255',
+            'theme_primary' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'theme_highlight' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+            'theme_background' => ['required', 'regex:/^#[0-9A-Fa-f]{6}$/'],
+        ], [
+            'theme_primary.regex' => 'The main colour must be a hex code like #0d3a48.',
+            'theme_highlight.regex' => 'The highlight colour must be a hex code like #d5e880.',
+            'theme_background.regex' => 'The background colour must be a hex code like #dcf7ff.',
         ]);
 
         $validated['maintenance_mode'] = $request->boolean('maintenance_mode') ? '1' : '0';
@@ -63,8 +76,13 @@ class SettingsController extends Controller
         foreach (self::KEYS as $key) {
             Setting::set($key, $validated[$key] ?? '');
         }
+        foreach (array_keys(ThemeColors::DEFAULTS) as $key) {
+            Setting::set($key, strtolower($validated[$key]));
+        }
 
-        return redirect()->route('admin.settings.index')->with('success', 'Settings saved.');
+        $tab = preg_replace('/[^a-z]/', '', (string) $request->input('_tab', ''));
+
+        return redirect()->to(route('admin.settings.index').($tab ? '#'.$tab : ''))->with('success', 'Settings saved.');
     }
 
     public function newsletter(Request $request)

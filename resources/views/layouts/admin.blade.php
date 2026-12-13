@@ -15,7 +15,7 @@
     @vite(['resources/css/app.css'])
 
     {{-- Admin UI palette ("Travelie" style: airy light blue). The public site
-         keeps its own brand colours from Settings → Colors; the admin uses this
+         keeps its own brand colours from Settings → Colors section; the admin uses this
          fixed palette so every admin view (which reads these variables) shares
          one modern look. --}}
     <style>
@@ -511,7 +511,6 @@
                 ['route' => 'admin.content.home', 'pattern' => 'admin.content.home*', 'icon' => 'fa-solid fa-house', 'text' => 'Home Page'],
                 ['route' => 'admin.content.about', 'pattern' => 'admin.content.about*', 'icon' => 'fa-solid fa-circle-info', 'text' => 'About Page'],
                 ['route' => 'admin.content.images', 'pattern' => 'admin.content.images*', 'icon' => 'fa-regular fa-images', 'text' => 'Images'],
-                ['route' => 'admin.content.colors', 'pattern' => 'admin.content.colors*', 'icon' => 'fa-solid fa-palette', 'text' => 'Colors'],
                 ['route' => 'admin.media.index', 'pattern' => 'admin.media.*', 'icon' => 'fa-solid fa-photo-film', 'text' => 'Media Library'],
             ],
         ],

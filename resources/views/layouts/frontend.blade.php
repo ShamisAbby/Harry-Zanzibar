@@ -8,12 +8,6 @@
     @php
         $siteName = \App\Models\Setting::get('site_name', 'Harry Deutscher Reiseleiter Zanzibar');
         $whatsapp = \App\Models\Setting::get('whatsapp_number', '255628256724');
-        $colorPrimary = \App\Models\Setting::get('color_primary', '#1F4D3A');
-        $colorPrimaryLight = \App\Models\Setting::get('color_primary_light', '#2D6B52');
-        $colorSecondary = \App\Models\Setting::get('color_secondary', '#D4A017');
-        $colorSecondaryLight = \App\Models\Setting::get('color_secondary_light', '#E8B84B');
-        $colorAccent = \App\Models\Setting::get('color_accent', '#1A1A1A');
-        $colorSand = \App\Models\Setting::get('color_sand', '#E9DFC8');
         $defaultDescription = 'Individuelle Sansibar Touren, Tagesausflüge und Insel-Erlebnisse mit einem deutschsprachigen Reiseleiter vor Ort.';
         // Append the site name only when the page title does not already carry
         // the brand. Every tour's stored meta_title ends with "| Harry Sansibar",
@@ -101,12 +95,10 @@
            names are kept because every view already reads them.
            ══════════════════════════════════════════════════════════════ */
         :root {
-            --lg-teal: #0d3a48;
-            --lg-teal-2: #134d5f;
-            --lg-lime: #d5e880;
-            --lg-lime-d: #c3d965;
-            --lg-sky: #dcf7ff;
-            --lg-sky-2: #ecfbff;
+            /* Brand colours come from Admin → Settings → Colors */
+            @foreach (\App\Support\ThemeColors::cssVariables() as $var => $val)
+            {{ $var }}: {{ $val }};
+            @endforeach
             --lg-text: #4b5d66;
             --lg-line: #e3edf1;
             --lg-radius: 1rem;
@@ -114,7 +106,7 @@
             --zanzibar-primary: var(--lg-teal);
             --zanzibar-primary-light: var(--lg-teal-2);
             --zanzibar-secondary: var(--lg-lime);
-            --zanzibar-secondary-light: #e6f1ad;
+            --zanzibar-secondary-light: var(--lg-lime-soft);
             --zanzibar-accent: var(--lg-teal);
             --zanzibar-sand: var(--lg-sky);
             --zanzibar-bg: var(--lg-sky);
@@ -150,8 +142,8 @@
         .lg-sky { background: var(--lg-sky); position: relative; isolation: isolate; }
         /* Soft contour-line texture like the reference's map backgrounds */
         .lg-sky::before { content: ''; position: absolute; inset: 0; z-index: -1; opacity: .5; pointer-events: none;
-            background-image: radial-gradient(circle at 20% 30%, transparent 0 38px, rgba(13,58,72,.05) 39px 40px, transparent 41px 78px, rgba(13,58,72,.05) 79px 80px, transparent 81px),
-                              radial-gradient(circle at 80% 70%, transparent 0 58px, rgba(13,58,72,.05) 59px 60px, transparent 61px 118px, rgba(13,58,72,.05) 119px 120px, transparent 121px);
+            background-image: radial-gradient(circle at 20% 30%, transparent 0 38px, rgba(var(--lg-teal-rgb),.05) 39px 40px, transparent 41px 78px, rgba(var(--lg-teal-rgb),.05) 79px 80px, transparent 81px),
+                              radial-gradient(circle at 80% 70%, transparent 0 58px, rgba(var(--lg-teal-rgb),.05) 59px 60px, transparent 61px 118px, rgba(var(--lg-teal-rgb),.05) 119px 120px, transparent 121px);
             background-size: 420px 420px, 520px 520px; }
         .lg-eyebrow, .zw-eyebrow { display: inline-block; font-size: .72rem; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--lg-teal); }
         .zw-eyebrow { padding-bottom: 0; }
@@ -171,10 +163,10 @@
         .zw-cta:hover, .lg-btn:hover { transform: translateY(-2px); }
         .zw-cta svg, .lg-btn svg { width: 15px; height: 15px; flex: none; }
         .zw-cta-gold, .lg-btn-lime { background: var(--lg-lime); border-color: var(--lg-lime); color: var(--lg-teal); }
-        .zw-cta-gold:hover, .lg-btn-lime:hover { background: var(--lg-lime-d); border-color: var(--lg-lime-d); box-shadow: 0 12px 24px -14px rgba(13,58,72,.55); }
+        .zw-cta-gold:hover, .lg-btn-lime:hover { background: var(--lg-lime-d); border-color: var(--lg-lime-d); box-shadow: 0 12px 24px -14px rgba(var(--lg-teal-rgb),.55); }
         .zw-cta-solid, .lg-btn-teal { background: var(--lg-teal); border-color: var(--lg-teal); color: #fff; }
-        .zw-cta-solid:hover, .lg-btn-teal:hover { background: var(--lg-teal-2); border-color: var(--lg-teal-2); box-shadow: 0 12px 24px -14px rgba(13,58,72,.7); }
-        .zw-cta-outline, .lg-btn-line { background: transparent; border-color: rgba(13,58,72,.28); color: var(--lg-teal); }
+        .zw-cta-solid:hover, .lg-btn-teal:hover { background: var(--lg-teal-2); border-color: var(--lg-teal-2); box-shadow: 0 12px 24px -14px rgba(var(--lg-teal-rgb),.7); }
+        .zw-cta-outline, .lg-btn-line { background: transparent; border-color: rgba(var(--lg-teal-rgb),.28); color: var(--lg-teal); }
         .zw-cta-outline:hover, .lg-btn-line:hover { background: var(--lg-teal); border-color: var(--lg-teal); color: #fff; }
         .zw-cta-ghost, .lg-btn-ghost { background: transparent; border-color: rgba(255,255,255,.7); color: #fff; }
         .zw-cta-ghost:hover, .lg-btn-ghost:hover { background: #fff; border-color: #fff; color: var(--lg-teal); }
@@ -182,11 +174,11 @@
         @media (min-width: 640px) { .zw-cta-row { flex-direction: row; align-items: center; justify-content: center; gap: 1rem; } .zw-cta-row > .zw-cta { flex: 0 0 auto; } }
         /* Older one-off buttons across the views pick up the same shape */
         .zw-btn { transition: transform .3s cubic-bezier(.16,1,.3,1), box-shadow .3s ease, background-color .25s ease; border-radius: 6px 6px 22px 6px !important; letter-spacing: .02em !important; }
-        .zw-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -14px rgba(13,58,72,.55); }
+        .zw-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 24px -14px rgba(var(--lg-teal-rgb),.55); }
         .zw-cta-btn { border-radius: 6px 6px 22px 6px !important; text-transform: none !important; letter-spacing: 0 !important; font-size: .9rem !important; font-weight: 600 !important; }
 
         .zw-card-lift { transition: transform .35s cubic-bezier(.16,1,.3,1), box-shadow .35s ease; }
-        .zw-card-lift:hover { transform: translateY(-6px); box-shadow: 0 22px 44px -18px rgba(13,58,72,.3); }
+        .zw-card-lift:hover { transform: translateY(-6px); box-shadow: 0 22px 44px -18px rgba(var(--lg-teal-rgb),.3); }
         .zw-link-sweep { position: relative; }
         .zw-link-sweep::after { content: ''; position: absolute; left: 0; right: 100%; bottom: -2px; height: 1px; background: currentColor; transition: right .32s cubic-bezier(.16,1,.3,1); }
         .zw-link-sweep:hover::after { right: 0; }
@@ -211,10 +203,10 @@
         .lg-topbar a { color: inherit; text-decoration: none; }
         .lg-topbar a:hover { color: var(--lg-lime); }
         #zw-header.is-scrolled .lg-topbar { max-height: 0; opacity: 0; border-color: transparent; }
-        #zw-header { background-color: rgba(13,58,72,0); transition: background-color .3s ease, box-shadow .3s ease; }
-        #zw-header.is-scrolled { background-color: rgba(255,255,255,.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 6px 24px -12px rgba(13,58,72,.25); }
+        #zw-header { background-color: rgba(var(--lg-teal-rgb),0); transition: background-color .3s ease, box-shadow .3s ease; }
+        #zw-header.is-scrolled { background-color: rgba(255,255,255,.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 6px 24px -12px rgba(var(--lg-teal-rgb),.25); }
         /* Pages that don't open on a dark photo hero get the solid header from the start */
-        #zw-header.is-solid { background-color: #fff; box-shadow: 0 6px 24px -14px rgba(13,58,72,.25); }
+        #zw-header.is-solid { background-color: #fff; box-shadow: 0 6px 24px -14px rgba(var(--lg-teal-rgb),.25); }
         #zw-header.is-solid .lg-topbar { background: var(--lg-teal); border-color: transparent; }
         #zw-header.is-solid .lg-nav-link { color: var(--lg-teal); }
         #zw-header.is-solid .lg-nav-link:hover, #zw-header.is-solid .lg-nav-link.is-active { color: #3f7d8f; }
@@ -229,7 +221,7 @@
         #zw-header.is-scrolled .lg-nav-link { color: var(--lg-teal); }
         #zw-header.is-scrolled .lg-nav-link:hover, #zw-header.is-scrolled .lg-nav-link.is-active { color: #3f7d8f; }
         .lg-dd { position: absolute; left: 0; top: 100%; min-width: 14rem; padding: .5rem; border-radius: .8rem; background: #fff;
-                 box-shadow: 0 18px 40px -16px rgba(13,58,72,.35); opacity: 0; visibility: hidden; transform: translateY(6px); transition: all .18s ease; }
+                 box-shadow: 0 18px 40px -16px rgba(var(--lg-teal-rgb),.35); opacity: 0; visibility: hidden; transform: translateY(6px); transition: all .18s ease; }
         .group:hover > .lg-dd, .group:focus-within > .lg-dd { opacity: 1; visibility: visible; transform: translateY(0); }
         .lg-dd a { display: block; padding: .6rem .8rem; border-radius: .55rem; font-size: .88rem; color: var(--lg-teal); text-decoration: none; }
         .lg-dd a:hover { background: var(--lg-sky); }
@@ -253,7 +245,7 @@
         .zw-page-hero { position: relative; display: flex; align-items: center; min-height: 22rem; padding: 10.5rem 0 4.5rem; overflow: hidden; isolation: isolate; text-align: center; }
         @media (min-width: 768px) { .zw-page-hero { min-height: 27rem; padding: 12rem 0 5.5rem; } }
         .zw-page-hero-img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; object-position: center 40%; }
-        .zw-page-hero-scrim { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(13,58,72,.82) 0%, rgba(13,58,72,.55) 50%, rgba(13,58,72,.78) 100%); }
+        .zw-page-hero-scrim { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(var(--lg-teal-rgb),.82) 0%, rgba(var(--lg-teal-rgb),.55) 50%, rgba(var(--lg-teal-rgb),.78) 100%); }
         .zw-page-hero-tint { display: none; }
         .zw-page-hero-inner { position: relative; width: 100%; }
         .zw-page-hero-eyebrow { display: inline-block; margin-bottom: .9rem; font-size: .74rem; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: var(--lg-lime); }
@@ -263,12 +255,12 @@
 
         /* ── TOUR CARD (x-tour-card) ────────────────────────────────── */
         .zw-tc { display: flex; flex-direction: column; height: 100%; overflow: hidden; background: #fff; border-radius: var(--lg-radius);
-                 border: 1px solid var(--lg-line); box-shadow: 0 1px 2px rgba(13,58,72,.04); transition: transform .4s cubic-bezier(.16,1,.3,1), box-shadow .4s ease; }
-        .zw-tc:hover { transform: translateY(-6px); box-shadow: 0 24px 48px -22px rgba(13,58,72,.38); }
+                 border: 1px solid var(--lg-line); box-shadow: 0 1px 2px rgba(var(--lg-teal-rgb),.04); transition: transform .4s cubic-bezier(.16,1,.3,1), box-shadow .4s ease; }
+        .zw-tc:hover { transform: translateY(-6px); box-shadow: 0 24px 48px -22px rgba(var(--lg-teal-rgb),.38); }
         .zw-tc-media { position: relative; height: 15rem; flex: none; overflow: hidden; background: var(--lg-sky); }
         .zw-tc-media img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .7s cubic-bezier(.16,1,.3,1); }
         .zw-tc:hover .zw-tc-media img { transform: scale(1.06); }
-        .zw-tc-media::after { content: ''; position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(to top, rgba(13,58,72,.55), transparent); pointer-events: none; }
+        .zw-tc-media::after { content: ''; position: absolute; inset: auto 0 0 0; height: 45%; background: linear-gradient(to top, rgba(var(--lg-teal-rgb),.55), transparent); pointer-events: none; }
         .zw-tc-price-tag { position: absolute; left: .9rem; bottom: .9rem; z-index: 2; padding: .38rem .8rem; border-radius: 5px 5px 14px 5px;
                            font-size: .74rem; font-weight: 700; color: var(--lg-teal); background: var(--lg-lime); white-space: nowrap; }
         .zw-tc-price-tag span { color: var(--lg-teal); }
@@ -300,7 +292,7 @@
         /* Forms on the public pages */
         main input[type="text"], main input[type="email"], main input[type="tel"], main input[type="number"], main input[type="date"],
         main select, main textarea { border-radius: .65rem; }
-        main input:focus, main select:focus, main textarea:focus { outline: none; border-color: var(--lg-teal) !important; box-shadow: 0 0 0 3px rgba(13,58,72,.12); }
+        main input:focus, main select:focus, main textarea:focus { outline: none; border-color: var(--lg-teal) !important; box-shadow: 0 0 0 3px rgba(var(--lg-teal-rgb),.12); }
 
         /* ── FOOTER ─────────────────────────────────────────────────── */
         .lg-foot { display: grid; grid-template-columns: 1fr; background: var(--lg-teal); color: rgba(255,255,255,.82); }
@@ -319,7 +311,7 @@
         .lg-foot a:hover { color: var(--lg-lime); }
         .lg-foot-ico { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 2.3rem; height: 2.3rem; border-radius: 6px 6px 14px 6px; background: var(--lg-lime); color: var(--lg-teal); }
         .lg-news input { width: 100%; height: 3rem; padding: 0 1rem; border: 0; border-radius: 6px; background: #fff; color: var(--lg-teal); font: inherit; font-size: .9rem; }
-        .lg-news input:focus { outline: 3px solid rgba(213,232,128,.55); }
+        .lg-news input:focus { outline: 3px solid rgba(var(--lg-lime-rgb),.55); }
         .lg-social { display: inline-flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.4rem; border-radius: 999px; border: 1px solid rgba(255,255,255,.35); }
         .lg-social:hover { background: var(--lg-lime); border-color: var(--lg-lime); color: var(--lg-teal) !important; }
 
@@ -346,7 +338,7 @@
     <link rel="icon" type="image/png" sizes="16x16" href="{{ asset('images/favicon-16x16.png') }}">
     <link rel="apple-touch-icon" sizes="180x180" href="{{ asset('images/apple-touch-icon.png') }}">
     <link rel="manifest" href="{{ asset('site.webmanifest') }}">
-    <meta name="theme-color" content="#0d3a48">
+    <meta name="theme-color" content="{{ \App\Support\ThemeColors::current()['theme_primary'] }}">
 
 </head>
 <body class="bg-white antialiased">
@@ -418,7 +410,7 @@
 </header>
 
 <!-- Mobile drawer -->
-<div id="zw-drawer-overlay" class="fixed inset-0 z-[60] hidden bg-[#0d3a48]/50"></div>
+<div id="zw-drawer-overlay" class="fixed inset-0 z-[60] hidden bg-[rgba(var(--lg-teal-rgb),.5)]"></div>
 <div id="zw-drawer" class="fixed inset-y-0 right-0 z-[70] flex w-80 max-w-[85vw] translate-x-full flex-col bg-white shadow-2xl transition-transform duration-300">
     <div class="flex items-center justify-between border-b px-5 py-4" style="border-color:var(--lg-line);">
         <img src="{{ asset('images/logo.png') }}" alt="{{ $siteName }}" class="zw-drawer-logo" width="350" height="120">
@@ -427,16 +419,16 @@
         </button>
     </div>
     <nav class="flex flex-1 flex-col gap-0.5 overflow-y-auto p-4 text-[15px]" style="color:var(--lg-teal);">
-        <a href="{{ route('home') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Home</a>
-        <a href="{{ route('about') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Über Harry</a>
-        <a href="{{ route('tours.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Alle Touren</a>
-        <a href="{{ route('tours.dayTrips') }}" class="ml-3 rounded-lg px-3 py-2 text-sm hover:bg-[#dcf7ff]" style="color:var(--lg-text);">Tagesausflüge</a>
-        <a href="{{ route('tours.multiDay') }}" class="ml-3 rounded-lg px-3 py-2 text-sm hover:bg-[#dcf7ff]" style="color:var(--lg-text);">Mehrtagestouren</a>
-        <a href="{{ route('safaris.redirect') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Tansania Safaris</a>
-        <a href="{{ route('blog.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Blog</a>
-        <a href="{{ route('reviews.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Gästebewertungen</a>
-        <a href="{{ route('wishlist.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Wunschliste</a>
-        <a href="{{ route('contact') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[#dcf7ff]">Kontakt</a>
+        <a href="{{ route('home') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Home</a>
+        <a href="{{ route('about') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Über Harry</a>
+        <a href="{{ route('tours.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Alle Touren</a>
+        <a href="{{ route('tours.dayTrips') }}" class="ml-3 rounded-lg px-3 py-2 text-sm hover:bg-[var(--lg-sky)]" style="color:var(--lg-text);">Tagesausflüge</a>
+        <a href="{{ route('tours.multiDay') }}" class="ml-3 rounded-lg px-3 py-2 text-sm hover:bg-[var(--lg-sky)]" style="color:var(--lg-text);">Mehrtagestouren</a>
+        <a href="{{ route('safaris.redirect') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Tansania Safaris</a>
+        <a href="{{ route('blog.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Blog</a>
+        <a href="{{ route('reviews.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Gästebewertungen</a>
+        <a href="{{ route('wishlist.index') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Wunschliste</a>
+        <a href="{{ route('contact') }}" class="rounded-lg px-3 py-2.5 font-medium hover:bg-[var(--lg-sky)]">Kontakt</a>
         <a href="{{ route('contact') }}" class="lg-btn lg-btn-lime mt-5">Unverbindlich anfragen</a>
     </nav>
     <div class="border-t px-5 py-4 text-sm" style="border-color:var(--lg-line); color:var(--lg-text);">

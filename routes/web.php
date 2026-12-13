@@ -148,7 +148,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('content/about', [SiteContentController::class, 'saveAbout'])->name('content.about');
         Route::get('content/images', [SiteContentController::class, 'images'])->name('content.images');
         Route::post('content/images', [SiteContentController::class, 'saveImages'])->name('content.images');
-        Route::get('content/colors', [SiteContentController::class, 'colors'])->name('content.colors');
-        Route::post('content/colors', [SiteContentController::class, 'saveColors'])->name('content.colors');
+        // Colours moved into Settings → Colors; keep the old address working.
+        Route::get('content/colors', fn () => redirect()->to(route('admin.settings.index').'#colors'))->name('content.colors');
     });
 });
